@@ -1,0 +1,428 @@
+import { useState } from 'react';
+import {
+  Minus,
+  Plus,
+  FileText,
+  ArrowUpRight,
+  AlertOctagon,
+  ShieldAlert,
+  CheckCircle2,
+} from 'lucide-react';
+import { HANDOUT_ARCHIVE, WARFARIN_GUIDE } from '../data/pharmacyContent';
+import { SafeImage } from './SafeImage';
+import safetyStillLifeImg from '../assets/images/clinical_safety_stilllife_1797418391099.jpg';
+
+export function DosingAndHandoutsSection() {
+  const [tabletCount, setTabletCount] = useState(4);
+  const [warfarinTab, setWarfarinTab] = useState<'diet' | 'missed'>('diet');
+
+  const totalMg = tabletCount * 500;
+  const maxAdultMg = 4000;
+  const percentage = Math.min((totalMg / maxAdultMg) * 100, 100);
+
+  const getDoseStatus = () => {
+    if (totalMg === 0) {
+      return {
+        level: 'neutral',
+        label: '尚未計入劑量',
+        description: '請以「＋／－」輸入成人 24 小時內預計或已服用的 500 mg 乙醯胺酚（普拿疼）錠數。',
+      };
+    }
+    if (totalMg <= 3000) {
+      return {
+        level: 'safe',
+        label: '安全範圍內',
+        description:
+          '位於一般健康成人單日 4,000 mg 上限內；仍須間隔 4–6 小時服用，並確認沒有同時吃到含同成分的複方感冒藥。',
+      };
+    }
+    if (totalMg <= 4000) {
+      return {
+        level: 'caution',
+        label: '已達高標，接近單日上限',
+        description:
+          '即將觸及成人每日最高 4,000 mg（8 錠）紅線！若同時有飲酒習慣、肝臟疾病或合併服用綜合感冒藥，請停止再補服並諮詢藥師。',
+      };
+    }
+    return {
+      level: 'danger',
+      label: '超出每日安全上限，有肝損傷風險',
+      description:
+        '已超過成人單日 4,000 mg（8 錠）上限！切勿再服藥；若已經誤服過量，請立即攜帶藥品包裝、記錄實際服藥量，儘速前往急診評估。',
+    };
+  };
+
+  const doseStatus = getDoseStatus();
+
+  return (
+    <section
+      id="safety"
+      className="py-20 lg:py-28 border-t border-[#E6E4DE]"
+      aria-labelledby="safety-heading"
+    >
+      <div className="max-w-6xl mx-auto px-5 sm:px-8">
+        {/* Section Header */}
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-end mb-12">
+          <div className="lg:col-span-7">
+            <p className="text-xs font-medium tracking-wider text-[#525C58] mb-3">
+              03 · 安全劑量與高警訊藥品單張 · Dosing & Handouts
+            </p>
+            <h2
+              id="safety-heading"
+              className="font-serif text-3xl sm:text-4xl font-semibold tracking-tight text-[#161B19] leading-[1.25]"
+            >
+              加倍用藥如受「毒」害：止痛藥上限與抗凝血劑速查
+            </h2>
+          </div>
+          <div className="lg:col-span-5">
+            <p className="text-[15px] leading-[1.8] text-[#525C58]">
+              藥品上市前都經過嚴謹臨床試驗找出安全且有效的治療窗。若症狀壓不下來，自行加倍吞藥往往換不到更好療效，反而可能造成器官毒性。
+            </p>
+          </div>
+        </div>
+
+        {/* Part A: Acetaminophen Safety + Interactive Calculator */}
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-stretch mb-16">
+          <div className="lg:col-span-7 bg-white border border-[#E6E4DE] rounded-xl p-6 sm:p-8 flex flex-col justify-between">
+            <div>
+              <p className="text-xs font-medium text-[#525C58] mb-2">
+                Acetaminophen（乙醯胺酚／市售普拿疼常見 500 mg／錠）
+              </p>
+              <h3 className="font-serif text-2xl font-semibold text-[#161B19] mb-3">
+                成人單日安全上限速算器
+              </h3>
+              <p className="text-sm text-[#525C58] leading-[1.8] mb-6">
+                打疫苗發燒、偏頭痛或感冒吃止痛藥時，別忘了把所有「退燒藥＋複方感冒藥」裡的乙醯胺酚加總計算。一般健康成人 24 小時內不應超過 <strong className="font-mono font-semibold text-[#161B19] tabular-nums">4,000 mg</strong>（8 錠）。
+              </p>
+
+              {/* Interactive Tablet Stepper */}
+              <div className="p-5 bg-[#F8F7F4] border border-[#E6E4DE] rounded-lg">
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-4">
+                  <div>
+                    <span className="text-xs text-[#525C58] block mb-1">
+                      24 小時累計錠數（500 mg／錠）
+                    </span>
+                    <div className="flex items-baseline gap-2.5">
+                      <span className="font-mono text-3xl font-medium tabular-nums text-[#161B19]">
+                        {tabletCount} 錠
+                      </span>
+                      <span className="font-mono text-sm tabular-nums text-[#525C58]">
+                        = {totalMg.toLocaleString()} mg / 4,000 mg
+                      </span>
+                    </div>
+                  </div>
+
+                  <div className="flex items-center gap-2">
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setTabletCount((prev) => Math.max(0, prev - 1))
+                      }
+                      disabled={tabletCount === 0}
+                      aria-label="減少一錠"
+                      className="w-11 h-11 flex items-center justify-center bg-white border border-[#E6E4DE] rounded-lg text-[#161B19] hover:border-[#14533C] disabled:opacity-40 transition-colors cursor-pointer"
+                    >
+                      <Minus className="w-4 h-4" aria-hidden="true" />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setTabletCount((prev) => Math.min(12, prev + 1))
+                      }
+                      disabled={tabletCount === 12}
+                      aria-label="增加一錠"
+                      className="w-11 h-11 flex items-center justify-center bg-white border border-[#E6E4DE] rounded-lg text-[#161B19] hover:border-[#14533C] disabled:opacity-40 transition-colors cursor-pointer"
+                    >
+                      <Plus className="w-4 h-4" aria-hidden="true" />
+                    </button>
+                  </div>
+                </div>
+
+                {/* Progress Gauge */}
+                <div className="w-full h-2 bg-[#E6E4DE] rounded-full overflow-hidden mb-4">
+                  <div
+                    className={`h-full transition-all duration-200 ${
+                      doseStatus.level === 'danger'
+                        ? 'bg-[#991B1B]'
+                        : doseStatus.level === 'caution'
+                          ? 'bg-[#B45309]'
+                          : 'bg-[#14533C]'
+                    }`}
+                    style={{ width: `${percentage}%` }}
+                  />
+                </div>
+
+                {/* Explicit Text + Icon State Feedback */}
+                <div
+                  className={`flex items-start gap-2.5 text-sm leading-relaxed ${
+                    doseStatus.level === 'danger'
+                      ? 'text-[#991B1B]'
+                      : doseStatus.level === 'caution'
+                        ? 'text-[#92400E]'
+                        : 'text-[#14533C]'
+                  }`}
+                >
+                  {doseStatus.level === 'danger' ? (
+                    <AlertOctagon
+                      className="w-4 h-4 shrink-0 mt-1"
+                      aria-hidden="true"
+                    />
+                  ) : doseStatus.level === 'caution' ? (
+                    <ShieldAlert
+                      className="w-4 h-4 shrink-0 mt-1"
+                      aria-hidden="true"
+                    />
+                  ) : (
+                    <CheckCircle2
+                      className="w-4 h-4 shrink-0 mt-1"
+                      aria-hidden="true"
+                    />
+                  )}
+                  <div>
+                    <strong className="font-semibold block">
+                      {doseStatus.label}
+                    </strong>
+                    <p className="text-xs text-[#2D3532] mt-1 leading-relaxed">
+                      {doseStatus.description}
+                    </p>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            {/* Emergency & Pediatric Footnote */}
+            <div className="mt-6 pt-5 border-t border-[#E6E4DE] grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs leading-relaxed text-[#525C58]">
+              <div>
+                <span className="font-semibold text-[#161B19] block mb-1">
+                  孩童用藥提醒
+                </span>
+                兒童須依體重精算劑量（單次切勿誤服超過危險毒性劑量，一般單次治療量約 10–15 mg/kg，且避免混用成人錠劑），請依兒科醫師與藥袋標示給藥。
+              </div>
+              <div>
+                <span className="font-semibold text-[#991B1B] block mb-1">
+                  若不慎服用過量，請立刻做這 3 件事
+                </span>
+                1. 攜帶原藥瓶與藥品包裝　2. 估算並記錄實際服藥時間與總量　3. 立即前往各大醫院急診，越早處置越能保護肝臟。
+              </div>
+            </div>
+          </div>
+
+          <div className="lg:col-span-5 flex flex-col justify-between gap-6">
+            <div className="overflow-hidden rounded-xl border border-[#E6E4DE] bg-[#EBE9E3] h-56 lg:h-64">
+              <SafeImage
+                src={safetyStillLifeImg}
+                alt="臨床藥學參考書籍與衛教資料夾靜物攝影"
+                className="w-full h-full object-cover"
+              />
+            </div>
+
+            <div className="bg-white border border-[#E6E4DE] rounded-xl p-6 flex-1 flex flex-col justify-between">
+              <div>
+                <p className="text-xs font-medium text-[#525C58] mb-2">
+                  臨床問答摘錄
+                </p>
+                <blockquote className="font-serif text-lg leading-[1.6] text-[#161B19] mb-4">
+                  「藥師，我吃了一顆止痛藥還是不舒服，可以再多吞三顆嗎？」
+                </blockquote>
+                <p className="text-sm leading-[1.8] text-[#525C58]">
+                  千萬不要。如果照建議劑量服用仍然無效，代表症狀可能已超出非處方指示藥能控制的範圍，或是個人對該成分反應不佳，這時需要的是醫師或藥師評估換藥，而不是加倍劑量。
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        {/* Part B: Warfarin (COFARIN) Mobile-Friendly Guide */}
+        <div className="bg-white border border-[#E6E4DE] rounded-xl p-6 sm:p-8 mb-14">
+          <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-6 border-b border-[#E6E4DE]">
+            <div>
+              <p className="text-xs text-[#525C58] mb-1.5">
+                高警訊藥品衛教精選 · 整理自〈抗凝血藥注意事項〉
+              </p>
+              <h3 className="font-serif text-2xl font-semibold text-[#161B19]">
+                {WARFARIN_GUIDE.brandName} 用藥重點速查
+              </h3>
+              <p className="text-sm text-[#525C58] mt-1">
+                {WARFARIN_GUIDE.appearance} · {WARFARIN_GUIDE.indication}
+              </p>
+            </div>
+
+            <div
+              className="flex items-center gap-1 p-1 bg-[#F3F2EE] rounded-lg self-start lg:self-center shrink-0"
+              role="tablist"
+              aria-label="抗凝血劑衛教分頁"
+            >
+              <button
+                type="button"
+                role="tab"
+                aria-selected={warfarinTab === 'diet'}
+                onClick={() => setWarfarinTab('diet')}
+                className={`px-4 py-2 text-sm font-medium rounded-md transition-colors whitespace-nowrap cursor-pointer ${
+                  warfarinTab === 'diet'
+                    ? 'bg-white text-[#161B19] shadow-xs'
+                    : 'text-[#525C58] hover:text-[#161B19]'
+                }`}
+              >
+                飲食交互作用
+              </button>
+              <button
+                type="button"
+                role="tab"
+                aria-selected={warfarinTab === 'missed'}
+                onClick={() => setWarfarinTab('missed')}
+                className={`px-4 py-2 text-sm font-medium rounded-md transition-colors whitespace-nowrap cursor-pointer ${
+                  warfarinTab === 'missed'
+                    ? 'bg-white text-[#161B19] shadow-xs'
+                    : 'text-[#525C58] hover:text-[#161B19]'
+                }`}
+              >
+                漏服規則與警訊
+              </button>
+            </div>
+          </div>
+
+          {warfarinTab === 'diet' ? (
+            <div className="pt-6 space-y-6">
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div className="p-5 bg-[#FAF9F6] border border-[#E6E4DE] rounded-lg">
+                  <p className="text-xs font-semibold text-[#92400E] mb-2">
+                    可能抵銷藥效（降低抗凝血效果）
+                  </p>
+                  <ul className="space-y-2 text-sm text-[#2D3532] leading-relaxed">
+                    {WARFARIN_GUIDE.reduceEffectFoods.map((item) => (
+                      <li key={item} className="flex items-start gap-2">
+                        <span className="text-[#92400E] mt-0.5" aria-hidden="true">
+                          •
+                        </span>
+                        <span>{item}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+
+                <div className="p-5 bg-[#FEF2F2]/60 border border-[#991B1B]/20 rounded-lg">
+                  <p className="text-xs font-semibold text-[#991B1B] mb-2">
+                    可能加重藥效（增加出血風險）
+                  </p>
+                  <ul className="space-y-2 text-sm text-[#2D3532] leading-relaxed">
+                    {WARFARIN_GUIDE.increaseEffectFoods.map((item) => (
+                      <li key={item} className="flex items-start gap-2">
+                        <span className="text-[#991B1B] mt-0.5" aria-hidden="true">
+                          •
+                        </span>
+                        <span>{item}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              </div>
+
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-4 border-t border-[#E6E4DE] text-xs text-[#525C58]">
+                <p>
+                  <strong className="font-semibold text-[#161B19]">
+                    核心原則：不要突然大幅改變飲食組成。
+                  </strong>{' '}
+                  {WARFARIN_GUIDE.dosingNote}　{WARFARIN_GUIDE.pregnancyNote}
+                </p>
+              </div>
+            </div>
+          ) : (
+            <div className="pt-6 grid grid-cols-1 lg:grid-cols-12 gap-8">
+              <div className="lg:col-span-6">
+                <h4 className="font-serif text-lg font-semibold text-[#161B19] mb-4">
+                  忘記服藥怎麼辦？（12 小時分界原則）
+                </h4>
+                <dl className="divide-y divide-[#E6E4DE] border-y border-[#E6E4DE]">
+                  {WARFARIN_GUIDE.missedDoseRules.map((rule) => (
+                    <div
+                      key={rule.window}
+                      className="py-3.5 grid grid-cols-1 sm:grid-cols-12 gap-1 sm:gap-4 text-sm"
+                    >
+                      <dt className="sm:col-span-5 font-semibold text-[#14533C]">
+                        {rule.window}
+                      </dt>
+                      <dd className="sm:col-span-7 text-[#2D3532] leading-relaxed">
+                        {rule.action}
+                      </dd>
+                    </div>
+                  ))}
+                </dl>
+              </div>
+
+              <div className="lg:col-span-6 space-y-5">
+                <div className="p-5 bg-[#FEF2F2]/70 border border-[#991B1B]/25 rounded-lg">
+                  <h4 className="text-xs font-semibold text-[#991B1B] mb-2">
+                    緊急警訊 · 出現以下症狀請儘速就醫
+                  </h4>
+                  <ul className="space-y-1.5 text-sm text-[#2D3532] leading-relaxed">
+                    {WARFARIN_GUIDE.emergencyRedFlags.map((flag) => (
+                      <li key={flag} className="flex items-start gap-2">
+                        <span className="text-[#991B1B]" aria-hidden="true">
+                          •
+                        </span>
+                        <span>{flag}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+
+                <div>
+                  <h4 className="text-xs font-semibold text-[#525C58] mb-2">
+                    一般副作用 · 請於回診時告知醫師
+                  </h4>
+                  <p className="text-sm text-[#525C58] leading-relaxed">
+                    {WARFARIN_GUIDE.routineReportSymptoms.join('、')}。
+                  </p>
+                </div>
+              </div>
+            </div>
+          )}
+        </div>
+
+        {/* Part C: Printable PDF Handout Library */}
+        <div>
+          <div className="flex flex-col sm:flex-row sm:items-baseline justify-between gap-2 mb-6">
+            <h3 className="font-serif text-2xl font-semibold text-[#161B19]">
+              原始衛教單張與簡報檔案（PDF）
+            </h3>
+            <span className="text-xs text-[#525C58]">
+              適合印出給長輩貼在藥盒旁，或點擊直接開啟閱覽
+            </span>
+          </div>
+
+          <div className="divide-y divide-[#E6E4DE] border-y border-[#E6E4DE] bg-white rounded-xl overflow-hidden border-x">
+            {HANDOUT_ARCHIVE.map((doc) => (
+              <div
+                key={doc.id}
+                className="p-5 sm:p-6 flex flex-col md:flex-row md:items-center justify-between gap-4 hover:bg-[#FAF9F6] transition-colors"
+              >
+                <div className="min-w-0">
+                  <div className="flex flex-wrap items-center gap-2 text-xs text-[#525C58] mb-1.5">
+                    <span>{doc.category}</span>
+                    <span aria-hidden="true">·</span>
+                    <span>{doc.author}</span>
+                  </div>
+                  <h4 className="font-serif text-lg font-semibold text-[#161B19]">
+                    {doc.title}
+                  </h4>
+                  <p className="text-sm text-[#525C58] mt-1">{doc.subtitle}</p>
+                </div>
+
+                <a
+                  href={doc.pdfPath}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-2 px-4 py-2.5 text-sm font-medium text-[#14533C] border border-[#14533C]/30 rounded-lg hover:bg-[#14533C] hover:text-white transition-colors whitespace-nowrap shrink-0 self-start md:self-center"
+                >
+                  <FileText className="w-4 h-4" aria-hidden="true" />
+                  <span>開啟 PDF</span>
+                  <ArrowUpRight className="w-3.5 h-3.5" aria-hidden="true" />
+                </a>
+              </div>
+            ))}
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}
