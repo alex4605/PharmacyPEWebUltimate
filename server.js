@@ -7,6 +7,12 @@ const __dirname = path.dirname(__filename);
 const distDir = path.join(__dirname, 'dist');
 
 const app = express();
+app.disable('x-powered-by');
+app.use((_req, res, next) => {
+  res.setHeader('X-Content-Type-Options', 'nosniff');
+  res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
+  next();
+});
 const PORT = Number(process.env.PORT) || 3000;
 const HOST = '0.0.0.0';
 

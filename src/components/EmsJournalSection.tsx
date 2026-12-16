@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import {
   ArrowUpRight,
   ChevronLeft,
@@ -26,6 +26,7 @@ export function EmsJournalSection({
 }: EmsJournalSectionProps) {
   const [filter, setFilter] = useState<'all' | EmsArticleKind>('all');
   const [copiedArticleId, setCopiedArticleId] = useState<string | null>(null);
+  const copyTimerRef = useRef<number | null>(null);
 
   const filteredArticles = useMemo(() => {
     if (filter === 'all') return EMS_ARTICLES;
@@ -45,6 +46,14 @@ export function EmsJournalSection({
     setCopiedArticleId(null);
   }, [openArticleId]);
 
+  useEffect(() => {
+    return () => {
+      if (copyTimerRef.current !== null) {
+        window.clearTimeout(copyTimerRef.current);
+      }
+    };
+  }, []);
+
   const handleCopyLink = async (articleId: string) => {
     const shareUrl = `${window.location.origin}${window.location.pathname}${window.location.search}#ems=${encodeURIComponent(articleId)}`;
     try {
@@ -53,16 +62,22 @@ export function EmsJournalSection({
       } else {
         const tempInput = document.createElement('input');
         tempInput.value = shareUrl;
+        tempInput.style.position = 'fixed';
+        tempInput.style.opacity = '0';
         document.body.appendChild(tempInput);
         tempInput.select();
         document.execCommand('copy');
         document.body.removeChild(tempInput);
       }
       setCopiedArticleId(articleId);
-      window.setTimeout(() => {
+      if (copyTimerRef.current !== null) {
+        window.clearTimeout(copyTimerRef.current);
+      }
+      copyTimerRef.current = window.setTimeout(() => {
         setCopiedArticleId((current) =>
           current === articleId ? null : current
         );
+        copyTimerRef.current = null;
       }, 2000);
     } catch {
       setCopiedArticleId(null);
@@ -71,11 +86,16 @@ export function EmsJournalSection({
 
   useEffect(() => {
     if (!activeArticle) return;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') onSelectArticle(null);
     };
     window.addEventListener('keydown', handleKeyDown);
-    return () => window.removeEventListener('keydown', handleKeyDown);
+    return () => {
+      document.body.style.overflow = prevOverflow;
+      window.removeEventListener('keydown', handleKeyDown);
+    };
   }, [activeArticle, onSelectArticle]);
 
   const counts = useMemo(

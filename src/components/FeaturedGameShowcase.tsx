@@ -3,7 +3,6 @@ import { Play, ArrowRight, ShieldCheck } from 'lucide-react';
 import menuShot from '../game/assets/screenshots/menu.webp';
 import dispenseShot from '../game/assets/screenshots/dispense.webp';
 import consultShot from '../game/assets/screenshots/consult.webp';
-import { ENDING_ORDER } from '../game/data/storyScript';
 import { loadAlmanac } from '../game/utils/pharmacy';
 import { SafeImage } from './SafeImage';
 
@@ -42,10 +41,11 @@ export function FeaturedGameShowcase({
 
   const almanacSummary = useMemo(() => {
     const saved = loadAlmanac();
-    const unlockedCount = ENDING_ORDER.filter((id) => saved.endings[id]).length;
+    const endingValues = Object.values(saved.endings);
+    const unlockedCount = endingValues.filter(Boolean).length;
     return {
       unlockedCount,
-      total: ENDING_ORDER.length,
+      total: endingValues.length,
       hardUnlocked: saved.completedModes.normal,
     };
   }, []);

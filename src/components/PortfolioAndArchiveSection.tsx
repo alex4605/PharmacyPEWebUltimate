@@ -35,7 +35,7 @@ export function PortfolioAndArchiveSection() {
 
   return (
     <>
-      {/* Section 04: Community Pharmacy Project & Peer-Reviewed References */}
+      {/* Section 06: Community Pharmacy Project & Peer-Reviewed References */}
       <section
         id="archive"
         className="py-20 lg:py-28 border-t border-[#E6E4DE]"
@@ -194,6 +194,7 @@ export function PortfolioAndArchiveSection() {
                   title="果貿社區企劃參考位置地圖"
                   src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d280.7260759440648!2d120.28764210760426!3d22.67256183541795!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x346e05a5624f9811%3A0x3549d1c10ea47945!2zODEz6auY6ZuE5biC5bem54ef5Y2A57-g5bOw6Lev!5e1!3m2!1szh-TW!2stw!4v1629643596600!5m2!1szh-TW!2stw"
                   className="w-full h-72 sm:h-96 rounded-lg border border-[#E6E4DE]"
+                  referrerPolicy="no-referrer-when-downgrade"
                   loading="lazy"
                 />
               </div>
@@ -257,7 +258,7 @@ export function PortfolioAndArchiveSection() {
         </div>
       </section>
 
-      {/* Section 05: About the Site (Anonymized Monograph Bio) */}
+      {/* Section 07: About the Site (Anonymized Monograph Bio) */}
       <section
         id="about"
         className="py-20 lg:py-24 border-t border-[#E6E4DE] bg-[#F2F0EA]/60"

@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import {
   Check,
   Copy,
@@ -106,6 +106,15 @@ export function HpvSdmSection() {
     'budget',
   ]);
   const [copiedChecklist, setCopiedChecklist] = useState(false);
+  const copyTimerRef = useRef<number | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (copyTimerRef.current !== null) {
+        window.clearTimeout(copyTimerRef.current);
+      }
+    };
+  }, []);
 
   const toggleConcern = (id: string) => {
     setSelectedConcerns((prev) =>
@@ -135,10 +144,28 @@ export function HpvSdmSection() {
         : ['1. 依我的年齡與健康狀況，目前接種 HPV 疫苗的建議與劑次為何？']),
     ];
 
+    const payload = lines.join('\n');
     try {
-      await navigator.clipboard.writeText(lines.join('\n'));
+      if (navigator.clipboard?.writeText) {
+        await navigator.clipboard.writeText(payload);
+      } else {
+        const textarea = document.createElement('textarea');
+        textarea.value = payload;
+        textarea.style.position = 'fixed';
+        textarea.style.opacity = '0';
+        document.body.appendChild(textarea);
+        textarea.select();
+        document.execCommand('copy');
+        document.body.removeChild(textarea);
+      }
       setCopiedChecklist(true);
-      setTimeout(() => setCopiedChecklist(false), 2000);
+      if (copyTimerRef.current !== null) {
+        window.clearTimeout(copyTimerRef.current);
+      }
+      copyTimerRef.current = window.setTimeout(() => {
+        setCopiedChecklist(false);
+        copyTimerRef.current = null;
+      }, 2000);
     } catch {
       setCopiedChecklist(false);
     }
@@ -269,6 +296,7 @@ export function HpvSdmSection() {
                         title="HPV 疫苗簡介影片"
                         src="https://www.youtube.com/embed/0Nem75F1M_o?autoplay=1"
                         className="w-full h-full"
+                        referrerPolicy="strict-origin-when-cross-origin"
                         allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
                         allowFullScreen
                       />

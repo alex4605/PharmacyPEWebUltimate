@@ -25,8 +25,12 @@ const PharmacyGameApp = lazy(() => import('./game/PharmacyGameApp'));
 
 const parseEmsHash = (hash: string): string | null => {
   if (!hash.startsWith('#ems=')) return null;
-  const id = decodeURIComponent(hash.slice(5));
-  return EMS_ARTICLES.some((article) => article.id === id) ? id : null;
+  try {
+    const id = decodeURIComponent(hash.slice(5));
+    return EMS_ARTICLES.some((article) => article.id === id) ? id : null;
+  } catch {
+    return null;
+  }
 };
 
 const NAV_LINKS = [

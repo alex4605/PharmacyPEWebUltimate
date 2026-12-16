@@ -14,7 +14,8 @@ export function SafeImage({
   className = '',
   fallbackTitle,
 }: SafeImageProps) {
-  const [hasError, setHasError] = useState(false);
+  const [failedSrc, setFailedSrc] = useState<string | null>(null);
+  const hasError = failedSrc === src;
 
   if (hasError) {
     return (
@@ -36,7 +37,7 @@ export function SafeImage({
       src={src}
       alt={alt}
       referrerPolicy="no-referrer"
-      onError={() => setHasError(true)}
+      onError={() => setFailedSrc(src)}
       className={className}
     />
   );
