@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { Suspense, lazy, useCallback, useEffect, useState } from 'react';
 import {
   Menu,
   X,
@@ -9,23 +9,32 @@ import {
   Syringe,
   Play,
 } from 'lucide-react';
-import heroApothecaryImg from './assets/images/hero_apothecary_editorial_1797418389166.jpg';
+import heroApothecaryImg from './assets/images/hero-apothecary.webp';
 import { SafeImage } from './components/SafeImage';
 import { FeaturedGameShowcase } from './components/FeaturedGameShowcase';
 import { TimingFinderSection } from './components/TimingFinderSection';
 import { WoundCareSection } from './components/WoundCareSection';
 import { DosingAndHandoutsSection } from './components/DosingAndHandoutsSection';
 import { HpvSdmSection } from './components/HpvSdmSection';
+import { EmsJournalSection } from './components/EmsJournalSection';
 import { PortfolioAndArchiveSection } from './components/PortfolioAndArchiveSection';
 import { QuizModal } from './components/QuizModal';
-import PharmacyGameApp from './game/PharmacyGameApp';
+import { EMS_ARTICLES } from './data/emsArticles';
+
+const PharmacyGameApp = lazy(() => import('./game/PharmacyGameApp'));
+
+const parseEmsHash = (hash: string): string | null => {
+  if (!hash.startsWith('#ems=')) return null;
+  const id = decodeURIComponent(hash.slice(5));
+  return EMS_ARTICLES.some((article) => article.id === id) ? id : null;
+};
 
 const NAV_LINKS = [
   { href: '#timing', label: '用藥時間' },
   { href: '#wound-care', label: '傷口照護' },
   { href: '#safety', label: '劑量與單張' },
   { href: '#hpv-sdm', label: 'HPV 決策' },
-  { href: '#archive', label: '實習與作品' },
+  { href: '#ems-notes', label: '救護與作品' },
 ];
 
 const QUICK_TOPICS = [
@@ -64,11 +73,32 @@ export default function App() {
     window.location.hash === '#play-game' ? 'game' : 'handbook'
   );
   const [isQuizOpen, setIsQuizOpen] = useState(false);
+  const [openEmsArticleId, setOpenEmsArticleId] = useState<string | null>(() =>
+    parseEmsHash(window.location.hash)
+  );
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+
+  const selectEmsArticle = useCallback((id: string | null) => {
+    setOpenEmsArticleId(id);
+    const baseUrl = `${window.location.pathname}${window.location.search}`;
+    if (id) {
+      const nextHash = `#ems=${encodeURIComponent(id)}`;
+      if (window.location.hash !== nextHash) {
+        if (window.location.hash.startsWith('#ems=')) {
+          window.history.replaceState(null, '', nextHash);
+        } else {
+          window.history.pushState(null, '', nextHash);
+        }
+      }
+    } else if (window.location.hash.startsWith('#ems=')) {
+      window.history.replaceState(null, '', baseUrl);
+    }
+  }, []);
 
   const openGameView = useCallback(() => {
     setMobileMenuOpen(false);
     setIsQuizOpen(false);
+    setOpenEmsArticleId(null);
     setActiveView('game');
     if (window.location.hash !== '#play-game') {
       window.history.pushState(null, '', '#play-game');
@@ -79,16 +109,20 @@ export default function App() {
   const exitGameView = useCallback(() => {
     setActiveView('handbook');
     if (window.location.hash === '#play-game') {
-      window.history.replaceState(null, '', window.location.pathname);
+      window.history.replaceState(
+        null,
+        '',
+        `${window.location.pathname}${window.location.search}`
+      );
     }
     window.scrollTo(0, 0);
   }, []);
 
   useEffect(() => {
     const handleHashOrPop = () => {
-      setActiveView(
-        window.location.hash === '#play-game' ? 'game' : 'handbook'
-      );
+      const hash = window.location.hash;
+      setActiveView(hash === '#play-game' ? 'game' : 'handbook');
+      setOpenEmsArticleId(parseEmsHash(hash));
     };
     window.addEventListener('hashchange', handleHashOrPop);
     window.addEventListener('popstate', handleHashOrPop);
@@ -99,7 +133,22 @@ export default function App() {
   }, []);
 
   if (activeView === 'game') {
-    return <PharmacyGameApp onExitToHandbook={exitGameView} />;
+    return (
+      <Suspense
+        fallback={
+          <div className="min-h-screen bg-[#F8F7F4] text-[#161B19] flex flex-col items-center justify-center px-6 text-center">
+            <p className="text-xs font-medium tracking-wider text-[#525C58] mb-2">
+              載入互動體驗中
+            </p>
+            <p className="font-serif text-xl font-semibold text-[#14533C]">
+              正在準備《到你手上之前》藥局櫃檯⋯⋯
+            </p>
+          </div>
+        }
+      >
+        <PharmacyGameApp onExitToHandbook={exitGameView} />
+      </Suspense>
+    );
   }
 
   return (
@@ -276,8 +325,14 @@ export default function App() {
         {/* Main Clinical Sections */}
         <TimingFinderSection onOpenQuiz={() => setIsQuizOpen(true)} />
         <WoundCareSection />
-        <DosingAndHandoutsSection />
+        <DosingAndHandoutsSection
+          onOpenEmsCase={() => selectEmsArticle('nsaid-gi-bleed')}
+        />
         <HpvSdmSection />
+        <EmsJournalSection
+          openArticleId={openEmsArticleId}
+          onSelectArticle={selectEmsArticle}
+        />
         <PortfolioAndArchiveSection />
       </main>
 

@@ -1,5 +1,8 @@
 export type TimingWindow = 'morning' | 'evening' | 'premeal';
 
+const pub = (path: string) =>
+  `${import.meta.env.BASE_URL}${path.replace(/^\/+/, '')}`;
+
 export interface MedicationTimingItem {
   id: string;
   name: string;
@@ -328,7 +331,7 @@ export const WOUND_STEPS: WoundStepItem[] = [
     summary: '先準備好所有無菌耗材並戴上口罩與手套，避免換藥中途手忙腳亂。',
     detail: '傷口照護前將生理食鹽水、乾淨棉棒、無菌紗布、紙膠帶與垃圾袋就位，減少接觸污染源。',
     caution: '並不是每個傷口都需要藥水！多數一般擦傷只要做好生理食鹽水清潔即可。',
-    imageSrc: '/project4wcgmh/WoundManagement02.jpg',
+    imageSrc: pub('images/wound/supplies.webp'),
     imageAlt: '傷口照護前需要準備的生理食鹽水、棉棒、紗布與紙膠帶',
     imageCaption: 'Fig. 1 — 換藥前備齊生理食鹽水、無菌棉棒、紗布與紙膠帶。',
   },
@@ -339,7 +342,7 @@ export const WOUND_STEPS: WoundStepItem[] = [
     detail:
       '面對較髒的傷口，第一步先以生理食鹽水（緊急時可用可飲用自來水）直接沖洗至外觀無明顯泥土，再利用棉棒搭配生理食鹽水的機械沖洗力將細菌帶離傷口。',
     caution: '千萬不可將用過的棉棒再次擦回傷口，否則會把剛推出的髒污與細菌再帶回中央。',
-    imageSrc: '/project4wcgmh/WoundManagement03.png',
+    imageSrc: pub('images/wound/swab-technique.webp'),
     imageAlt: '傷口由內向外螺旋或單向擦拭方法示意圖',
     imageCaption: 'Fig. 2 — 由傷口正中央向外旋轉推出髒污，或採單向不回頭擦拭。',
   },
@@ -350,7 +353,7 @@ export const WOUND_STEPS: WoundStepItem[] = [
     detail:
       '可先將無菌紗布撕開開口、直接以生理食鹽水淋濕作為內層濕敷；臨床實務上「內層濕紗布＋外層乾紗布」的搭配，能兼顧傷口保濕又讓膠帶更好黏牢。',
     caution: '手指切勿直接碰觸會貼在傷口上的紗布中央區域，以免增加感染風險。',
-    imageSrc: '/project4wcgmh/Woundmanagement05.png',
+    imageSrc: pub('images/wound/gauze-handling.webp'),
     imageAlt: '正確捏著紗布邊緣覆蓋傷口的拿取方式示意圖',
     imageCaption: 'Fig. 3 — 捏住紗布邊緣（紅圈處）覆蓋傷口，預防接觸感染。',
   },
@@ -361,7 +364,7 @@ export const WOUND_STEPS: WoundStepItem[] = [
     detail:
       '大致每天換藥一次即可協助排除滲出液與細胞廢棄物。過於勤勞地反覆撕換紗布，反而容易把正在生長的新生肉芽組織拔除，拖慢癒合速度。',
     caution: '若為燒燙傷、香港腳、深部穿刺傷，或出現紅腫熱痛化膿，請依醫師、藥師或藥品仿單指示處理並就醫。',
-    imageSrc: '/project4wcgmh/Woundmanagement04.png',
+    imageSrc: pub('images/wound/bandaging.webp'),
     imageAlt: '使用紙膠帶平順固定傷口紗布的方式',
     imageCaption: 'Fig. 4 — 外層乾紗平順黏貼固定；若紗布滲濕或髒污再提前更換。',
   },
@@ -408,7 +411,7 @@ export const HANDOUT_ARCHIVE: HandoutItem[] = [
     subtitle: '24 小時生理時鐘用藥圖表（晨間／晚間／餐前 30 分鐘）',
     author: '衛教手札整理',
     category: '時間用藥衛教單張',
-    pdfPath: '/project4s/Paeduwhen.pdf',
+    pdfPath: pub('handouts/medication-timing.pdf'),
     highlights: ['涵蓋 14 類常見慢性病與居家藥品', '清楚區分晨間、睡前與飯前 30 分鐘用藥'],
   },
   {
@@ -417,7 +420,7 @@ export const HANDOUT_ARCHIVE: HandoutItem[] = [
     subtitle: '止痛藥安全劑量原則與誤服過量緊急處置五步驟',
     author: '衛教手札整理',
     category: '用藥劑量安全單張',
-    pdfPath: '/project4s/Paedudose.pdf',
+    pdfPath: pub('handouts/safe-dosing.pdf'),
     highlights: ['成人 Acetaminophen 每日 4,000 mg 上限觀念', '過量時攜帶藥瓶與估算藥量儘速急診'],
   },
   {
@@ -426,53 +429,44 @@ export const HANDOUT_ARCHIVE: HandoutItem[] = [
     subtitle: '可化凝錠外觀辨識、飲食交互作用與 12 小時漏服規則',
     author: '實習衛教團隊整理',
     category: '高警訊藥品單張',
-    pdfPath: '/project4srx/Anticoagulation.pdf',
+    pdfPath: pub('handouts/anticoagulation-warfarin.pdf'),
     highlights: ['深綠蔬菜維生素 K 攝取須維持穩定而非完全不吃', '出血紅旗警訊對照清單'],
-  },
-  {
-    id: 'ref-deck',
-    title: '時間用藥與劑量安全文獻整理簡報',
-    subtitle: '彙整 13 篇國際期刊與台灣臨床指引之實證簡報檔',
-    author: '衛教手札整理',
-    category: '實證簡報檔案',
-    pdfPath: '/project4s/TheRef.pdf',
-    highlights: ['整理 Pharmaceutics、EHJ、OSCAR trial 等文獻重點', '適合醫療人員與藥學生延伸閱讀'],
   },
 ];
 
 export const COMMUNITY_PHARMACY_GALLERY: GallerySlide[] = [
   {
-    src: '/project4srx/Insidepic.png',
+    src: pub('images/pharmacy/interior-1f.webp'),
     alt: '模擬社區藥局一樓陳設照片',
     caption: '藥局 1F 調劑與社區衛教空間陳設',
     area: '一樓藥事服務區',
   },
   {
-    src: '/project4srx/title0.jpg',
+    src: pub('images/pharmacy/tearoom-interior.webp'),
     alt: '藥局二樓眷村特色茶室內部',
     caption: '二樓眷村特色茶室：結合茶藝與長輩健康追蹤交流',
     area: '二樓社區茶室',
   },
   {
-    src: '/project4srx/title3.jpg',
+    src: pub('images/pharmacy/tearoom-exterior.webp'),
     alt: '藥局二樓茶室外觀',
     caption: '二樓茶室空間外觀',
     area: '二樓交流空間',
   },
   {
-    src: '/project4srx/title4.jpg',
+    src: pub('images/pharmacy/classroom.webp'),
     alt: '藥局二樓衛教上課教室外觀',
     caption: '二樓社區衛教課程與講座教室',
     area: '二樓衛教教室',
   },
   {
-    src: '/project4srx/title2.jpg',
+    src: pub('images/pharmacy/community-street.webp'),
     alt: '高雄市左營區果貿社區街景',
     caption: '計畫設點背景：高雄市左營區果貿社區',
     area: '在地社區脈絡',
   },
   {
-    src: '/project4srx/title1.jpg',
+    src: pub('images/pharmacy/community-center.webp'),
     alt: '果貿社區活動中心外觀',
     caption: '鄰近果貿社區活動中心，串聯 C 級巷弄長照據點構想',
     area: '長照據點鄰里',

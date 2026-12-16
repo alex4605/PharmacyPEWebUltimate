@@ -10,9 +10,15 @@ import {
 } from 'lucide-react';
 import { HANDOUT_ARCHIVE, WARFARIN_GUIDE } from '../data/pharmacyContent';
 import { SafeImage } from './SafeImage';
-import safetyStillLifeImg from '../assets/images/clinical_safety_stilllife_1797418391099.jpg';
+import safetyStillLifeImg from '../assets/images/clinical-safety.webp';
 
-export function DosingAndHandoutsSection() {
+interface DosingAndHandoutsSectionProps {
+  onOpenEmsCase?: () => void;
+}
+
+export function DosingAndHandoutsSection({
+  onOpenEmsCase,
+}: DosingAndHandoutsSectionProps) {
   const [tabletCount, setTabletCount] = useState(4);
   const [warfarinTab, setWarfarinTab] = useState<'diet' | 'missed'>('diet');
 
@@ -228,6 +234,24 @@ export function DosingAndHandoutsSection() {
                   千萬不要。如果照建議劑量服用仍然無效，代表症狀可能已超出非處方指示藥能控制的範圍，或是個人對該成分反應不佳，這時需要的是醫師或藥師評估換藥，而不是加倍劑量。
                 </p>
               </div>
+              <div className="mt-5 pt-5 border-t border-[#E6E4DE]">
+                <p className="text-xs font-semibold text-[#92400E] mb-1.5">
+                  救護現場常見風險 · 消炎止痛藥（NSAIDs）
+                </p>
+                <p className="text-xs leading-[1.8] text-[#525C58] mb-3">
+                  切勿隨意服用他人給予、成分不明的感冒或消炎止痛藥。NSAIDs 除可能傷胃外也會影響凝血功能；若出現黑便或咖啡色嘔吐物請立即就醫，且平時服用「減慢心跳藥物（乙型阻斷劑）」者休克早期可能不會心跳加速。
+                </p>
+                {onOpenEmsCase && (
+                  <button
+                    type="button"
+                    onClick={onOpenEmsCase}
+                    className="inline-flex items-center gap-1 text-xs font-semibold text-[#14533C] hover:underline underline-offset-4 cursor-pointer"
+                  >
+                    <span>閱讀去識別化救護現場案例解析</span>
+                    <ArrowUpRight className="w-3.5 h-3.5" aria-hidden="true" />
+                  </button>
+                )}
+              </div>
             </div>
           </div>
         </div>
@@ -383,7 +407,7 @@ export function DosingAndHandoutsSection() {
         <div>
           <div className="flex flex-col sm:flex-row sm:items-baseline justify-between gap-2 mb-6">
             <h3 className="font-serif text-2xl font-semibold text-[#161B19]">
-              原始衛教單張與簡報檔案（PDF）
+              原始衛教單張檔案（PDF）
             </h3>
             <span className="text-xs text-[#525C58]">
               適合印出給長輩貼在藥盒旁，或點擊直接開啟閱覽

@@ -45,7 +45,7 @@ export function PortfolioAndArchiveSection() {
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-end mb-12">
             <div className="lg:col-span-7">
               <p className="text-xs font-medium tracking-wider text-[#525C58] mb-3">
-                05 · 作品集企劃與實證文獻 · Portfolio Archive
+                06 · 作品集企劃與實證文獻 · Portfolio Archive
               </p>
               <h2
                 id="archive-heading"
@@ -267,7 +267,7 @@ export function PortfolioAndArchiveSection() {
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-start">
             <div className="lg:col-span-5">
               <p className="text-xs font-medium tracking-wider text-[#525C58] mb-3">
-                06 · 關於本站與作品演進 · About
+                07 · 關於本站與作品演進 · About
               </p>
               <h2
                 id="about-heading"
@@ -276,25 +276,25 @@ export function PortfolioAndArchiveSection() {
                 藥學衛教手札
               </h2>
               <p className="text-sm font-medium text-[#14533C]">
-                居家用藥知識整理 · 個人衛教作品歸檔
+                居家用藥知識整理 · 個人衛教與救護筆記歸檔
               </p>
             </div>
 
             <div className="lg:col-span-7 space-y-6">
               <p className="text-base leading-[1.9] text-[#2D3532]">
-                這個網站串起了從 2020 年實習時期的靜態 HPV 共享決策與單張教材，一路演進到社區藥局模擬提案、傷口照護圖解，以及近期完成的《到你手上之前》候藥互動小遊戲。
+                這個網站串起了從 2020 年實習時期的靜態 HPV 共享決策與單張教材，一路演進到社區藥局模擬提案、傷口照護圖解、2025 年救護協勤臨床筆記，以及近期完成的《到你手上之前》候藥互動小遊戲。
               </p>
               <p className="text-base leading-[1.9] text-[#2D3532]">
                 希望保留一開始寫給一般民眾看的初心——沒有艱澀難懂的藥理術語，讓家人朋友在「想確認某顆藥要早上還是晚上吃」、「剛擦傷不知道要不要買優碘」、「怕止痛藥吃過量」，或是在藥局等領藥的空檔，都能透過手機快速查到安心且有實證根據的答案。
               </p>
 
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-6 pt-6 border-t border-[#E6E4DE]">
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 pt-6 border-t border-[#E6E4DE]">
                 <div>
                   <span className="font-mono text-xs text-[#525C58] block mb-1">
                     2020 · 醫院實習
                   </span>
                   <p className="text-sm font-semibold text-[#161B19]">
-                    HPV 疫苗醫病共享決策（SDM）衛教企劃
+                    HPV 疫苗醫病共享決策（SDM）
                   </p>
                 </div>
                 <div>
@@ -314,11 +314,19 @@ export function PortfolioAndArchiveSection() {
                   </p>
                 </div>
                 <div>
+                  <span className="font-mono text-xs text-[#525C58] block mb-1">
+                    2025 · 救護協勤
+                  </span>
+                  <p className="text-sm font-semibold text-[#161B19]">
+                    到院前救護現場案例與期刊筆記
+                  </p>
+                </div>
+                <div>
                   <span className="font-mono text-xs text-[#14533C] font-medium block mb-1">
                     今年新作 · 互動體驗
                   </span>
                   <p className="text-sm font-semibold text-[#161B19]">
-                    《到你手上之前》社區藥局候藥衛教遊戲
+                    《到你手上之前》藥局候藥遊戲
                   </p>
                 </div>
               </div>
