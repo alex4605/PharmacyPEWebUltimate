@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import {
   Menu,
   X,
@@ -6,22 +6,26 @@ import {
   Clock,
   Bandage,
   ShieldCheck,
-  BookOpen,
+  Syringe,
+  Play,
 } from 'lucide-react';
 import heroApothecaryImg from './assets/images/hero_apothecary_editorial_1797418389166.jpg';
 import { SafeImage } from './components/SafeImage';
+import { FeaturedGameShowcase } from './components/FeaturedGameShowcase';
 import { TimingFinderSection } from './components/TimingFinderSection';
 import { WoundCareSection } from './components/WoundCareSection';
 import { DosingAndHandoutsSection } from './components/DosingAndHandoutsSection';
+import { HpvSdmSection } from './components/HpvSdmSection';
 import { PortfolioAndArchiveSection } from './components/PortfolioAndArchiveSection';
 import { QuizModal } from './components/QuizModal';
+import PharmacyGameApp from './game/PharmacyGameApp';
 
 const NAV_LINKS = [
   { href: '#timing', label: '用藥時間' },
   { href: '#wound-care', label: '傷口照護' },
   { href: '#safety', label: '劑量與單張' },
-  { href: '#archive', label: '實習與文獻' },
-  { href: '#about', label: '關於本站' },
+  { href: '#hpv-sdm', label: 'HPV 決策' },
+  { href: '#archive', label: '實習與作品' },
 ];
 
 const QUICK_TOPICS = [
@@ -47,17 +51,56 @@ const QUICK_TOPICS = [
     icon: ShieldCheck,
   },
   {
-    href: '#archive',
+    href: '#hpv-sdm',
     index: '04',
-    title: '藥學作品與文獻',
-    detail: '果貿社區企劃與 13 篇實證索引',
-    icon: BookOpen,
+    title: 'HPV 疫苗決策',
+    detail: '醫病共享決策（SDM）提問清單',
+    icon: Syringe,
   },
 ];
 
 export default function App() {
+  const [activeView, setActiveView] = useState<'handbook' | 'game'>(() =>
+    window.location.hash === '#play-game' ? 'game' : 'handbook'
+  );
   const [isQuizOpen, setIsQuizOpen] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+
+  const openGameView = useCallback(() => {
+    setMobileMenuOpen(false);
+    setIsQuizOpen(false);
+    setActiveView('game');
+    if (window.location.hash !== '#play-game') {
+      window.history.pushState(null, '', '#play-game');
+    }
+    window.scrollTo(0, 0);
+  }, []);
+
+  const exitGameView = useCallback(() => {
+    setActiveView('handbook');
+    if (window.location.hash === '#play-game') {
+      window.history.replaceState(null, '', window.location.pathname);
+    }
+    window.scrollTo(0, 0);
+  }, []);
+
+  useEffect(() => {
+    const handleHashOrPop = () => {
+      setActiveView(
+        window.location.hash === '#play-game' ? 'game' : 'handbook'
+      );
+    };
+    window.addEventListener('hashchange', handleHashOrPop);
+    window.addEventListener('popstate', handleHashOrPop);
+    return () => {
+      window.removeEventListener('hashchange', handleHashOrPop);
+      window.removeEventListener('popstate', handleHashOrPop);
+    };
+  }, []);
+
+  if (activeView === 'game') {
+    return <PharmacyGameApp onExitToHandbook={exitGameView} />;
+  }
 
   return (
     <div className="min-h-screen bg-[#F8F7F4] text-[#161B19]">
@@ -92,10 +135,10 @@ export default function App() {
           <div className="flex items-center gap-3 shrink-0">
             <button
               type="button"
-              onClick={() => setIsQuizOpen(true)}
+              onClick={openGameView}
               className="px-4 py-2 text-sm font-medium bg-[#14533C] text-white rounded-lg hover:bg-[#0F3F2D] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
             >
-              開始用藥測驗
+              體驗藥局遊戲
             </button>
             <button
               type="button"
@@ -130,6 +173,16 @@ export default function App() {
                   {link.label}
                 </a>
               ))}
+              <button
+                type="button"
+                onClick={() => {
+                  setMobileMenuOpen(false);
+                  setIsQuizOpen(true);
+                }}
+                className="py-3 text-left text-sm font-medium text-[#14533C] cursor-pointer"
+              >
+                6 題用藥觀念小測驗
+              </button>
             </div>
           </nav>
         )}
@@ -144,31 +197,32 @@ export default function App() {
               <div className="lg:col-span-6 flex flex-col justify-between py-2">
                 <div>
                   <p className="text-xs font-medium tracking-wider text-[#525C58] mb-5">
-                    居家用藥與傷口照護 · 實證衛教手札
+                    居家用藥與傷口照護 · 互動遊戲與實證衛教手札
                   </p>
                   <h1 className="font-serif text-4xl sm:text-5xl font-semibold tracking-tight text-[#161B19] leading-[1.2] mb-6">
                     把複雜的藥學知識，整理成親友查得到的安心手札
                   </h1>
                   <p className="text-base leading-[1.85] text-[#525C58] max-w-xl mb-8">
-                    收錄用藥早晚時間速查、普拿疼安全劑量試算、無痛傷口照護步驟與抗凝血劑注意事項。從學生時代的實習教材出發，重新整理為手機也能輕鬆翻閱的日常衛教工具與個人藥學作品集。
+                    收錄用藥早晚時間速查、無痛傷口照護清單、普拿疼與抗凝血劑重點、HPV 疫苗共享決策輔助，以及 3 分鐘社區藥局互動遊戲《到你手上之前》——無論居家查詢或候藥體驗都一次到位。
                   </p>
                 </div>
 
-                <div className="flex flex-wrap items-center gap-4 pt-2">
-                  <a
-                    href="#timing"
-                    className="inline-flex items-center gap-2 px-6 py-3 text-sm font-medium bg-[#14533C] text-white rounded-lg hover:bg-[#0F3F2D] transition-colors whitespace-nowrap"
-                  >
-                    <span>查詢常見藥品服藥時間</span>
-                    <ArrowRight className="w-4 h-4" aria-hidden="true" />
-                  </a>
+                <div className="flex flex-wrap items-center gap-3.5 pt-2">
                   <button
                     type="button"
-                    onClick={() => setIsQuizOpen(true)}
-                    className="px-5 py-3 text-sm font-medium text-[#161B19] bg-white border border-[#E6E4DE] rounded-lg hover:border-[#14533C] transition-colors whitespace-nowrap cursor-pointer"
+                    onClick={openGameView}
+                    className="inline-flex items-center gap-2 px-6 py-3 text-sm font-medium bg-[#14533C] text-white rounded-lg hover:bg-[#0F3F2D] transition-colors whitespace-nowrap cursor-pointer"
                   >
-                    測試我的用藥觀念（6 題）
+                    <Play className="w-4 h-4 fill-current" aria-hidden="true" />
+                    <span>玩《到你手上之前》藥局遊戲</span>
                   </button>
+                  <a
+                    href="#timing"
+                    className="inline-flex items-center gap-1.5 px-5 py-3 text-sm font-medium text-[#161B19] bg-white border border-[#E6E4DE] rounded-lg hover:border-[#14533C] transition-colors whitespace-nowrap"
+                  >
+                    <span>直接查藥品服藥時間</span>
+                    <ArrowRight className="w-4 h-4" aria-hidden="true" />
+                  </a>
                 </div>
               </div>
 
@@ -216,10 +270,14 @@ export default function App() {
           </div>
         </section>
 
+        {/* Featured Interactive Game Showcase */}
+        <FeaturedGameShowcase onLaunchGame={openGameView} />
+
         {/* Main Clinical Sections */}
         <TimingFinderSection onOpenQuiz={() => setIsQuizOpen(true)} />
         <WoundCareSection />
         <DosingAndHandoutsSection />
+        <HpvSdmSection />
         <PortfolioAndArchiveSection />
       </main>
 
@@ -231,10 +289,18 @@ export default function App() {
               藥學衛教手札
             </p>
             <p>
-              本網站衛教資訊整理自實證文獻與藥學衛教教材，僅供一般民眾與親友健康教育參考，無法取代醫師診斷或個別處方藥師之專業調劑建議。若有任何用藥疑慮或不適症狀，請攜帶藥袋諮詢醫療人員。
+              本網站衛教資訊與互動模擬遊戲整理自實證文獻與藥學衛教教材，僅供一般民眾與親友健康教育參考，無法取代醫師診斷或個別處方藥師之專業調劑建議。若有任何用藥疑慮或不適症狀，請攜帶藥袋諮詢醫療人員。
             </p>
           </div>
           <div className="flex flex-wrap items-center gap-4 shrink-0">
+            <button
+              type="button"
+              onClick={openGameView}
+              className="hover:text-[#161B19] transition-colors cursor-pointer"
+            >
+              體驗藥局遊戲
+            </button>
+            <span aria-hidden="true">·</span>
             <a href="#top" className="hover:text-[#161B19] transition-colors">
               回到頂部
             </a>

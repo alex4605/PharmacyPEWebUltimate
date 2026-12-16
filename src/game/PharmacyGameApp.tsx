@@ -169,7 +169,11 @@ function resolveStageMeta(
   }
 }
 
-export default function App() {
+interface PharmacyGameAppProps {
+  onExitToHandbook?: () => void;
+}
+
+export default function PharmacyGameApp({ onExitToHandbook }: PharmacyGameAppProps) {
   const [screen, setScreen] = useState<ScreenState>('MENU');
   const [mode, setMode] = useState<GameMode>('normal');
   const [stage, setStage] = useState<StageId>('PROCURE');
@@ -812,12 +816,16 @@ export default function App() {
   );
 
   return (
-    <div data-theme={themeAttr} className="min-h-screen bg-[var(--bg-canvas)] text-[var(--text-primary)]">
+    <div
+      data-theme={themeAttr}
+      className="pharmacy-game-root min-h-screen bg-[var(--bg-canvas)] text-[var(--text-primary)]"
+    >
       {screen === 'MENU' && (
         <TitleMenu
           almanac={almanac}
           onStartMode={(selected) => startGame(selected, false, selected === 'hard')}
           onOpenAlmanac={() => setAlmanacOpen(true)}
+          onExitToHandbook={onExitToHandbook}
         />
       )}
 
@@ -1086,6 +1094,7 @@ export default function App() {
           onSwitchMode={(nextMode) => startGame(nextMode, nextMode === 'hard')}
           onOpenAlmanac={() => setAlmanacOpen(true)}
           onReturnMenu={handleReturnMenu}
+          onExitToHandbook={onExitToHandbook}
         />
       )}
 

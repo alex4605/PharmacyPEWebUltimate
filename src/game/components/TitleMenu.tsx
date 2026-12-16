@@ -1,4 +1,4 @@
-import { ArrowRight, BookOpen, Flame, ShieldCheck } from 'lucide-react';
+import { ArrowLeft, ArrowRight, BookOpen, Flame, ShieldCheck } from 'lucide-react';
 import { ENDING_ORDER, GAME_ASSETS, INITIAL_STATS } from '../data/storyScript';
 import { GameMode, UnlockedAlmanac } from '../types/game';
 import { IllustrationImage } from './IllustrationImage';
@@ -7,9 +7,15 @@ interface TitleMenuProps {
   almanac: UnlockedAlmanac;
   onStartMode: (mode: GameMode) => void;
   onOpenAlmanac: () => void;
+  onExitToHandbook?: () => void;
 }
 
-export function TitleMenu({ almanac, onStartMode, onOpenAlmanac }: TitleMenuProps) {
+export function TitleMenu({
+  almanac,
+  onStartMode,
+  onOpenAlmanac,
+  onExitToHandbook,
+}: TitleMenuProps) {
   const unlockedCount = ENDING_ORDER.filter((id) => almanac.endings[id]).length;
   const hardUnlocked = almanac.completedModes.normal;
 
@@ -18,9 +24,26 @@ export function TitleMenu({ almanac, onStartMode, onOpenAlmanac }: TitleMenuProp
       {/* Subtle Pharmacy Top Bar */}
       <header className="w-full border-b border-[var(--border-subtle)] bg-[var(--bg-surface)]/85 backdrop-blur-sm">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 h-14 flex items-center justify-between gap-4">
-          <span className="font-display text-base sm:text-lg font-bold tracking-tight text-[var(--text-primary)] whitespace-nowrap shrink-0">
-            到你手上之前
-          </span>
+          <div className="flex items-center gap-3 min-w-0">
+            {onExitToHandbook && (
+              <button
+                type="button"
+                onClick={onExitToHandbook}
+                className="min-h-[38px] px-2.5 rounded-lg text-xs sm:text-sm font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-muted)] transition-colors flex items-center gap-1 whitespace-nowrap shrink-0 cursor-pointer"
+              >
+                <ArrowLeft className="w-4 h-4 shrink-0" aria-hidden="true" />
+                <span>返回手札</span>
+              </button>
+            )}
+            {onExitToHandbook && (
+              <span aria-hidden="true" className="text-[var(--border-strong)]">
+                /
+              </span>
+            )}
+            <span className="font-display text-base sm:text-lg font-bold tracking-tight text-[var(--text-primary)] whitespace-nowrap shrink-0">
+              到你手上之前
+            </span>
+          </div>
           <div className="hidden sm:flex items-center gap-3 text-xs text-[var(--text-secondary)] whitespace-nowrap">
             <span>社區藥局互動體驗</span>
             <span aria-hidden="true">·</span>

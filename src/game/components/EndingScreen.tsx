@@ -1,5 +1,6 @@
 import {
   AlertTriangle,
+  ArrowLeft,
   ArrowRight,
   BookOpen,
   CheckCircle2,
@@ -32,6 +33,7 @@ interface EndingScreenProps {
   onSwitchMode: (nextMode: GameMode) => void;
   onOpenAlmanac: () => void;
   onReturnMenu: () => void;
+  onExitToHandbook?: () => void;
 }
 
 export function EndingScreen({
@@ -44,6 +46,7 @@ export function EndingScreen({
   onSwitchMode,
   onOpenAlmanac,
   onReturnMenu,
+  onExitToHandbook,
 }: EndingScreenProps) {
   const ending = ENDINGS[endingId];
   const unlockedCount = ENDING_ORDER.filter((id) => almanac.endings[id]).length;
@@ -363,9 +366,21 @@ export function EndingScreen({
           </button>
         </div>
 
-        <p className="text-center text-xs sm:text-sm text-[var(--text-secondary)] pt-1 leading-relaxed">
-          領藥時若對吃法、保健食品或中藥併用有任何疑問，歡迎直接向櫃檯前的藥師詢問。
-        </p>
+        <div className="flex flex-col items-center gap-3 pt-1">
+          <p className="text-center text-xs sm:text-sm text-[var(--text-secondary)] leading-relaxed">
+            領藥時若對吃法、保健食品或中藥併用有任何疑問，歡迎直接向櫃檯前的藥師詢問。
+          </p>
+          {onExitToHandbook && (
+            <button
+              type="button"
+              onClick={onExitToHandbook}
+              className="inline-flex items-center gap-1.5 px-4 py-2 text-xs sm:text-sm font-medium text-[var(--accent-primary)] hover:underline underline-offset-4 transition-colors cursor-pointer"
+            >
+              <ArrowLeft className="w-4 h-4 shrink-0" aria-hidden="true" />
+              <span>返回藥學衛教手札（查閱用藥時間與衛教單張）</span>
+            </button>
+          )}
+        </div>
       </main>
     </div>
   );
