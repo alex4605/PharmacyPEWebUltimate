@@ -306,10 +306,17 @@ input.t.err {
   color: var(--amber);
 }
 
+.lb-clear-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex: none;
+}
+
 .lb-clear-btn {
   flex: none;
-  min-height: 34px;
-  padding: 5px 10px;
+  min-height: 40px;
+  padding: 6px 11px;
   color: var(--mute);
   border-color: var(--line);
 }

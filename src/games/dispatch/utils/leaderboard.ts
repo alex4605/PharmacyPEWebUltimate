@@ -145,27 +145,48 @@ export function buildDispatchLeaderboardCard({
   head.appendChild(titleGroup);
 
   if (entries.length > 0 && onClear) {
-    let confirmPending = false;
     let confirmTimer: ReturnType<typeof setTimeout> | null = null;
-    const clearBtn = createElement('button', 'btn-s lb-clear-btn', '清除排行');
-    clearBtn.type = 'button';
-    clearBtn.onclick = () => {
-      if (!confirmPending) {
-        confirmPending = true;
-        clearBtn.textContent = '確定清除？';
-        clearBtn.classList.add('confirm');
-        confirmTimer = setTimeout(() => {
-          confirmPending = false;
-          clearBtn.textContent = '清除排行';
-          clearBtn.classList.remove('confirm');
-        }, 3000);
-        return;
+    const actions = createElement('div', 'lb-clear-actions');
+    const resetBtn = createElement('button', 'btn-s lb-clear-btn', '櫃檯重設');
+    resetBtn.type = 'button';
+
+    const cancelBtn = createElement('button', 'btn-s lb-clear-btn', '取消');
+    cancelBtn.type = 'button';
+    cancelBtn.style.display = 'none';
+
+    const confirmBtn = createElement('button', 'btn-s lb-clear-btn confirm', '確定歸零');
+    confirmBtn.type = 'button';
+    confirmBtn.style.display = 'none';
+
+    const exitConfirm = () => {
+      if (confirmTimer != null) {
+        clearTimeout(confirmTimer);
+        confirmTimer = null;
       }
+      resetBtn.style.display = '';
+      cancelBtn.style.display = 'none';
+      confirmBtn.style.display = 'none';
+    };
+
+    resetBtn.onclick = () => {
+      resetBtn.style.display = 'none';
+      cancelBtn.style.display = '';
+      confirmBtn.style.display = '';
+      confirmTimer = setTimeout(exitConfirm, 5000);
+    };
+
+    cancelBtn.onclick = exitConfirm;
+
+    confirmBtn.onclick = () => {
       if (confirmTimer != null) clearTimeout(confirmTimer);
       clearDispatchLeaderboard();
       onClear();
     };
-    head.appendChild(clearBtn);
+
+    actions.appendChild(resetBtn);
+    actions.appendChild(cancelBtn);
+    actions.appendChild(confirmBtn);
+    head.appendChild(actions);
   }
 
   card.appendChild(head);

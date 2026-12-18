@@ -36,16 +36,24 @@ export function LocalLeaderboardCard({
     };
   }, []);
 
-  const handleClearClick = () => {
-    if (!confirmClear) {
-      setConfirmClear(true);
-      if (timerRef.current !== null) window.clearTimeout(timerRef.current);
-      timerRef.current = window.setTimeout(() => {
-        setConfirmClear(false);
-        timerRef.current = null;
-      }, 3000);
-      return;
+  const handleRequestClear = () => {
+    setConfirmClear(true);
+    if (timerRef.current !== null) window.clearTimeout(timerRef.current);
+    timerRef.current = window.setTimeout(() => {
+      setConfirmClear(false);
+      timerRef.current = null;
+    }, 5000);
+  };
+
+  const handleCancelClear = () => {
+    if (timerRef.current !== null) {
+      window.clearTimeout(timerRef.current);
+      timerRef.current = null;
     }
+    setConfirmClear(false);
+  };
+
+  const handleConfirmClear = () => {
     if (timerRef.current !== null) {
       window.clearTimeout(timerRef.current);
       timerRef.current = null;
@@ -56,7 +64,7 @@ export function LocalLeaderboardCard({
 
   return (
     <section className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-4 sm:p-5 space-y-3">
-      <div className="flex items-start justify-between gap-3">
+      <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
           <div className="flex items-center gap-2 text-[var(--accent-primary)]">
             <Trophy className="w-4 h-4 shrink-0" aria-hidden="true" />
@@ -75,18 +83,36 @@ export function LocalLeaderboardCard({
         </div>
 
         {entries.length > 0 && (
-          <button
-            type="button"
-            onClick={handleClearClick}
-            className={`min-h-[38px] px-3 py-1.5 rounded-lg border text-xs font-medium inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 transition-colors cursor-pointer ${
-              confirmClear
-                ? 'border-[var(--status-danger)] bg-[#FDF3F2] text-[var(--status-danger)] font-bold'
-                : 'border-[var(--border-subtle)] bg-[var(--bg-canvas)] text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
-            }`}
-          >
-            <Trash2 className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
-            <span>{confirmClear ? '確定清除？' : '清除排行'}</span>
-          </button>
+          <div className="flex items-center gap-1.5 shrink-0">
+            {confirmClear ? (
+              <>
+                <button
+                  type="button"
+                  onClick={handleCancelClear}
+                  className="min-h-[40px] px-3 py-1.5 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-canvas)] text-xs font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)] whitespace-nowrap transition-colors cursor-pointer"
+                >
+                  取消
+                </button>
+                <button
+                  type="button"
+                  onClick={handleConfirmClear}
+                  className="min-h-[40px] px-3 py-1.5 rounded-lg border border-[var(--status-danger)] bg-[#FDF3F2] text-xs font-bold text-[var(--status-danger)] inline-flex items-center gap-1.5 whitespace-nowrap transition-colors cursor-pointer"
+                >
+                  <Trash2 className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                  <span>確定歸零</span>
+                </button>
+              </>
+            ) : (
+              <button
+                type="button"
+                onClick={handleRequestClear}
+                className="min-h-[40px] px-3 py-1.5 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-canvas)] text-xs font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)] inline-flex items-center gap-1.5 whitespace-nowrap transition-colors cursor-pointer"
+              >
+                <Trash2 className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                <span>櫃檯重設</span>
+              </button>
+            )}
+          </div>
         )}
       </div>
 
