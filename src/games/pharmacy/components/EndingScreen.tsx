@@ -352,7 +352,7 @@ export function EndingScreen({
                 普通模式過關 · 帶著現在的現金、架上藥跟好感度繼續挑戰
               </p>
               <h2 className="text-lg sm:text-xl font-bold text-[#161E28]">
-                藥局幕後篇 (困難版)｜社區小藥局的真實考驗
+                藥局幕後篇（困難版）
               </h2>
               <p className="text-sm text-[#435061] leading-relaxed">
                 將延續現金 <strong className="font-mono-num text-[#161E28]">{stats.money} 元</strong>、架上藥{' '}

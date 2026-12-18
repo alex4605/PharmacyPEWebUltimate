@@ -1,5 +1,4 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { AlertTriangle, ArrowRight, Home, PackageX, Pause, Play } from 'lucide-react';
 import { Act1Procurement } from './components/Act1Procurement';
 import { Act2ShelvingAndTrap } from './components/Act2ShelvingAndTrap';
 import { Act3Dispensing } from './components/Act3Dispensing';
@@ -7,6 +6,12 @@ import { Act4Delivery } from './components/Act4Delivery';
 import { Act5Consultation } from './components/Act5Consultation';
 import { AlmanacModal } from './components/AlmanacModal';
 import { EndingScreen } from './components/EndingScreen';
+import {
+  ComplaintStageCard,
+  ConfirmReturnModal,
+  PauseOverlayModal,
+  ShortageStageCard,
+} from './components/GameModals';
 import { IllustrationImage } from './components/IllustrationImage';
 import { PrescriptionCard } from './components/PrescriptionCard';
 import { TitleMenu } from './components/TitleMenu';
@@ -27,7 +32,6 @@ import {
   HARD_STANDALONE_STATS,
   HARD_WAIT_AFFECTION_PENALTY,
   INITIAL_STATS,
-  INTRO_STAGE_COPY,
   LOW_CASH_FLEXIBILITY_THRESHOLD,
   MAX_CAPITAL_SCALE,
   NORMAL_P2_COUNSEL_AFFECTION,
@@ -36,14 +40,12 @@ import {
   PATIENTS_BY_MODE,
 } from './data/storyScript';
 import {
-  ActNumber,
   CoreStats,
   DispensingTray,
   EndingId,
   GameFlags,
   GameMode,
   NormalOrderPlanId,
-  PatientCase,
   PatientIndex,
   ScreenState,
   StageId,
@@ -65,116 +67,9 @@ import {
   recordPharmacyRun,
 } from './utils/leaderboard';
 
+import { resolveActivePatient, resolveStageMeta } from './utils/stageMeta';
+
 const IDLE_RETURN_MS = 120_000;
-
-function resolveActivePatient(
-  mode: GameMode,
-  patientIndex: PatientIndex,
-  hadNormalShortage: boolean
-): PatientCase {
-  const base = PATIENTS_BY_MODE[mode][patientIndex - 1];
-  if (mode === 'normal' && patientIndex === 2 && hadNormalShortage) {
-    return {
-      ...base,
-      dispenseSubtitle: '好壓降 160 mg 已開欠藥單，本次僅先拿好會降 10 mg（14 顆）',
-      dispenseDialogue: '「沒關係啦，好壓降我明天再來領，今天先幫我拿好會降 10 mg 就好！」',
-      deliverDialogue: '這次只先給好會降 10 mg（14 顆），好壓降 160 mg 已開欠藥單，明天補領。',
-      items: base.items.filter((item) => item.targetDrugId !== NORMAL_SHORTAGE_DRUG_ID),
-    };
-  }
-  return base;
-}
-
-interface StageMeta {
-  actNumber: ActNumber;
-  title: string;
-  subtitle: string;
-  speaker: string;
-  dialogue: string;
-  portraitSrc: string;
-}
-
-function resolveStageMeta(
-  mode: GameMode,
-  stage: StageId,
-  patientIndex: PatientIndex,
-  activePatient: PatientCase
-): StageMeta {
-  switch (stage) {
-    case 'PROCURE': {
-      const copy = mode === 'normal' ? INTRO_STAGE_COPY.normalProcure : INTRO_STAGE_COPY.hardProcure;
-      return {
-        actNumber: 1,
-        title: copy.title,
-        subtitle: copy.subtitle,
-        speaker: copy.speaker,
-        dialogue: copy.dialogue,
-        portraitSrc: mode === 'normal' ? GAME_ASSETS.patientWarm : GAME_ASSETS.uncleHard,
-      };
-    }
-    case 'TRAP':
-      return {
-        actNumber: 2,
-        title: INTRO_STAGE_COPY.hardTrap.title,
-        subtitle: INTRO_STAGE_COPY.hardTrap.subtitle,
-        speaker: INTRO_STAGE_COPY.hardTrap.speaker,
-        dialogue: INTRO_STAGE_COPY.hardTrap.dialogue,
-        portraitSrc: GAME_ASSETS.uncleHard,
-      };
-    case 'DISPENSE': {
-      const actNumber: ActNumber = mode === 'normal' ? 2 : 3;
-      return {
-        actNumber,
-        title: `第 ${actNumber} 步 · 幫客人拿藥（第 ${patientIndex}/2 位）`,
-        subtitle: activePatient.dispenseSubtitle,
-        speaker: activePatient.patientName,
-        dialogue: activePatient.dispenseDialogue,
-        portraitSrc: activePatient.portraitAsset,
-      };
-    }
-    case 'DELIVER': {
-      const actNumber: ActNumber = mode === 'normal' ? 3 : 4;
-      return {
-        actNumber,
-        title: `第 ${actNumber} 步 · 櫃檯給藥（第 ${patientIndex}/2 位）`,
-        subtitle: '倒數中：要不要跟客人當面再確認一次？',
-        speaker: '藥局櫃檯',
-        dialogue: activePatient.deliverDialogue,
-        portraitSrc: activePatient.portraitAsset,
-      };
-    }
-    case 'SHORTAGE':
-      return {
-        actNumber: 2,
-        title: '第 2 步 · 剛好缺藥（第 2/2 位）',
-        subtitle: '翻遍藥櫃，高劑量的備藥已經用完了',
-        speaker: activePatient.patientName,
-        dialogue:
-          '「喔……架上剛好沒藥喔？沒關係啦，謝謝藥師還特地幫我查，辛苦你了，我明天再來拿就好！」',
-        portraitSrc: activePatient.portraitAsset,
-      };
-    case 'COMPLAINT':
-      return {
-        actNumber: 4,
-        title: '第 4 步 · 客人回來反映少藥（第 2/2 位）',
-        subtitle: '十分鐘後，陳阿姨氣沖沖走回來',
-        speaker: activePatient.patientName,
-        dialogue: '「你剛剛少給我一排藥啦！沒當面點清楚，現在你要補給我！」',
-        portraitSrc: activePatient.portraitAsset,
-      };
-    case 'CONSULT': {
-      const actNumber: ActNumber = mode === 'normal' ? 4 : 5;
-      return {
-        actNumber,
-        title: `第 ${actNumber} 步 · 用藥提醒（第 ${patientIndex}/2 位）`,
-        subtitle: activePatient.consultSubtitle,
-        speaker: activePatient.patientName,
-        dialogue: activePatient.consultDialogue,
-        portraitSrc: activePatient.portraitAsset,
-      };
-    }
-  }
-}
 
 interface PharmacyGameAppProps {
   onExitToHandbook?: () => void;
@@ -889,7 +784,7 @@ export default function PharmacyGameApp({ onExitToHandbook }: PharmacyGameAppPro
                       className="w-full h-full object-cover"
                     />
                     <div className="pointer-events-none absolute inset-x-0 bottom-0 h-14 bg-gradient-to-t from-black/65 to-transparent" />
-                    <span className="absolute bottom-2 left-3 text-[13px] font-medium text-white/95">
+                    <span className="absolute bottom-2 left-3 text-xs sm:text-sm font-medium text-white/95">
                       {mode === 'normal' ? '早班調劑櫃檯內' : '雨天傍晚調劑櫃檯內'}
                     </span>
                   </div>
@@ -973,40 +868,7 @@ export default function PharmacyGameApp({ onExitToHandbook }: PharmacyGameAppPro
                 )}
 
                 {stage === 'SHORTAGE' && (
-                  <section className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-4 sm:p-6 space-y-4 animate-stage-fade">
-                    <div className="flex items-start justify-between gap-2.5">
-                      <div>
-                        <p className="text-xs font-bold text-[var(--status-warn)]">
-                          小量補貨 · 備藥不足
-                        </p>
-                        <h3 className="mt-0.5 text-lg sm:text-xl font-bold text-[var(--text-primary)]">
-                          架上的「好壓降 160 mg」剛好缺藥了
-                        </h3>
-                      </div>
-                      <PackageX
-                        className="w-5 h-5 text-[var(--status-warn)] shrink-0 mt-0.5"
-                        aria-hidden="true"
-                      />
-                    </div>
-
-                    <div className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-paper)] p-4 space-y-2.5 text-sm text-[var(--text-primary)] leading-relaxed">
-                      <p>
-                        你向王阿北道歉，立刻開了「欠藥單」，約好明天補領好壓降 160 mg。他有點失望，但仍微笑著點頭道謝：
-                      </p>
-                      <p className="font-medium text-[var(--accent-primary)]">
-                        「沒關係啦藥師，知道你們小藥局備貨也不容易，謝謝你幫我叫貨！今天先幫我拿架上有的好會降 10 mg 就好，好壓降我明天再來領！」
-                      </p>
-                    </div>
-
-                    <button
-                      type="button"
-                      onClick={handleCompleteShortage}
-                      className="w-full min-h-[52px] px-4 sm:px-5 py-3 rounded-xl bg-[var(--accent-primary)] hover:bg-[var(--accent-primary-hover)] active:scale-[0.99] text-white text-sm sm:text-base font-bold text-center leading-snug transition-all flex items-center justify-center gap-2"
-                    >
-                      <span>先拿「好會降 10 mg 14 顆」（好感 -5）</span>
-                      <ArrowRight className="w-4 h-4 shrink-0" aria-hidden="true" />
-                    </button>
-                  </section>
+                  <ShortageStageCard onContinue={handleCompleteShortage} />
                 )}
 
                 {stage === 'DISPENSE' && (
@@ -1047,38 +909,7 @@ export default function PharmacyGameApp({ onExitToHandbook }: PharmacyGameAppPro
                 )}
 
                 {stage === 'COMPLAINT' && (
-                  <section className="rounded-2xl border border-[var(--status-danger)]/50 bg-[var(--bg-surface)] p-4 sm:p-6 space-y-4 animate-stage-fade">
-                    <div className="flex items-start justify-between gap-2.5">
-                      <div>
-                        <p className="text-xs font-bold text-[var(--status-danger)]">
-                          未當面核對 · 百口莫辯
-                        </p>
-                        <h3 className="mt-0.5 text-lg sm:text-xl font-bold text-[var(--text-primary)]">
-                          陳阿姨說你「少給她一排」！
-                        </h3>
-                      </div>
-                      <AlertTriangle
-                        className="w-5 h-5 text-[var(--status-danger)] shrink-0 mt-0.5"
-                        aria-hidden="true"
-                      />
-                    </div>
-
-                    <div className="rounded-xl bg-[#FDF3F2] border border-[var(--status-danger)]/25 p-4 text-sm text-[#7F1D1D] leading-relaxed">
-                      給藥時沒有當面核對，說不清楚，只好自己貼錢補發一排（現金 -{HARD_MISSING_STRIP_PENALTY_MONEY}、好感 -{HARD_MISSING_STRIP_PENALTY_AFFECTION}）。
-                    </div>
-
-                    <button
-                      type="button"
-                      onClick={handleAcceptMissingStripComplaint}
-                      className="w-full min-h-[52px] px-4 sm:px-5 py-3 rounded-xl bg-[var(--status-danger)] hover:opacity-95 active:scale-[0.99] text-white text-sm sm:text-base font-bold text-center leading-snug transition-all flex items-center justify-center gap-2"
-                    >
-                      <span>
-                        貼錢補發一排（現金 -{HARD_MISSING_STRIP_PENALTY_MONEY} · 好感 -
-                        {HARD_MISSING_STRIP_PENALTY_AFFECTION}）
-                      </span>
-                      <ArrowRight className="w-4 h-4 shrink-0" aria-hidden="true" />
-                    </button>
-                  </section>
+                  <ComplaintStageCard onAccept={handleAcceptMissingStripComplaint} />
                 )}
 
                 {stage === 'CONSULT' && (
@@ -1125,93 +956,19 @@ export default function PharmacyGameApp({ onExitToHandbook }: PharmacyGameAppPro
 
       {/* Waiting-Room Pause Overlay (sits above dispensing drawer) */}
       {screen === 'PLAYING' && isPaused && !confirmReturnOpen && (
-        <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/55 backdrop-blur-[2px] p-4"
-          role="dialog"
-          aria-modal="true"
-          aria-labelledby="pause-modal-title"
-        >
-          <div className="animate-stage-fade w-full max-w-sm rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-5 sm:p-6 space-y-4 shadow-xl">
-            <div className="flex items-start justify-between gap-3">
-              <div>
-                <p className="text-xs font-bold text-[var(--accent-primary)]">
-                  候藥倒數已暫停 · 剩餘 <span className="font-mono-num">{Math.ceil(remainingSec)}</span> 秒
-                </p>
-                <h2 id="pause-modal-title" className="mt-1 text-xl font-bold text-[var(--text-primary)]">
-                  先忙一下沒關係
-                </h2>
-              </div>
-              <Pause className="w-5 h-5 text-[var(--accent-primary)] shrink-0 mt-1" aria-hidden="true" />
-            </div>
-
-            <p className="text-sm text-[var(--text-secondary)] leading-relaxed">
-              叫到號碼領藥、回訊息或放下手機都不會扣時間。準備好再回來接著配藥吧！
-            </p>
-
-            <div className="space-y-2.5 pt-1">
-              <button
-                type="button"
-                onClick={() => setIsPaused(false)}
-                className="w-full min-h-[52px] px-5 py-3 rounded-xl bg-[var(--accent-primary)] hover:bg-[var(--accent-primary-hover)] active:scale-[0.99] text-white text-base font-bold transition-all flex items-center justify-center gap-2 whitespace-nowrap"
-              >
-                <Play className="w-4 h-4 shrink-0" aria-hidden="true" />
-                <span>繼續配藥</span>
-              </button>
-              <button
-                type="button"
-                onClick={() => setConfirmReturnOpen(true)}
-                className="w-full min-h-[48px] px-5 py-2.5 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)] hover:bg-[var(--bg-muted)] text-sm font-medium text-[var(--text-secondary)] transition-colors flex items-center justify-center gap-1.5 whitespace-nowrap"
-              >
-                <Home className="w-4 h-4 shrink-0" aria-hidden="true" />
-                <span>回主選單</span>
-              </button>
-            </div>
-          </div>
-        </div>
+        <PauseOverlayModal
+          remainingSec={remainingSec}
+          onResume={() => setIsPaused(false)}
+          onRequestReturnMenu={() => setConfirmReturnOpen(true)}
+        />
       )}
 
       {/* Return-to-Menu Confirmation Modal (prevents accidental tap loss) */}
       {screen === 'PLAYING' && confirmReturnOpen && (
-        <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/55 backdrop-blur-[2px] p-4"
-          role="dialog"
-          aria-modal="true"
-          aria-labelledby="confirm-return-title"
-          onClick={() => setConfirmReturnOpen(false)}
-        >
-          <div
-            className="animate-stage-fade w-full max-w-sm rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-5 sm:p-6 space-y-4 shadow-xl"
-            onClick={(e) => e.stopPropagation()}
-          >
-            <div className="space-y-1">
-              <p className="text-xs font-bold text-[var(--status-warn)]">確認離開這一輪</p>
-              <h2 id="confirm-return-title" className="text-xl font-bold text-[var(--text-primary)]">
-                要先回到主選單嗎？
-              </h2>
-            </div>
-
-            <p className="text-sm text-[var(--text-secondary)] leading-relaxed">
-              現在返回會結束這一輪的進度，不過已經收集到的結局圖鑑都會保留。
-            </p>
-
-            <div className="grid grid-cols-2 gap-2.5 pt-1">
-              <button
-                type="button"
-                onClick={() => setConfirmReturnOpen(false)}
-                className="min-h-[48px] px-4 py-2.5 rounded-xl bg-[var(--accent-primary)] hover:bg-[var(--accent-primary-hover)] text-white text-sm sm:text-base font-bold transition-colors whitespace-nowrap"
-              >
-                繼續遊戲
-              </button>
-              <button
-                type="button"
-                onClick={handleReturnMenu}
-                className="min-h-[48px] px-4 py-2.5 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)] hover:bg-[var(--bg-muted)] text-sm sm:text-base font-medium text-[var(--text-primary)] transition-colors whitespace-nowrap"
-              >
-                回主選單
-              </button>
-            </div>
-          </div>
-        </div>
+        <ConfirmReturnModal
+          onContinue={() => setConfirmReturnOpen(false)}
+          onConfirmReturn={handleReturnMenu}
+        />
       )}
 
       <AlmanacModal

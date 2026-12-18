@@ -40,11 +40,11 @@ export function ArchiveHubSection({
               id="archive-hub-heading"
               className="font-serif text-3xl sm:text-4xl font-semibold tracking-tight text-[#161B19] leading-[1.25]"
             >
-              救護臨床筆記、社區藥局企劃與實證文獻
+              救護筆記、藥局企劃與文獻
             </h2>
           </div>
           <div className="lg:col-span-5">
-            <p className="text-[15px] leading-[1.8] text-[#525C58]">
+            <p className="text-sm sm:text-base leading-[1.8] text-[#525C58]">
               將進階救護現場筆記、學生時期社區藥局企劃與全站實證參考文獻收斂於此分頁，保持主頁衛教動線俐落好讀，需要深讀時隨時切換查閱。
             </p>
           </div>

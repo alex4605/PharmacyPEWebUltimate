@@ -110,7 +110,7 @@ export function FeaturedGameShowcase({
               互動衛教體驗 · Interactive Simulations
             </p>
             <h2 className="font-serif text-2xl sm:text-3xl font-semibold tracking-tight text-[#161B19]">
-              兩款衛教互動模擬，用角色體驗代替背誦
+              兩款互動衛教模擬體驗
             </h2>
           </div>
 
@@ -214,10 +214,10 @@ export function FeaturedGameShowcase({
                     id="featured-game-heading"
                     className="font-serif text-3xl sm:text-4xl font-semibold tracking-tight text-[#161B19] leading-[1.2] mb-4"
                   >
-                    到你手上之前｜社區藥局生存戰
+                    到你手上之前
                   </h3>
 
-                  <p className="text-[15px] leading-[1.85] text-[#525C58] mb-6">
+                  <p className="text-sm sm:text-base leading-[1.85] text-[#525C58] mb-6">
                     站在社區藥局櫃檯後面，親手體驗一袋藥交到你手上前，藥師都在忙什麼。在倒數計時中叫貨、剪藥排、決定要不要當面核對，並從 6 種結局中學會領藥時怎麼保護自己。
                   </p>
 
@@ -325,22 +325,22 @@ export function FeaturedGameShowcase({
                     </span>
                   </div>
 
-                  <div className="p-4 space-y-2.5 text-xs sm:text-[13px] leading-relaxed flex-1 flex flex-col justify-center">
+                  <div className="p-4 space-y-2.5 text-xs sm:text-sm leading-relaxed flex-1 flex flex-col justify-center">
                     <div className="max-w-[90%] rounded-xl rounded-bl-xs bg-[#243149] px-3.5 py-2.5 text-[#e8eef9]">
-                      <span className="block text-[11px] text-[#8fa0bd] mb-0.5">
+                      <span className="block text-xs text-[#8fa0bd] mb-0.5">
                         報案人進線
                       </span>
                       {currentScenario.callerText}
                     </div>
                     <div className="self-end max-w-[90%] rounded-xl rounded-br-xs bg-[#1f4f8f] px-3.5 py-2.5 text-[#e8eef9]">
-                      <span className="block text-[11px] text-[#cfe2ff] mb-0.5">
+                      <span className="block text-xs text-[#cfe2ff] mb-0.5">
                         派遣員（你）
                       </span>
                       {currentScenario.dispatcherText}
                     </div>
                   </div>
 
-                  <div className="px-4 py-2 bg-[#141d2e] border-t border-[#2a3854] flex items-center justify-between gap-2 text-[11px] text-[#8fa0bd]">
+                  <div className="px-4 py-2 bg-[#141d2e] border-t border-[#2a3854] flex items-center justify-between gap-2 text-xs text-[#8fa0bd]">
                     <span className="inline-flex items-center gap-1.5 text-[#35c98a] font-mono truncate">
                       <Radio className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
                       <span className="truncate">{currentScenario.units}</span>
@@ -397,10 +397,10 @@ export function FeaturedGameShowcase({
                     id="featured-game-heading"
                     className="font-serif text-3xl sm:text-4xl font-semibold tracking-tight text-[#161B19] leading-[1.2] mb-4"
                   >
-                    119 派遣模擬器｜站在電話另一端
+                    119 派遣模擬器
                   </h3>
 
-                  <p className="text-[15px] leading-[1.85] text-[#525C58] mb-6">
+                  <p className="text-sm sm:text-base leading-[1.85] text-[#525C58] mb-6">
                     這不是派遣員考試，而是讓你體會接電話的人需要什麼、為什麼一直追問地址。下次真的在現場撥出 119 時，就知道怎麼第一時間幫上忙。
                   </p>
 

@@ -58,22 +58,40 @@ html[data-font-scale="large"] .msg {
 }
 
 html[data-font-scale="large"] .qa-btn {
-  font-size: 15px;
-  min-height: 44px;
-  padding: 7px 14px;
+  font-size: 15.5px;
+  min-height: 46px;
+  padding: 8px 14px;
 }
 
 html[data-font-scale="large"] .nick-chip {
-  font-size: 14.5px;
-  min-height: 40px;
+  font-size: 15px;
+  min-height: 44px;
+}
+
+html[data-font-scale="large"] .vbtn {
+  font-size: 15.5px;
+  min-height: 54px;
+}
+
+html[data-font-scale="large"] .vbtn .sub,
+html[data-font-scale="large"] .lb-meta {
+  font-size: 14px;
 }
 
 html[data-font-scale="large"] .lb-name {
-  font-size: 16.5px;
+  font-size: 17px;
 }
 
-html[data-font-scale="large"] .lb-meta {
-  font-size: 13.5px;
+html[data-font-scale="large"] .lb-clear-btn,
+html[data-font-scale="large"] .tool-btn {
+  font-size: 14.5px;
+  min-height: 42px;
+}
+
+html[data-font-scale="large"] button.btn-p,
+html[data-font-scale="large"] button.btn-s,
+html[data-font-scale="large"] button.btn-d {
+  min-height: 48px;
 }
 
 html,

@@ -4,12 +4,6 @@ import { createElement, storageGet, storageSet } from './dispatch.ts';
 
 export const DEFAULT_DISPATCHER_NAME = '候藥值班員';
 
-export const PRESET_DISPATCHER_NAMES = [
-  '候藥值班員',
-  '熱心市民',
-  '社區守護者',
-] as const;
-
 const LEADERBOARD_KEY = 'lb119_v1';
 const MAX_LEADERBOARD_ENTRIES = 10;
 

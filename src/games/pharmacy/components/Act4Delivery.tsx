@@ -134,7 +134,7 @@ export const Act4Delivery = memo(function Act4Delivery({
           <div className="space-y-1">
             <p className="text-xs font-bold text-[var(--accent-primary)]">給藥前確認 · 倒數計時中</p>
             <h3 className="text-lg sm:text-xl font-bold text-[var(--text-primary)]">
-              要跟客人當面再對一次，還是直接刷健保卡？
+              要當面再核對，還是直接給藥？
             </h3>
           </div>
 
@@ -146,7 +146,7 @@ export const Act4Delivery = memo(function Act4Delivery({
             >
               <div className="flex items-start justify-between gap-3">
                 <div>
-                  <div className="font-bold text-[17px] sm:text-base text-[var(--text-primary)]">
+                  <div className="font-bold text-base sm:text-lg text-[var(--text-primary)]">
                     選項 A｜當面再仔細核對一次
                   </div>
                   <p className="mt-1 text-sm text-[var(--text-secondary)] leading-relaxed">
@@ -164,7 +164,7 @@ export const Act4Delivery = memo(function Act4Delivery({
             >
               <div className="flex items-start justify-between gap-3">
                 <div>
-                  <div className="font-bold text-[17px] sm:text-base">
+                  <div className="font-bold text-base sm:text-lg">
                     選項 B｜直接刷健保卡給藥（淨利 +{netProfit}）
                   </div>
                   <p className="mt-1 text-sm text-white/85 leading-relaxed">

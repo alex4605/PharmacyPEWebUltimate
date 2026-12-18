@@ -310,14 +310,14 @@ export function EmsJournalSection({
                     {block.paragraphs?.map((p) => (
                       <p
                         key={p}
-                        className="text-[15px] leading-[1.9] text-[#2D3532]"
+                        className="text-sm sm:text-base leading-[1.9] text-[#2D3532]"
                       >
                         {p}
                       </p>
                     ))}
 
                     {block.bullets && (
-                      <ul className="space-y-2.5 text-[15px] leading-[1.85] text-[#2D3532]">
+                      <ul className="space-y-2.5 text-sm sm:text-base leading-[1.85] text-[#2D3532]">
                         {block.bullets.map((bullet) => (
                           <li key={bullet} className="flex items-start gap-2.5">
                             <span
@@ -516,7 +516,7 @@ export function EmsJournalSection({
             </h2>
           </div>
           <div className="lg:col-span-5">
-            <p className="text-[15px] leading-[1.8] text-[#525C58]">
+            <p className="text-sm sm:text-base leading-[1.8] text-[#525C58]">
               收錄於消防救護協勤期間整理之去識別化案例回顧與國際論文導讀。本區內容偏進階臨床推理，適合醫療與救護夥伴深讀，一般民眾亦可點開第一篇了解止痛藥與心臟用藥的隱藏警訊。
             </p>
           </div>

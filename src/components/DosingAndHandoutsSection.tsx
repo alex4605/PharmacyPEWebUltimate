@@ -85,8 +85,8 @@ export function DosingAndHandoutsSection({
               className="font-serif text-3xl sm:text-4xl font-semibold tracking-tight text-[#161B19] leading-[1.25]"
             >
               {hideAnticoagulant
-                ? '加倍用藥如受「毒」害：止痛藥安全劑量速查'
-                : '加倍用藥如受「毒」害：止痛藥上限與抗凝血劑速查'}
+                ? '止痛藥安全劑量速查'
+                : '止痛藥上限與抗凝血劑'}
             </h2>
           </div>
           <div className="lg:col-span-5">
@@ -364,7 +364,7 @@ export function DosingAndHandoutsSection({
             <div className="pt-6 grid grid-cols-1 lg:grid-cols-12 gap-8">
               <div className="lg:col-span-6">
                 <h4 className="font-serif text-lg font-semibold text-[#161B19] mb-4">
-                  忘記服藥怎麼辦？（12 小時分界原則）
+                  忘記服藥（12 小時原則）
                 </h4>
                 <dl className="divide-y divide-[#E6E4DE] border-y border-[#E6E4DE]">
                   {WARFARIN_GUIDE.missedDoseRules.map((rule) => (

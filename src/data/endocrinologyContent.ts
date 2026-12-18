@@ -4,6 +4,16 @@ export type EndocrinologyTabId =
   | 'insulin'
   | 'diabetic-foot';
 
+const pub = (path: string) =>
+  `${import.meta.env.BASE_URL}${path.replace(/^\/+/, '')}`;
+
+export const THYROID_GUIDE_IMAGE = {
+  src: pub('assets/aistudio/_____________________7109624a.png'),
+  alt: '左旋甲狀腺素（Levothyroxine）正確服用時間與需間隔 4 小時之藥物與補充品圖解',
+  caption:
+    '左旋甲狀腺素（Levothyroxine）正確服用方式與需間隔至少 4 小時之藥物、補充品總覽',
+} as const;
+
 export interface EndocrinologyTabMeta {
   id: EndocrinologyTabId;
   number: string;
@@ -47,34 +57,49 @@ export interface FootCheckItem {
   detail: string;
 }
 
+export interface InjectionPenStorageSpec {
+  id: string;
+  brandEn: string;
+  brandZh: string;
+  deviceName: string;
+  drugClass: string;
+  openedDurationShort: string;
+  openedDurationDetail: string;
+  canRefrigerateAfterOpen: boolean;
+  openedStorageHeadline: string;
+  unopenedRule: string;
+  openedRule: string;
+  careNote: string;
+}
+
 export const ENDOCRINOLOGY_TABS: readonly EndocrinologyTabMeta[] = [
   {
     id: 'hypoglycemia',
     number: '01',
-    shortTitle: '低血糖 15-15 急救',
-    title: '低血糖 15-15 法則與隨身糖分對照',
-    kioskSummary: '血糖低於 70 怎麼辦？15 克速效糖對照與急救三步驟',
+    shortTitle: '低血糖急救',
+    title: '低血糖 15-15 急救指南',
+    kioskSummary: '血糖 ＜70 · 15 克速效糖 · 急救 3 步驟',
   },
   {
     id: 'thyroid',
     number: '02',
-    shortTitle: '甲狀腺素服藥間隔',
-    title: '甲狀腺素服藥與保健品間隔速查',
-    kioskSummary: '空腹吃法，以及鈣片、鐵劑、咖啡與生物素間隔查詢',
+    shortTitle: '甲狀腺素吃法',
+    title: '甲狀腺素服藥與間隔速查',
+    kioskSummary: '空腹／睡前圖解 · 鈣鐵胃藥隔 4 小時',
   },
   {
     id: 'insulin',
     number: '03',
-    shortTitle: '胰島素保存與輪替',
-    title: '胰島素筆針保存與施打部位輪替圖解',
-    kioskSummary: '未開封冷藏、開封室溫期限，與 4 大注射部位輪替圖',
+    shortTitle: '注射筆衛教',
+    title: '注射筆衛教：保存與輪替',
+    kioskSummary: '7 款筆針保存期限 · 4 大施打部位輪替',
   },
   {
     id: 'diabetic-foot',
     number: '04',
-    shortTitle: '糖尿病足每日檢核',
-    title: '糖尿病足每日 1 分鐘自我檢查清單',
-    kioskSummary: '8 項日常護足檢核、水溫與修甲守則，及就醫紅旗警示',
+    shortTitle: '糖尿病足檢核',
+    title: '糖尿病足每日 1 分鐘檢核',
+    kioskSummary: '8 項護足清單 · 溫水試溫 · 就醫警訊',
   },
 ];
 
@@ -144,12 +169,30 @@ export const THYROID_INTERACTIONS: readonly ThyroidInteractionItem[] = [
   },
   {
     id: 'antacid',
-    name: '含鋁／鎂／鈣制酸胃藥、胃乳或 Sucralfate',
+    name: '胃藥、脹氣藥與胃黏膜保護劑',
     category: '腸胃用藥',
     severity: 'must_space',
     intervalLabel: '至少間隔 4 小時',
-    mechanism: '制酸劑中的金屬離子與胃黏膜保護劑會吸附甲狀腺素，明顯降低腸胃吸收。',
-    actionTip: '若臨時胃不舒服想吃胃藥，請避開剛吞完甲狀腺素的 4 小時內。',
+    mechanism: '含鋁／鎂／鈣的制酸劑、含 simethicone 的脹氣藥與胃黏膜保護劑，會減少胃酸或直接吸附甲狀腺素，明顯降低腸胃吸收。',
+    actionTip: '若臨時胃不舒服或脹氣想吃胃藥，請避開剛吞完甲狀腺素的 4 小時內。',
+  },
+  {
+    id: 'ppi',
+    name: '胃酸抑制劑（逆流、潰瘍用藥）',
+    category: '腸胃用藥',
+    severity: 'must_space',
+    intervalLabel: '建議間隔至少 4 小時',
+    mechanism: '減少胃酸分泌的藥物可能影響左旋甲狀腺素的溶解與吸收效率。',
+    actionTip: '請勿自行停用胃藥；建議與甲狀腺素間隔至少 4 小時服用，並定期抽血追蹤甲狀腺數值。',
+  },
+  {
+    id: 'binders-cipro',
+    name: '磷酸／膽汁結合劑、Ciprofloxacin',
+    category: '其他處方用藥',
+    severity: 'must_space',
+    intervalLabel: '至少間隔 4 小時',
+    mechanism: '腎臟病常用的磷酸結合劑、降膽固醇的膽汁結合劑，以及 Ciprofloxacin 等抗生素，皆會與甲狀腺素在腸胃道產生交互作用，降低吸收。',
+    actionTip: '若跨科領有上述藥品，請與左旋甲狀腺素間隔至少 4 小時，並主動讓藥師核對服藥時間。',
   },
   {
     id: 'multivitamin',
@@ -180,28 +223,141 @@ export const THYROID_INTERACTIONS: readonly ThyroidInteractionItem[] = [
   },
   {
     id: 'biotin',
-    name: '生物素（Biotin／維生素 B7、養髮美甲錠）',
+    name: '生物素（Biotin／養髮美甲錠）',
     category: '抽血檢驗干擾',
     severity: 'lab_alert',
     intervalLabel: '抽血前停用 48–72 小時',
     mechanism: '高劑量生物素（常見於養髮、護甲或高劑量 B 群）不會傷甲狀腺，但會干擾檢驗試劑，造成「假性甲狀腺亢進」報告（TSH 假低、Free T4 假高）。',
     actionTip: '依美國甲狀腺學會（ATA）建議，回診抽血前至少停用高劑量生物素 2–3 天，並主動告知醫師。',
   },
+];
+
+export const INJECTION_PEN_STORAGE_SPECS: readonly InjectionPenStorageSpec[] = [
   {
-    id: 'ppi',
-    name: '質子幫浦抑制劑胃藥（PPI）',
-    category: '長期處方胃藥',
-    severity: 'mild_space',
-    intervalLabel: '維持固定吃法並定期追蹤 TSH',
-    mechanism: '長期強效抑酸會改變胃內酸鹼值，部分族群的甲狀腺素吸收可能略降。',
-    actionTip: '請勿自行停用胃藥；只要兩藥每天固定規律服用並依醫囑抽血追蹤，醫師會依數值微調劑量。',
+    id: 'tresiba',
+    brandEn: 'TRESIBA®',
+    brandZh: '諾胰保',
+    deviceName: '諾特筆 FlexTouch',
+    drugClass: '超長效基礎胰島素',
+    openedDurationShort: '8 週（56 天）',
+    openedDurationDetail: '開封後最長可保存 8 週（56 天）',
+    canRefrigerateAfterOpen: true,
+    openedStorageHeadline: '室溫（＜ 30°C）或冷藏（2°C–8°C）皆可',
+    unopenedRule:
+      '未使用時應儲存於冰箱冷藏室 2°C–8°C（36°F–46°F）；請勿儲存於冷凍庫中或緊鄰冰箱冷卻元件。請勿冷凍，若經冷凍則不可使用。',
+    openedRule:
+      '開封使用後，放置於室溫（低於 30°C）或冷藏（2°C–8°C）皆可保存長達 8 週。',
+    careNote:
+      '請勿冷凍，不使用時蓋回筆蓋避光並避免受熱；建議於筆身寫下開封日期。',
+  },
+  {
+    id: 'toujeo',
+    brandEn: 'TOUJEO®',
+    brandZh: '糖德仕',
+    deviceName: 'SoloStar 預填注射筆',
+    drugClass: '超長效基礎胰島素',
+    openedDurationShort: '42 天（6 週）',
+    openedDurationDetail: '開封後超過 42 天應予以丟棄',
+    canRefrigerateAfterOpen: false,
+    openedStorageHeadline: '開封後不應冷藏！請置於室溫（＜ 30°C）',
+    unopenedRule:
+      '未開封時應儲存於冰箱冷藏室 2°C–8°C，遠離冷凍庫與冷卻元件；切勿冷凍。',
+    openedRule:
+      '開封（使用中）的糖德仕預填筆「不應冷藏」，應置放於室溫（低於 30°C／86°F）並遠離直射熱源及光源；開封超過 42 天即須丟棄。',
+    careNote:
+      '特別留意：糖德仕開封後不可冰回冰箱！務必記錄開封日並於 42 天內用畢。',
+  },
+  {
+    id: 'novorapid',
+    brandEn: 'NOVORAPID®',
+    brandZh: '諾和瑞',
+    deviceName: '諾易筆 FlexPen',
+    drugClass: '餐前速效胰島素',
+    openedDurationShort: '4 週（28 天）',
+    openedDurationDetail: '使用中或攜帶備品可保存 4 週（28 天）',
+    canRefrigerateAfterOpen: true,
+    openedStorageHeadline: '室溫（＜ 30°C）或冷藏（2°C–8°C）皆可',
+    unopenedRule:
+      '貯藏於冰箱冷藏室（2°C–8°C），遠離冷卻裝置，請勿冷凍。',
+    openedRule:
+      '使用中或攜帶作為備品時，可存放於 30°C 以下室溫環境，或存放在冰箱冷藏（2°C–8°C），保存期限為 4 週。',
+    careNote:
+      '不使用時應將筆蓋蓋上以避光，並避免接觸過多的熱與光；請勿冷凍。',
+  },
+  {
+    id: 'ryzodeg',
+    brandEn: 'RYZODEG®',
+    brandZh: '諾胰得',
+    deviceName: '諾特筆 FlexTouch',
+    drugClass: '複方雙相胰島素（長效＋速效）',
+    openedDurationShort: '28 天（4 週）',
+    openedDurationDetail: '開封後可使用長達 28 天（4 週）',
+    canRefrigerateAfterOpen: true,
+    openedStorageHeadline: '冷藏（2°C–8°C）或室溫（＜ 30°C）皆可',
+    unopenedRule:
+      '未使用前請儲存於冰箱冷藏室 2°C–8°C，遠離冷卻元件且不可冷凍。',
+    openedRule:
+      '使用中的諾胰得注射筆可冷藏（2°C–8°C／36°F–46°F）或保存於室溫下（低於 30°C／86°F），並避免直接光照及受熱；開封後可使用長達 28 天（4 週）。',
+    careNote:
+      '避免直接光照與受熱，不使用時套回筆蓋並記錄開封日期；切勿冷凍。',
+  },
+  {
+    id: 'ozempic',
+    brandEn: 'OZEMPIC®',
+    brandZh: '胰妥讚',
+    deviceName: '每週一次注射筆',
+    drugClass: '腸泌素受體促效劑（GLP-1，非胰島素）',
+    openedDurationShort: '6 週（42 天）',
+    openedDurationDetail: '初次使用後可保存 6 週（42 天）',
+    canRefrigerateAfterOpen: true,
+    openedStorageHeadline: '室溫（＜ 30°C）或冷藏（2°C–8°C）皆可',
+    unopenedRule:
+      '初次使用前請存放於冰箱冷藏（2°C–8°C），避免接觸冷卻元件；請勿冷凍，並持續套著注射筆蓋以避免光線照射。',
+    openedRule:
+      '初次使用後可存放於 30°C 以下室溫或冰箱冷藏（2°C–8°C），保存期限為 6 週；請勿冷凍。',
+    careNote:
+      '每次使用後務必套回注射筆蓋避光；注射部位為腹部、大腿前外側或上臂，每週固定一天施打。',
+  },
+  {
+    id: 'mounjaro',
+    brandEn: 'MOUNJARO®',
+    brandZh: '猛健樂',
+    deviceName: '單次劑量注射筆',
+    drugClass: 'GIP / GLP-1 雙重腸泌素（非胰島素）',
+    openedDurationShort: '室溫 21 天',
+    openedDurationDetail: '冷藏保存；必要時室溫（≤ 30°C）最多 21 天',
+    canRefrigerateAfterOpen: true,
+    openedStorageHeadline: '冷藏（2°C–8°C）；必要時室溫（≤ 30°C）21 天',
+    unopenedRule:
+      '可儲存於 2°C–8°C（36°F–46°F）冰箱冷藏；請勿冷凍，若已結凍請勿使用。',
+    openedRule:
+      '若有需要，每支單次劑量注射筆不需冷藏，可在不超過 30°C（86°F）的室溫下存放長達 21 天。',
+    careNote:
+      '請置於原包裝盒中以避免光照；絕對不可冷凍，若已結凍切勿使用。',
+  },
+  {
+    id: 'wegovy',
+    brandEn: 'WEGOVY®',
+    brandZh: '週纖達',
+    deviceName: '每週一次注射筆',
+    drugClass: '腸泌素受體促效劑（GLP-1，非胰島素）',
+    openedDurationShort: '28 天（4 週）',
+    openedDurationDetail: '冷藏或室溫皆可保存 28 天',
+    canRefrigerateAfterOpen: true,
+    openedStorageHeadline: '冷藏（2°C–8°C）或室溫（≤ 30°C）皆可',
+    unopenedRule:
+      '請儲存於 2°C–8°C 冰箱冷藏並置於原外盒中避光；不可冷凍，也不可使用經過冷凍的週纖達®。',
+    openedRule:
+      '可放置於冰箱冷藏（2°C–8°C）或室溫（≤ 30°C）保存長達 28 天。',
+    careNote:
+      '將注射筆置於原外盒中以避光存放；不可冷凍，若曾經冷凍請勿使用。',
   },
 ];
 
 export const INJECTION_SITES: readonly InjectionSiteInfo[] = [
   {
     id: 'abdomen',
-    name: '腹部（最推薦、吸收最快最穩定）',
+    name: '腹部（吸收最快最穩定）',
     absorptionRate: '吸收速度：快且穩定',
     bestFor: '餐前速效／短效胰島素首選，也適用於基礎長效胰島素',
     landmarkGuide: '避開肚臍周圍約 5 公分（約 3 橫指）及腰帶摩擦處，左右兩側分象限順序輪替。',
@@ -235,58 +391,58 @@ export const INJECTION_SITES: readonly InjectionSiteInfo[] = [
 
 export const INSULIN_ROTATION_RULES: readonly { title: string; detail: string }[] = [
   {
-    title: '每針至少間隔 1–2 公分（約 1 指幅）',
-    detail: '在同一區域內以順時針或格狀順序移動施打點，避免反覆打同一位置形成皮下脂肪硬塊（Lipohypertrophy），導致藥效忽快忽慢。',
+    title: '每針間隔 1–2 公分',
+    detail: '在同一區域內以順時針或格狀順序移動施打點（約 1 指幅），避免反覆打同一位置形成皮下脂肪硬塊（Lipohypertrophy），導致藥效忽快忽慢。',
   },
   {
-    title: '針頭一次一換、打完立刻卸下',
-    detail: '重複使用針頭會變鈍彎曲，增加疼痛、出血與硬塊風險；打完立刻將針頭卸下丟入硬殼收集桶，切勿帶著針頭收納筆針以防漏液或進氣泡。',
+    title: '針頭用完立刻卸除',
+    detail: '針頭一次一換，重複使用會變鈍彎曲，增加疼痛、出血與硬塊風險；打完立刻卸下丟入硬殼收集桶，切勿帶著針頭收納以防漏液或進氣泡。',
   },
   {
-    title: '按壓到底後默數 10 秒再拔針',
-    detail: '多數成人使用 4 mm 短針頭可垂直 90 度進針，推完劑量後停留至少 10 秒再垂直抽出，避免藥液從針孔滲出造成劑量不足。',
+    title: '推完默數 10 秒拔針',
+    detail: '多數成人使用 4 mm 短針頭可垂直 90 度進針，按壓到底推完劑量後停留至少 10 秒再垂直抽出，避免藥液滲出造成劑量不足。',
   },
 ];
 
 export const DIABETIC_FOOT_CHECKLIST: readonly FootCheckItem[] = [
   {
     id: 'inspect',
-    title: '每天檢查雙腳腳底、腳跟與每一道趾縫',
+    title: '每天檢查腳底、腳跟與趾縫',
     detail: '在明亮處查看有無紅腫、破皮、水泡、瘀青、厚繭或顏色異常；彎腰不易可用鏡子或請家人幫忙看。',
   },
   {
     id: 'water-temp',
-    title: '以溫水洗腳，先用手腕或手肘試水溫（＜ 37°C）',
+    title: '洗腳前先用手腕試溫（＜ 37°C）',
     detail: '切勿用腳試水溫，避免因神經感覺變鈍而燙傷；也不建議長時間泡腳、泡溫泉或使用電熱毯直接暖腳。',
   },
   {
     id: 'dry-toes',
-    title: '洗完輕拍擦乾，特別留意趾縫保持乾爽',
+    title: '洗完輕拍擦乾，保持趾縫乾爽',
     detail: '用柔軟毛巾輕按吸乾水分，切勿用力來回搓擦，趾縫潮濕容易引發香港腳與表皮浸潤破皮。',
   },
   {
     id: 'lotion',
-    title: '腳跟與腳背薄擦保濕乳液，但「趾縫絕不擦」',
+    title: '腳跟薄擦乳液，趾縫絕不擦',
     detail: '適當保濕可預防乾裂出血，但趾縫間塗抹乳液會積聚濕氣、增加黴菌感染風險。',
   },
   {
     id: 'nails',
-    title: '腳趾甲採「平剪」原則，不剪太短、不挖甲溝',
+    title: '趾甲平剪，不剪太短不挖甲溝',
     detail: '沿指甲自然邊緣平直修剪，再用銼刀輕磨銳角；若視力不佳或指甲太厚變形，請由家人或醫療人員協助。',
   },
   {
     id: 'footwear',
-    title: '室內外一律穿鞋襪，絕不赤腳行走',
+    title: '室內外穿鞋襪，絕不赤腳走',
     detail: '在家也請穿包覆穩固的室內鞋與淺色透氣棉襪（淺色襪子能第一時間察覺滲血或分泌物）。',
   },
   {
     id: 'check-shoes',
-    title: '穿鞋前先倒一倒、伸手摸過鞋內',
+    title: '穿鞋前先倒出並摸過鞋內',
     detail: '確認鞋內沒有小石子、異物、捲起的鞋墊或突出縫線，避免不知不覺磨破腳底。',
   },
   {
     id: 'no-corn-plaster',
-    title: '絕不自行剪雞眼、刮厚繭或貼市售雞眼貼布',
+    title: '勿自行剪雞眼或貼雞眼貼布',
     detail: '市售雞眼貼布多含水楊酸等腐蝕性成分，極易造成糖尿病足潰瘍與深部感染，應交由醫師處理。',
   },
 ];

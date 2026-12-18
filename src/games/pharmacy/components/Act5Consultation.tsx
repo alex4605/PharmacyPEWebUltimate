@@ -94,7 +94,7 @@ export const Act5Consultation = memo(function Act5Consultation({
           >
             <div className="flex items-start justify-between gap-3">
               <div>
-                <div className="font-bold text-[17px] sm:text-base text-[var(--text-primary)]">
+                <div className="font-bold text-base sm:text-lg text-[var(--text-primary)]">
                   選項 A｜多問幾句、仔細提醒
                 </div>
                 <p className="mt-1 text-sm text-[var(--text-secondary)] leading-relaxed">
@@ -125,7 +125,7 @@ export const Act5Consultation = memo(function Act5Consultation({
           >
             <div className="flex items-start justify-between gap-3">
               <div>
-                <div className="font-bold text-[17px] sm:text-base text-[var(--text-primary)]">
+                <div className="font-bold text-base sm:text-lg text-[var(--text-primary)]">
                   選項 B｜簡單交代、快速送客
                 </div>
                 <p className="mt-1 text-sm text-[var(--text-secondary)] leading-relaxed">
@@ -328,7 +328,7 @@ export const Act5Consultation = memo(function Act5Consultation({
       <div className="space-y-1">
         <p className="text-xs font-bold text-[var(--accent-primary)]">第 1 位尾聲 · 開口要贈品</p>
         <h3 className="text-lg sm:text-xl font-bold text-[var(--text-primary)]">
-          阿北：「隔壁領藥都有送小禮物，你們沒有喔？」
+          阿北：「隔壁都有送禮物，你們呢？」
         </h3>
         <p className="text-xs sm:text-sm text-[var(--text-secondary)]">
           現金 <strong className="font-mono-num text-[var(--text-primary)]">{currentMoney} 元</strong> · 架上藥{' '}
@@ -351,7 +351,7 @@ export const Act5Consultation = memo(function Act5Consultation({
         >
           <div className="flex items-start justify-between gap-3">
             <div>
-              <div className="font-bold text-[17px] sm:text-base text-[var(--text-primary)]">
+              <div className="font-bold text-base sm:text-lg text-[var(--text-primary)]">
                 選項 A｜照規定婉拒
               </div>
               <p className="mt-1 text-sm text-[var(--text-secondary)] leading-relaxed">
@@ -372,7 +372,7 @@ export const Act5Consultation = memo(function Act5Consultation({
         >
           <div className="flex items-start justify-between gap-3">
             <div>
-              <div className="font-bold text-[17px] sm:text-base text-[var(--text-primary)]">
+              <div className="font-bold text-base sm:text-lg text-[var(--text-primary)]">
                 選項 B｜自己貼錢送 20 元貼布
               </div>
               <p className="mt-1 text-sm text-[var(--text-secondary)] leading-relaxed">

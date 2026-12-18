@@ -17,23 +17,42 @@
     -webkit-text-size-adjust: 100%;
   }
 
+  body {
+    overflow-x: clip;
+  }
+
   html[data-font-scale="large"] {
-    font-size: 122%;
+    font-size: 116%;
+  }
+
+  @media (min-width: 640px) {
+    html[data-font-scale="large"] {
+      font-size: 122%;
+    }
   }
 
   html[data-font-scale="large"] body {
     color: #111614;
-    line-height: 1.75;
+    line-height: 1.78;
     letter-spacing: 0.015em;
   }
 
   html[data-font-scale="large"] p,
   html[data-font-scale="large"] li {
-    line-height: 1.8;
+    line-height: 1.82;
   }
 
   html[data-font-scale="large"] .text-\[\#525C58\] {
-    color: #3A433F;
+    color: #343D39;
+  }
+
+  html[data-font-scale="large"] .text-\[\#707A75\] {
+    color: #454F4B;
+  }
+
+  html[data-font-scale="large"] [role="tab"],
+  html[data-font-scale="large"] [role="checkbox"] {
+    min-height: 50px;
   }
 
   button,

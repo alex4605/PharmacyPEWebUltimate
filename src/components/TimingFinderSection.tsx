@@ -80,11 +80,11 @@ export function TimingFinderSection({ onOpenQuiz }: TimingFinderSectionProps) {
               id="timing-heading"
               className="font-serif text-3xl sm:text-4xl font-semibold tracking-tight text-[#161B19] leading-[1.25]"
             >
-              為什麼有些藥要早上吃，有些卻要睡前吃？
+              藥品為什麼要分早晚吃？
             </h2>
           </div>
           <div className="lg:col-span-5">
-            <p className="text-[15px] leading-[1.8] text-[#525C58]">
+            <p className="text-sm sm:text-base leading-[1.8] text-[#525C58]">
               藥品服藥時間並非隨意安排，背後結合了<strong className="font-semibold text-[#161B19]">人體生理時鐘</strong>與<strong className="font-semibold text-[#161B19]">生活作息避開副作用</strong>兩大原則。下方可直接搜尋家中常見藥品分類，快速確認服藥理由與注意事項。
             </p>
           </div>

@@ -188,11 +188,11 @@ export function HpvSdmSection() {
               id="hpv-heading"
               className="font-serif text-3xl sm:text-4xl font-semibold tracking-tight text-[#161B19] leading-[1.25]"
             >
-              認識 HPV 與疫苗醫病共享決策（SDM）
+              認識 HPV 與疫苗決策輔助
             </h2>
           </div>
           <div className="lg:col-span-5">
-            <p className="text-[15px] leading-[1.8] text-[#525C58]">
+            <p className="text-sm sm:text-base leading-[1.8] text-[#525C58]">
               延續 2020 年醫院實習製作的 HPV 醫病共享決策專案，保留原始衛教簡介與影片，並補上「看診前自我評估與提問清單」，協助你在接種前與醫師、藥師有效討論。
             </p>
           </div>
@@ -241,7 +241,7 @@ export function HpvSdmSection() {
                   <h3 className="font-serif text-2xl font-semibold text-[#161B19] mb-4">
                     什麼是人類乳突病毒（HPV）？
                   </h3>
-                  <p className="text-[15px] leading-[1.85] text-[#2D3532] mb-6">
+                  <p className="text-sm sm:text-base leading-[1.85] text-[#2D3532] mb-6">
                     人類乳突病毒（HPV）是一種廣泛存在的性傳染病毒。即便 HPV 感染生殖器的狀況十分常見，大多數的感染沒有明顯症狀，且大部分感染者不會意識到自己已經被感染；更須注意的是，在超過 40 種亞型的 HPV 中，有數種可能導致菜花以及多種癌症。
                   </p>
 

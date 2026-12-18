@@ -56,7 +56,7 @@ export function WoundCareSection() {
               id="wound-heading"
               className="font-serif text-3xl sm:text-4xl font-semibold tracking-tight text-[#161B19] leading-[1.25]"
             >
-              不是所有的傷口，都需要擦優碘或白藥水
+              小傷口不一定要擦優碘
             </h2>
           </div>
           <div className="lg:col-span-5">
@@ -73,7 +73,7 @@ export function WoundCareSection() {
               常見迷思 · 優碘藥水
             </p>
             <h3 className="font-serif text-lg font-semibold text-[#161B19] mb-2">
-              具細胞毒性，易刺激新生組織
+              容易刺激新生組織
             </h3>
             <p className="text-sm leading-[1.75] text-[#525C58]">
               優碘雖具殺菌力，但對修復中的新生細胞同樣具有刺激性，可能延緩癒合並暫時染色，一般乾淨小擦傷不建議常規反覆塗抹。
@@ -85,7 +85,7 @@ export function WoundCareSection() {
               常見迷思 · 白藥水
             </p>
             <h3 className="font-serif text-lg font-semibold text-[#161B19] mb-2">
-              血管收縮與刺激成分不利癒合
+              收縮血管不利癒合
             </h3>
             <p className="text-sm leading-[1.75] text-[#525C58]">
               市售白藥水常含局部麻醉、血管收縮與界面殺菌成分，雖能短暫止痛止血，但收縮血管反而不利傷口修復，不建議大面積或反覆使用。
@@ -97,7 +97,7 @@ export function WoundCareSection() {
               實證主力 · 充分沖洗＋溫和保濕
             </p>
             <h3 className="font-serif text-lg font-semibold text-[#161B19] mb-2">
-              沖走髒污，維持濕潤癒合環境
+              沖洗髒污＋濕潤癒合
             </h3>
             <p className="text-sm leading-[1.75] text-[#525C58]">
               一般乾淨小擦傷用無菌生理食鹽水或乾淨流動飲用水沖洗效果相當；清潔後可薄擦純凡士林或醫囑藥膏，再以不沾黏敷料保護（糖尿病足或深傷口請就醫）。
@@ -110,7 +110,7 @@ export function WoundCareSection() {
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-6 border-b border-[#E6E4DE]">
             <div>
               <h3 className="font-serif text-xl font-semibold text-[#161B19]">
-                換藥前耗材準備清單（可點擊勾選）
+                換藥前耗材清單
               </h3>
               <p className="text-xs text-[#525C58] mt-1">
                 換藥前先一次備齊，避免手套碰觸外物污染傷口
@@ -192,7 +192,7 @@ export function WoundCareSection() {
         <div className="space-y-8">
           <div className="flex items-baseline justify-between gap-4">
             <h3 className="font-serif text-2xl font-semibold text-[#161B19]">
-              四步驟正確清潔與包紮圖解
+              4 步驟清潔與包紮
             </h3>
             <span className="text-xs text-[#525C58]">
               點擊圖片可放大檢視細節
