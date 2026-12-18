@@ -1,13 +1,16 @@
+import { useEffect, useRef, useState } from 'react';
 import {
   AlertTriangle,
   ArrowLeft,
   ArrowRight,
   BookOpen,
+  Check,
   CheckCircle2,
   FileText,
   Home,
   Info,
   RotateCcw,
+  Share2,
   TrendingDown,
   TrendingUp,
 } from 'lucide-react';
@@ -65,6 +68,65 @@ export function EndingScreen({
   const affectionDiffText =
     affectionDiff > 0 ? `+${affectionDiff}` : affectionDiff < 0 ? `${affectionDiff}` : '不變';
   const lostCapital = totalDiff < 0;
+
+  const [shareStatus, setShareStatus] = useState<'idle' | 'copied'>('idle');
+  const shareTimerRef = useRef<number | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (shareTimerRef.current !== null) {
+        window.clearTimeout(shareTimerRef.current);
+      }
+    };
+  }, []);
+
+  const handleShareResult = async () => {
+    const modeLabel = mode === 'normal' ? '普通模式' : '藥局幕後篇 (困難版)';
+    const diffText = lostCapital
+      ? `-${Math.abs(totalDiff)} 元`
+      : totalDiff > 0
+        ? `+${totalDiff} 元`
+        : '持平 (0 元)';
+    const shareText = [
+      '【《到你手上之前》社區藥局遊戲｜結算】',
+      `模式：${modeLabel}`,
+      `結局：${ending.codeLabel} · ${title}`,
+      `總資本變化：${diffText}（現金 ${stats.money} 元／架上藥 ${stats.capital} 元／鄰居好感 ${stats.affection}）`,
+      `結局圖鑑：已解鎖 ${unlockedCount}/${ENDING_ORDER.length}`,
+      `藥師叮嚀：${ending.knowledgeTitle}`,
+      '來自「藥學衛教手札」',
+    ].join('\n');
+
+    try {
+      if (navigator.share) {
+        await navigator.share({
+          title: `到你手上之前｜${title}`,
+          text: shareText,
+        });
+      } else if (navigator.clipboard?.writeText) {
+        await navigator.clipboard.writeText(shareText);
+      } else {
+        const temp = document.createElement('textarea');
+        temp.value = shareText;
+        temp.style.position = 'fixed';
+        temp.style.opacity = '0';
+        document.body.appendChild(temp);
+        temp.select();
+        document.execCommand('copy');
+        document.body.removeChild(temp);
+      }
+      setShareStatus('copied');
+      if (shareTimerRef.current !== null) {
+        window.clearTimeout(shareTimerRef.current);
+      }
+      shareTimerRef.current = window.setTimeout(() => {
+        setShareStatus('idle');
+        shareTimerRef.current = null;
+      }, 2500);
+    } catch {
+      // 使用者取消系統分享視窗時不報錯
+    }
+  };
 
   const toneColor =
     ending.tone === 'good'
@@ -315,30 +377,30 @@ export function EndingScreen({
           </p>
         </section>
 
-        {/* 5. Replay & Navigation Actions */}
+        {/* 5. Replay, Share & Navigation Actions */}
         <div
           className={`grid grid-cols-1 gap-2.5 ${
-            mode === 'hard' ? 'sm:grid-cols-2 lg:grid-cols-4' : 'sm:grid-cols-3'
+            mode === 'hard' ? 'sm:grid-cols-2 lg:grid-cols-5' : 'sm:grid-cols-2 lg:grid-cols-4'
           }`}
         >
           <button
             type="button"
             onClick={onReplaySameMode}
-            className={`min-h-[52px] px-4 py-3 rounded-xl text-sm sm:text-base font-bold transition-colors flex items-center justify-center gap-2 whitespace-nowrap ${
+            className={`min-h-[52px] px-4 py-3 rounded-xl text-sm sm:text-base font-bold transition-colors flex items-center justify-center gap-2 whitespace-nowrap cursor-pointer ${
               clearedNormal
                 ? 'border border-[var(--border-subtle)] bg-[var(--bg-surface)] hover:bg-[var(--bg-muted)] text-[var(--text-primary)]'
                 : 'bg-[var(--accent-primary)] hover:bg-[var(--accent-primary-hover)] text-white'
             }`}
           >
             <RotateCcw className="w-4 h-4 shrink-0" aria-hidden="true" />
-            <span>{mode === 'hard' ? '再挑戰藥局幕後篇 (困難版)' : '再玩一次'}</span>
+            <span>{mode === 'hard' ? '再挑戰困難版' : '再玩一次'}</span>
           </button>
 
           {mode === 'hard' && (
             <button
               type="button"
               onClick={() => onSwitchMode('normal')}
-              className="min-h-[52px] px-4 py-3 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] hover:bg-[var(--bg-muted)] text-sm sm:text-base font-medium text-[var(--text-primary)] transition-colors flex items-center justify-center gap-2 whitespace-nowrap"
+              className="min-h-[52px] px-4 py-3 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] hover:bg-[var(--bg-muted)] text-sm sm:text-base font-medium text-[var(--text-primary)] transition-colors flex items-center justify-center gap-2 whitespace-nowrap cursor-pointer"
             >
               <ArrowRight className="w-4 h-4 shrink-0" aria-hidden="true" />
               <span>回到普通模式</span>
@@ -347,8 +409,30 @@ export function EndingScreen({
 
           <button
             type="button"
+            onClick={handleShareResult}
+            className={`min-h-[52px] px-4 py-3 rounded-xl border text-sm sm:text-base font-medium transition-colors flex items-center justify-center gap-2 whitespace-nowrap cursor-pointer ${
+              shareStatus === 'copied'
+                ? 'border-[var(--accent-primary)] bg-[#EDF5F1] text-[var(--accent-primary)]'
+                : 'border-[var(--border-subtle)] bg-[var(--bg-surface)] hover:bg-[var(--bg-muted)] text-[var(--text-primary)]'
+            }`}
+          >
+            {shareStatus === 'copied' ? (
+              <>
+                <Check className="w-4 h-4 shrink-0" aria-hidden="true" />
+                <span>已複製結算</span>
+              </>
+            ) : (
+              <>
+                <Share2 className="w-4 h-4 shrink-0" aria-hidden="true" />
+                <span>分享這次結算</span>
+              </>
+            )}
+          </button>
+
+          <button
+            type="button"
             onClick={onOpenAlmanac}
-            className="min-h-[52px] px-4 py-3 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] hover:bg-[var(--bg-muted)] text-sm sm:text-base font-medium text-[var(--text-primary)] transition-colors flex items-center justify-center gap-2 whitespace-nowrap"
+            className="min-h-[52px] px-4 py-3 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] hover:bg-[var(--bg-muted)] text-sm sm:text-base font-medium text-[var(--text-primary)] transition-colors flex items-center justify-center gap-2 whitespace-nowrap cursor-pointer"
           >
             <BookOpen className="w-4 h-4 shrink-0" aria-hidden="true" />
             <span>
@@ -359,7 +443,7 @@ export function EndingScreen({
           <button
             type="button"
             onClick={onReturnMenu}
-            className="min-h-[52px] px-4 py-3 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] hover:bg-[var(--bg-muted)] text-sm sm:text-base font-medium text-[var(--text-primary)] transition-colors flex items-center justify-center gap-2 whitespace-nowrap"
+            className="min-h-[52px] px-4 py-3 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] hover:bg-[var(--bg-muted)] text-sm sm:text-base font-medium text-[var(--text-primary)] transition-colors flex items-center justify-center gap-2 whitespace-nowrap cursor-pointer"
           >
             <Home className="w-4 h-4 shrink-0" aria-hidden="true" />
             <span>主選單</span>

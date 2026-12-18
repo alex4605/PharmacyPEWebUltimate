@@ -663,14 +663,66 @@ export function renderFinalView({
   container.appendChild(takeawayCard);
 
   const saveCard = createElement('div', 'card');
-  saveCard.appendChild(createElement('h3', null, '📸 想留下這次的紀錄？'));
+  saveCard.appendChild(createElement('h3', null, '📸 分享或留下這次的紀錄'));
   saveCard.appendChild(
     createElement(
       'div',
       'note',
-      '成績僅保留在本機瀏覽器，不會上傳至伺服器。若有需要，可直接截圖留存上方的完整成績單。'
+      '成績僅保留在本機瀏覽器，不會上傳至伺服器。你可以一鍵複製或分享文字版成績單，或直接截圖留存。'
     )
   );
+
+  const shareLines = [
+    '【119 派遣模擬器｜值班成績單】',
+    `值班員：${dispatcherName || '值班員'}｜平均分數：${summary.averageScore} / 100`,
+    `總評：${gradeLabel}`,
+    ...CASES.map((caseData, idx) => {
+      const r = results[caseData.id];
+      return `・第 ${idx + 1} 通 ${caseData.title}：${r ? `${r.score} 分（${r.outcomeHeading}）` : '未完成'}`;
+    }),
+  ];
+  if (allEggs.length) {
+    shareLines.push(`解鎖彩蛋：${allEggs.length} 項${eggBadge ? `（${eggBadge}）` : ''}`);
+  }
+  shareLines.push('來自「藥學衛教手札」互動衛教體驗');
+  const shareText = shareLines.join('\n');
+
+  const shareBtn = createElement('button', 'share-btn', '📋 分享／複製這次成績單');
+  shareBtn.type = 'button';
+  shareBtn.onclick = async () => {
+    try {
+      if (navigator.share) {
+        await navigator.share({
+          title: '119 派遣模擬器｜值班成績單',
+          text: shareText,
+        });
+        shareBtn.textContent = '✅ 已開啟分享視窗';
+        shareBtn.classList.add('copied');
+      } else if (navigator.clipboard?.writeText) {
+        await navigator.clipboard.writeText(shareText);
+        shareBtn.textContent = '✅ 已複製成績單文字，可直接貼上分享';
+        shareBtn.classList.add('copied');
+      } else {
+        const temp = document.createElement('textarea');
+        temp.value = shareText;
+        temp.style.position = 'fixed';
+        temp.style.opacity = '0';
+        document.body.appendChild(temp);
+        temp.select();
+        document.execCommand('copy');
+        document.body.removeChild(temp);
+        shareBtn.textContent = '✅ 已複製成績單文字，可直接貼上分享';
+        shareBtn.classList.add('copied');
+      }
+      setTimeout(() => {
+        shareBtn.textContent = '📋 分享／複製這次成績單';
+        shareBtn.classList.remove('copied');
+      }, 2600);
+    } catch {
+      // 使用者取消系統分享視窗時不報錯
+    }
+  };
+  saveCard.appendChild(shareBtn);
   container.appendChild(saveCard);
 
   container.appendChild(
