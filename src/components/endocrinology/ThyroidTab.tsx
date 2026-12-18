@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import {
   AlertCircle,
   Ban,
@@ -20,6 +20,7 @@ import {
   type ThyroidInteractionItem,
 } from '../../data/endocrinologyContent';
 import { SafeImage } from '../SafeImage';
+import { useModalOverlay } from '../../hooks/useModalOverlay';
 
 function getCategoryIcon(item: ThyroidInteractionItem) {
   if (item.severity === 'lab_alert') return FlaskConical;
@@ -38,19 +39,7 @@ export function ThyroidTab() {
   );
   const [isZoomOpen, setIsZoomOpen] = useState(false);
 
-  useEffect(() => {
-    if (!isZoomOpen) return;
-    const prevOverflow = document.body.style.overflow;
-    document.body.style.overflow = 'hidden';
-    const handleKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') setIsZoomOpen(false);
-    };
-    window.addEventListener('keydown', handleKey);
-    return () => {
-      document.body.style.overflow = prevOverflow;
-      window.removeEventListener('keydown', handleKey);
-    };
-  }, [isZoomOpen]);
+  useModalOverlay(isZoomOpen, () => setIsZoomOpen(false));
 
   const selectedInteraction =
     THYROID_INTERACTIONS.find((item) => item.id === selectedInteractionId) ??

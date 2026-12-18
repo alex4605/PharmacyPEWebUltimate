@@ -1,4 +1,5 @@
 import { ArrowLeft } from 'lucide-react';
+import { publicPath } from '../utils/publicPath';
 
 interface DispatchGameViewProps {
   onExitToHandbook: () => void;
@@ -30,7 +31,7 @@ export default function DispatchGameView({
       </header>
 
       <iframe
-        src={`${import.meta.env.BASE_URL}dispatch.html`}
+        src={publicPath('dispatch.html')}
         title="119 派遣模擬器互動體驗"
         referrerPolicy="no-referrer"
         className="w-full flex-1 border-0 bg-[#0c1320]"

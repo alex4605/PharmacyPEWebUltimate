@@ -1,7 +1,6 @@
-export type TimingWindow = 'morning' | 'evening' | 'premeal';
+import { publicPath as pub } from '../utils/publicPath';
 
-const pub = (path: string) =>
-  `${import.meta.env.BASE_URL}${path.replace(/^\/+/, '')}`;
+export type TimingWindow = 'morning' | 'evening' | 'premeal';
 
 export interface MedicationTimingItem {
   id: string;
@@ -242,73 +241,75 @@ export const MEDICATION_TIMINGS: MedicationTimingItem[] = [
 export const QUIZ_QUESTIONS: QuizQuestion[] = [
   {
     id: 'q1',
-    category: '副作用與生活作息',
-    question: '第一代抗過敏／抗組織胺類藥物，通常建議在什麼時候服用比較合適？',
+    category: '低血糖 15-15 急救',
+    question: '意識清楚時出現冒冷汗、手抖且血糖低於 70 mg/dL，當下哪一種補糖最快？',
     options: [
-      { id: 'a', label: '早上起床後', isCorrect: false },
-      { id: 'b', label: '晚上或睡前', isCorrect: true },
+      { id: 'a', label: '葡萄糖錠 3–4 顆，或含糖果汁半杯（約 15 克純糖）', isCorrect: true },
+      { id: 'b', label: '巧克力、堅果或冰淇淋', isCorrect: false },
+      { id: 'c', label: '無糖零卡汽水', isCorrect: false },
     ],
     explanation:
-      '第一代抗組織胺容易造成嗜睡與頭暈，改在晚上服用可減少影響白天專注力與交通安全；長輩若長期使用也須留意口乾、排尿困難與跌倒風險，白天控制過敏可與醫師或藥師討論較不易嗜睡的第二代品項。',
+      '低血糖急救講求「15-15 法則」：立刻補充 15 克純糖（葡萄糖錠、方糖、含糖果汁），等 15 分鐘再重測。巧克力與堅果含油脂高、升糖太慢，無糖飲料則不含糖分。',
   },
   {
     id: 'q2',
-    category: '血糖安全關鍵',
-    question: '餐前速效／短效胰島素（或促泌型降血糖藥）應該在什麼時候使用最適當？',
+    category: '甲狀腺素服藥間隔',
+    question: '每天吃左旋甲狀腺素，若平常有吃鈣片、鐵劑或制酸胃藥，兩者至少應間隔多久？',
     options: [
-      { id: 'a', label: '飯前 1 小時', isCorrect: false },
-      { id: 'b', label: '飯前 30 分鐘內（確認有食物可吃）', isCorrect: true },
-      { id: 'c', label: '飯後 30 分鐘', isCorrect: false },
-      { id: 'd', label: '晚上睡前', isCorrect: false },
+      { id: 'a', label: '一起吞比較不會忘記', isCorrect: false },
+      { id: 'b', label: '間隔 15 分鐘即可', isCorrect: false },
+      { id: 'c', label: '至少間隔 4 小時', isCorrect: true },
     ],
     explanation:
-      '依藥品種類不同，速效胰島素多在餐前 0–15 分鐘內施打，短效人類胰島素與多數促泌型口服降血糖藥則多在餐前 30 分鐘內使用。核心原則是「確認餐點已備妥再使用」，若該餐未進食切勿硬吃或硬打，以防嚴重低血糖。',
+      '鈣、鐵、鋁、鎂等離子會在腸胃道與左旋甲狀腺素結合，讓吸收率大幅下降。建議甲狀腺素早上空腹配白開水吃，鈣片、鐵劑或胃藥安排在中午或晚餐（至少錯開 4 小時）。',
   },
   {
     id: 'q3',
-    category: '睡眠品質維護',
-    question: '用來消水腫或控制血壓的利尿劑，通常建議在什麼時候服用？',
+    category: '注射筆保存守則',
+    question: '開封使用中的「糖德仕（Toujeo®）」注射筆，下列哪一種保存方式才正確？',
     options: [
-      { id: 'a', label: '早上或白天', isCorrect: true },
-      { id: 'b', label: '晚上睡前', isCorrect: false },
+      { id: 'a', label: '開封後不應冷藏，放 30°C 以下室溫並於 42 天內用畢', isCorrect: true },
+      { id: 'b', label: '每次打完放進冰箱冷凍庫結冰保鮮', isCorrect: false },
+      { id: 'c', label: '開封後只要冰冰箱可以保存半年', isCorrect: false },
     ],
     explanation:
-      '利尿劑會增加排尿頻率，白天服用（若一天兩次，第二次盡量在下午 4 點前）可避免半夜頻頻如廁，也能降低長輩夜間摸黑起身跌倒的風險。',
+      '所有胰島素與腸泌素筆針皆絕對不可冷凍！且每款筆針開封規定不同：糖德仕（Toujeo®）依仿單開封後「不應冷藏」，須置於 30°C 以下室溫避光保存，超過 42 天即應丟棄。',
   },
   {
     id: 'q4',
-    category: '人體生理時鐘',
-    question: '預防日間心絞痛的長效型保心藥物（如長效硝酸鹽類），多數情況下建議在哪個時段使用？',
+    category: '抽血回診須知',
+    question: '回診當天要抽空腹血糖、血脂與甲狀腺功能，早上哪一項做法最正確？',
     options: [
-      { id: 'a', label: '早上服用', isCorrect: true },
-      { id: 'b', label: '晚上服用', isCorrect: false },
+      { id: 'a', label: '空腹先吞完降血糖藥，等 2 小時再去抽血', isCorrect: false },
+      { id: 'b', label: '降血糖藥帶去抽完血吃早餐再吃；高劑量生物素抽血前先停 2–3 天', isCorrect: true },
+      { id: 'c', label: '抽血前一定要連血壓藥一起停吃', isCorrect: false },
     ],
     explanation:
-      '清晨醒來後交感神經活化、活動量增加，是心絞痛較易發作的時段；長效硝酸鹽類通常安排於早晨服用，白天提供保護並於夜間保留無藥期以避免產生耐藥性。若屬夜間好發或醫師特別調整，仍請依醫囑為準。',
+      '空腹先吃降血糖藥或打餐前速效針容易在候診時低血糖，請帶出門抽完血準備用餐再使用；高劑量生物素（Biotin）會干擾甲狀腺檢驗，抽血前應停用 48–72 小時；血壓藥多可配少量白開水照常服用。',
   },
   {
     id: 'q5',
-    category: '吞嚥與姿勢安全',
-    question: '長輩服用骨質疏鬆的雙磷酸鹽藥物時，為什麼通常建議早上空腹服用且維持直立姿勢？',
+    category: '口服降糖藥安全',
+    question: '糖友若遇嚴重嘔吐、腹瀉、高燒脫水吃不下（生病日），哪類口服藥應先聯繫醫師評估暫停？',
     options: [
-      { id: 'a', label: '幫助藥品快速通過食道，避免灼傷黏膜', isCorrect: true },
-      { id: 'b', label: '因為雙磷酸鹽會讓人白天特別有精神', isCorrect: false },
-      { id: 'c', label: '早上吃才不會跟午餐的維生素 C 衝突', isCorrect: false },
+      { id: 'a', label: '雙胍類（Metformin）與排糖藥（SGLT2 抑制劑）', isCorrect: true },
+      { id: 'b', label: '自行加倍劑量把血糖壓下來', isCorrect: false },
+      { id: 'c', label: '完全不用在意，脫水照吃沒關係', isCorrect: false },
     ],
     explanation:
-      '雙磷酸鹽類對食道黏膜具刺激性且極易受食物影響吸收，建議早上空腹配一大杯白開水整顆吞服，並保持直立至少 30 分鐘（部分月服劑型須 60 分鐘），期間不要躺床，也先不進食、不喝牛奶或咖啡。',
+      '嚴重脫水、吃不下或手術禁食期間，繼續服用雙胍類（Metformin）或排糖藥（SGLT2 抑制劑）可能增加乳酸中毒或正常血糖酮酸中毒（eDKA）風險，應主動聯繫醫師評估暫停並多補水分。',
   },
   {
     id: 'q6',
-    category: '止痛藥劑量紅線',
-    question: '一般健康成人（體重 50 公斤以上）服用市售常見 500 mg／錠的普拿疼（Acetaminophen），24 小時內最高不應超過幾錠？',
+    category: '糖尿病足護足守則',
+    question: '糖尿病友日常照顧雙腳時，以下哪一個習慣最安全正確？',
     options: [
-      { id: 'a', label: '4 錠（2,000 mg）', isCorrect: false },
-      { id: 'b', label: '8 錠（4,000 mg）', isCorrect: true },
-      { id: 'c', label: '12 錠（6,000 mg）', isCorrect: false },
+      { id: 'a', label: '長厚繭或雞眼時自己買市售雞眼貼布來貼', isCorrect: false },
+      { id: 'b', label: '洗腳前先用手腕試溫（＜ 37°C），洗完趾縫擦乾且趾縫不擦乳液', isCorrect: true },
+      { id: 'c', label: '在家一律赤腳走動比較通風', isCorrect: false },
     ],
     explanation:
-      '健康成人 24 小時上限為 4,000 mg（8 錠），但日常自我服藥多建議保守控制在 3,000 mg（6 錠）以內，且須合併計算複方感冒藥含量。若有肝病、規律飲酒或體重低於 50 公斤，安全上限會更低，務必先諮詢醫師或藥師且不可配酒。',
+      '糖尿病神經感覺可能變鈍，洗腳前應先用手腕或手肘試水溫防燙傷；洗完輕拍擦乾、乳液只擦腳跟腳背而不擦趾縫（防潮濕感染），且絕不赤腳或自行貼含酸性的雞眼貼布。',
   },
 ];
 

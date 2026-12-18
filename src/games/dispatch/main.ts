@@ -1,11 +1,20 @@
 /* ============ 119 派遣模擬器主流程控制器 ============ */
 import { BACKGROUND_ACTIONS, BACKGROUND_CUES, CASES, VOLUNTEER_SCRIPT } from './data/cases.ts';
-import { QUICK_PROMPTS } from './data/quickPrompts.ts';
-import { getVehicleCode, renderVehicleIcon, VEHICLE_CREW_SIZE, VEHICLES } from './data/vehicles.ts';
+import { getVehicleCode, VEHICLES } from './data/vehicles.ts';
+import {
+  buildArrivalRadioLine,
+  buildCrewArrivalLine,
+  buildDispatchRadio,
+  buildEntranceSearchRadioLine,
+  buildLostCrewRadioLine,
+  createCallSession,
+  getArrivalBackgroundLine,
+  getSirenBackgroundLine,
+  isVolunteerOnPhone,
+} from './engine/callSession.ts';
 import { buildScriptedReply, buildVolunteerReply, isGateSatisfied, matchCaseTopics } from './engine/dialogue.ts';
 import {
   evaluateDispatchEasterEggs,
-  getSortedEasterEggs,
   matchChatEasterEgg,
   registerEasterEgg,
   VOLUNTEER_EGG_LINES,
@@ -19,6 +28,25 @@ import {
   renderFinalView,
 } from './engine/grading.ts';
 import {
+  appendChatMessage,
+  renderQuickAskPanel,
+  renderSelectedVehiclesPanel,
+  renderToolsPanel,
+  renderVehicleRailPanel,
+} from './ui/consolePanels.ts';
+import {
+  getButton,
+  getInput,
+  getSelect,
+  getTextarea,
+  initFontScaleSync,
+  renderSoundButton,
+  showScreen,
+  showToast,
+  showView,
+  switchTab,
+} from './ui/domHelpers.ts';
+import {
   buildDispatchLeaderboardCard,
   DEFAULT_DISPATCHER_NAME,
   loadDispatchLeaderboard,
@@ -27,7 +55,6 @@ import {
 import type {
   CallEndReason,
   CallSession,
-  CaseDefinition,
   CaseResult,
   DispatchFormSnapshot,
   MessageRole,
@@ -40,9 +67,7 @@ import {
   formatDuration,
   getEl,
   isAddressMatch,
-  isAmbulanceOnly,
   isMetroRunning,
-  isSoundOn,
   metroStart,
   metroStop,
   resolveVariantText,
@@ -54,80 +79,7 @@ import {
   toggleSound,
 } from './utils/dispatch.ts';
 
-/* ============ 型別化 DOM 輔助 ============ */
-
-const getInput = (id: string): HTMLInputElement => getEl(id) as HTMLInputElement;
-const getSelect = (id: string): HTMLSelectElement => getEl(id) as HTMLSelectElement;
-const getTextarea = (id: string): HTMLTextAreaElement => getEl(id) as HTMLTextAreaElement;
-const getButton = (id: string): HTMLButtonElement => getEl(id) as HTMLButtonElement;
-
-/* ============ 長輩大字模式同步 ============ */
-
-const FONT_SCALE_KEY = 'pharmacy_handbook_font_scale';
-
-function syncFontScale(): void {
-  const mode = storageGet(FONT_SCALE_KEY);
-  document.documentElement.dataset.fontScale = mode === 'large' ? 'large' : 'normal';
-}
-
-syncFontScale();
-window.addEventListener('storage', (event) => {
-  if (event.key === FONT_SCALE_KEY) syncFontScale();
-});
-
-/* ============ 快捷提問列渲染（資料定義於 ./data/quickPrompts.ts） ============ */
-
-function renderQuickAsk(): void {
-  const container = getEl('quickAsk');
-  const session = appState.session;
-  if (!session || session.isDone || session.arrivalStage > 0) {
-    container.classList.add('hide');
-    container.textContent = '';
-    return;
-  }
-
-  const allPrompts = QUICK_PROMPTS[session.caseData.id] ?? [];
-  const visible = allPrompts.filter((item) => {
-    if (item.showAfterKey && !session.askedKeys.has(item.showAfterKey)) return false;
-    if (item.showWhenEvent && session.triggeredEvents[item.showWhenEvent] !== 2) return false;
-    return true;
-  });
-
-  if (!visible.length) {
-    container.classList.add('hide');
-    return;
-  }
-
-  // 未問過且事件觸發的優先排前面，已問過的排到後方並淡化
-  const sorted = [...visible].sort((a, b) => {
-    const aAsked = session.askedKeys.has(a.key) ? 1 : 0;
-    const bAsked = session.askedKeys.has(b.key) ? 1 : 0;
-    if (aAsked !== bAsked) return aAsked - bAsked;
-    const aUrgent = a.showWhenEvent ? 0 : 1;
-    const bUrgent = b.showWhenEvent ? 0 : 1;
-    return aUrgent - bUrgent;
-  });
-
-  container.textContent = '';
-  for (const prompt of sorted) {
-    const isAsked = session.askedKeys.has(prompt.key);
-    const btn = createElement(
-      'button',
-      `qa-btn${isAsked ? ' asked' : prompt.showWhenEvent ? ' urgent' : ''}`,
-      `${isAsked ? '✓ ' : ''}${prompt.label}`
-    );
-    btn.type = 'button';
-    btn.disabled = session.isBusy;
-    btn.title = prompt.text;
-    btn.onclick = () => {
-      if (!appState.session || appState.session.isBusy || appState.session.isDone) return;
-      getInput('say').value = prompt.text;
-      sendDispatcherMessage();
-    };
-    container.appendChild(btn);
-  }
-  container.classList.remove('hide');
-}
+initFontScaleSync();
 
 /* ============ 應用程式狀態 ============ */
 
@@ -155,37 +107,6 @@ const appState: DispatchAppState = {
   lastRecordedRank: null,
 };
 
-let toastTimer: ReturnType<typeof setTimeout> | null = null;
-
-function showScreen(screenId: 'start' | 'console'): void {
-  for (const id of ['start', 'console']) {
-    getEl(id).classList.toggle('hide', id !== screenId);
-  }
-}
-
-function showView(viewId: string): void {
-  getEl('bodyRow').classList.toggle('wide', viewId === 'vDeb');
-  if (viewId === 'vDeb') {
-    getEl('toast').classList.add('hide');
-    getEl('vDeb').scrollTop = 0;
-  }
-  for (const id of ['vIdle', 'vRing', 'vCall', 'vDeb']) {
-    getEl(id).classList.toggle('hide', id !== viewId);
-  }
-}
-
-function showToast(text: string): void {
-  const toastEl = getEl('toast');
-  toastEl.textContent = text;
-  toastEl.classList.remove('hide');
-  if (toastTimer != null) clearTimeout(toastTimer);
-  toastTimer = setTimeout(() => toastEl.classList.add('hide'), 2200);
-}
-
-function renderSoundButton(): void {
-  getEl('snd').textContent = isSoundOn() ? '🔔' : '🔕';
-}
-
 function clearPendingLifecycle(): void {
   if (appState.nextCallTimeout != null) {
     clearTimeout(appState.nextCallTimeout);
@@ -200,181 +121,37 @@ function clearPendingLifecycle(): void {
   clearCallTimers(appState.session);
 }
 
-/** 建立新的一通電話工作階段 */
-function createCallSession(caseData: CaseDefinition): CallSession {
-  return {
-    caseData,
-    pickedAtMs: Date.now(),
-    dispatchedAtSec: null,
-    askedKeys: new Set(),
-    log: [],
-    isBusy: true,
-    form: null,
-    dispatchedVehicles: new Set(),
-    dispatchWaves: [],
-    askedAtSec: {},
-    triggeredEvents: {},
-    firstDispatchedAddress: '',
-    usedTools: new Set(),
-    urgeCount: 0,
-    arrivalStage: 0,
-    arrivalStageAtSec: 0,
-    etaSec: 0,
-    lastCallerMessageMs: 0,
-    lastBgMs: 0,
-    panicCount: 0,
-    lastTurnWasPanic: false,
-    isSoothed: false,
-    lostCrewStage: 0,
-    entranceSearchStage: 0,
-    entranceSearchAtSec: 0,
-    entranceStatus: '',
-    sirenPlayed: false,
-    addressAutoFilled: false,
-    isFastForwarded: false,
-    isDone: false,
-    endReason: null,
-    endSec: 0,
-    hangConfirmPending: false,
-    locationRequestedAtSec: null,
-    locationCompleted: false,
-    locatedByCellTower: false,
-    locatedByKey: '',
-    volunteerNotifiedAtSec: null,
-    volunteerArrived: false,
-    volunteerArrivedAtSec: 0,
-    volunteerScriptIndex: 0,
-    volunteerBlockedAtDoor: false,
-    volunteerBlockedAtSec: 0,
-    volunteerLostCount: 0,
-    variant: caseData.id === 'c2' && Math.random() < 0.5 ? 'trap' : '',
-    lastFormType: '',
-    chatRepeatCounts: {},
-    lostReplyCount: 0,
-    completedBgCues: {},
-    completedBgActions: {},
-    easterEggs: new Map(),
-    easterEggCounts: {},
-    sentEggRadios: new Set(),
-    sentEggBgs: new Set(),
-    pendingTimers: new Set(),
-  };
+/* ============ 面板更新薄包裝 ============ */
+
+function renderQuickAsk(): void {
+  renderQuickAskPanel(appState.session, (promptText) => {
+    if (!appState.session || appState.session.isBusy || appState.session.isDone) return;
+    getInput('say').value = promptText;
+    sendDispatcherMessage();
+  });
 }
 
-/* ============ 車輛列與工具列 ============ */
-
 function renderVehicleRail(): void {
-  const rail = getEl('rail');
-  rail.querySelectorAll('.veh').forEach((node) => node.remove());
-  const session = appState.session;
-
-  for (const vehicle of VEHICLES) {
-    const btn = createElement('button', 'veh');
-    btn.type = 'button';
-    btn.innerHTML = renderVehicleIcon(vehicle.iconKey);
-    btn.appendChild(createElement('div', 'code', vehicle.code));
-    const isOut = Boolean(session && session.dispatchedVehicles.has(vehicle.id));
-    btn.appendChild(createElement('div', 'st', isOut ? '出勤' : '待命'));
-    if (isOut) btn.classList.add('out');
-    else if (appState.selectedVehicles.has(vehicle.id)) btn.classList.add('sel');
-    btn.setAttribute('aria-label', `${vehicle.code} ${vehicle.name}`);
-    btn.onclick = () => {
-      showToast(`${vehicle.code}｜${vehicle.name}｜${vehicle.purpose}`);
-      if (!appState.session || appState.session.dispatchedVehicles.has(vehicle.id)) return;
-      if (appState.selectedVehicles.has(vehicle.id)) appState.selectedVehicles.delete(vehicle.id);
-      else appState.selectedVehicles.add(vehicle.id);
-      renderVehicleRail();
-      renderSelectedVehicles();
-    };
-    rail.appendChild(btn);
-  }
+  renderVehicleRailPanel(appState.session, appState.selectedVehicles, (vehicle) => {
+    showToast(`${vehicle.code}｜${vehicle.name}｜${vehicle.purpose}`);
+    if (!appState.session || appState.session.dispatchedVehicles.has(vehicle.id)) return;
+    if (appState.selectedVehicles.has(vehicle.id)) appState.selectedVehicles.delete(vehicle.id);
+    else appState.selectedVehicles.add(vehicle.id);
+    renderVehicleRail();
+    renderSelectedVehicles();
+  });
 }
 
 function renderSelectedVehicles(): void {
-  const container = getEl('selV');
-  container.textContent = '';
-  const session = appState.session;
-  const dispatched = session ? session.dispatchedVehicles : new Set<VehicleId>();
-
-  if (!appState.selectedVehicles.size && !dispatched.size) {
-    container.appendChild(createElement('span', 'note', '尚未選取車輛'));
-  }
-  for (const vehicle of VEHICLES) {
-    if (dispatched.has(vehicle.id)) {
-      container.appendChild(createElement('span', 'chip no', `${vehicle.code} 出勤中`));
-    }
-  }
-  for (const vehicle of VEHICLES) {
-    if (appState.selectedVehicles.has(vehicle.id)) {
-      container.appendChild(createElement('span', 'chip am', `${vehicle.code} ${vehicle.name}`));
-    }
-  }
-
-  const totalCount = appState.selectedVehicles.size + dispatched.size;
-  getEl('tabF').textContent = totalCount ? `派遣單（${totalCount}車）` : '派遣單';
-  if (session && session.dispatchedAtSec != null) {
-    getEl('disp').classList.toggle('hide', !appState.selectedVehicles.size);
-  }
+  renderSelectedVehiclesPanel(appState.session, appState.selectedVehicles);
 }
 
 function renderTools(): void {
-  const session = appState.session;
-  const isActive = Boolean(session && !session.isDone);
-  for (const id of ['tMet', 'tPol', 'tLoc', 'tVol']) {
-    getButton(id).disabled = !isActive;
-  }
-  getEl('tVol').classList.toggle(
-    'on',
-    Boolean(session && session.volunteerNotifiedAtSec != null && !session.volunteerArrived)
-  );
-  getEl('tVol').classList.toggle('done', Boolean(session && session.volunteerArrived));
-  getEl('tMet').classList.toggle('on', isMetroRunning());
-  getEl('tPol').classList.toggle('done', Boolean(session && session.usedTools.has('police')));
-  getEl('tLoc').classList.toggle(
-    'on',
-    Boolean(session && session.locationRequestedAtSec != null && !session.locationCompleted)
-  );
-  getEl('tLoc').classList.toggle('done', Boolean(session && session.locationCompleted));
+  renderToolsPanel(appState.session);
 }
-
-function switchTab(tab: 'chat' | 'form'): void {
-  if (tab === 'chat') getEl('tabC').textContent = '通話';
-  getEl('tabC').classList.toggle('on', tab === 'chat');
-  getEl('tabF').classList.toggle('on', tab === 'form');
-  getEl('pChat').classList.toggle('hide', tab !== 'chat');
-  getEl('form').classList.toggle('hide', tab !== 'form');
-}
-
-/* ============ 聊天氣泡與背景聲 ============ */
-
-const ROLE_LABELS: Readonly<Record<Exclude<MessageRole, 's'>, string>> = {
-  d: '派遣員（你）',
-  c: '報案人',
-  r: '📻 無線電',
-  f: '現場人員（電話中）',
-  t: '系統',
-  v: 'CPR 志願者',
-  b: '🎙 背景聲（電話收到）',
-};
 
 function appendMessage(role: MessageRole, text: string): HTMLDivElement {
-  const bubble = createElement('div', `msg ${role}`);
-  if (role !== 's') {
-    bubble.appendChild(createElement('small', null, ROLE_LABELS[role]));
-  }
-  bubble.appendChild(document.createTextNode(text));
-  const chatEl = getEl('chat');
-  chatEl.appendChild(bubble);
-  chatEl.scrollTop = chatEl.scrollHeight;
-
-  if (role !== 's' && appState.session) {
-    appState.session.log.push({ role, text });
-    if (role === 'c') appState.session.lastCallerMessageMs = Date.now();
-  }
-  if (role === 'c' && getEl('pChat').classList.contains('hide')) {
-    getEl('tabC').textContent = '通話 ●';
-  }
-  return bubble;
+  return appendChatMessage(appState.session, role, text);
 }
 
 function appendBackground(session: CallSession, text: string): void {
@@ -385,36 +162,11 @@ function appendBackground(session: CallSession, text: string): void {
 function playSirenBackground(session: CallSession): void {
   if (session.sirenPlayed) return;
   session.sirenPlayed = true;
-  appendBackground(
-    session,
-    session.caseData.id === 'c1' ? '（消防車警笛聲由遠而近）' : '（救護車警笛聲越來越近）'
-  );
+  appendBackground(session, getSirenBackgroundLine(session));
 }
 
 function playArrivalBackground(session: CallSession): void {
-  const eggWithBg = getSortedEasterEggs(session).find((egg) => Boolean(egg.arriveBg));
-  if (eggWithBg?.arriveBg) {
-    appendBackground(session, eggWithBg.arriveBg);
-    return;
-  }
-  const caseId = session.caseData.id;
-  if (caseId === 'c1') {
-    appendBackground(
-      session,
-      session.askedKeys.has('manager')
-        ? '管理員：消防隊在這邊！是這一部電梯，3 樓跟 4 樓中間！'
-        : '（電梯外傳來敲門聲）裡面的人聽得到嗎？消防隊來了！'
-    );
-  } else if (caseId === 'c2') {
-    appendBackground(session, '路人：這邊這邊！在這裡！');
-  } else {
-    appendBackground(
-      session,
-      session.askedKeys.has('access')
-        ? '媽媽：在這邊在這邊！4 樓！快！'
-        : '（樓下傳來喊聲）喂？是誰叫消防隊的？門怎麼鎖著…有人嗎？'
-    );
-  }
+  appendBackground(session, getArrivalBackgroundLine(session));
 }
 
 function tickBackgroundCues(session: CallSession, elapsedSec: number): void {
@@ -471,9 +223,6 @@ function triggerActionBackground(session: CallSession, newlyAskedKeys: string[])
 }
 
 /* ============ 通話輸入與回覆流程 ============ */
-
-const isVolunteerOnPhone = (session: CallSession): boolean =>
-  session.volunteerArrived && session.arrivalStage === 0;
 
 function tryAutoFillAddress(session: CallSession): void {
   if (!session.addressAutoFilled && session.askedKeys.has(session.caseData.addressKey)) {
@@ -619,42 +368,6 @@ function sendDispatcherMessage(): void {
 
 /* ============ 無線電、抵達與計時迴圈 ============ */
 
-/** 格式化出勤無線電通報 */
-function buildDispatchRadio(
-  vehicleIds: VehicleId[],
-  caseData: CaseDefinition,
-  isAls: boolean
-): string {
-  const ambulances = vehicleIds.filter((id) => id === '91' || id === '92');
-  if (ambulances.length === vehicleIds.length) {
-    return ambulances.map((id) => `利民 ${getVehicleCode(id)}救護出勤`).join('\n');
-  }
-  const personnelCount = vehicleIds.reduce(
-    (sum, id) => sum + (VEHICLE_CREW_SIZE[id] || 2) + (isAls && (id === '91' || id === '92') ? 1 : 0),
-    0
-  );
-  return `利民 安和分隊 出動${vehicleIds.length}車${personnelCount}人 由${caseData.squadLeader}帶隊出動`;
-}
-
-/** 產生現場人員抵達後的接手台詞（含彩蛋優先吐槽） */
-function buildCrewArrivalLine(session: CallSession): string {
-  const eggWithCrew = getSortedEasterEggs(session).find((egg) => Boolean(egg.crewLine));
-  if (eggWithCrew?.crewLine) {
-    return typeof eggWithCrew.crewLine === 'function'
-      ? eggWithCrew.crewLine(session)
-      : eggWithCrew.crewLine;
-  }
-  const criticalTopics = session.caseData.topics.filter((topic) => topic.critical);
-  const hitRatio =
-    criticalTopics.filter((topic) => session.askedKeys.has(topic.key)).length / criticalTopics.length;
-  const firstAddrOk = isAddressMatch(session.caseData, session.firstDispatchedAddress);
-  if (hitRatio >= 0.75 && firstAddrOk) return '喂，沒事，我們到了，我們接手就可以了，感謝你！';
-  if (hitRatio < 0.4 || !firstAddrOk) {
-    return '喂？派遣台嗎？現場跟你報的差很多，我們找了半天…算了，我們接手，先這樣。';
-  }
-  return '喂，我們到了，這邊我們接手。下次現場狀況可以再問清楚一點。';
-}
-
 function tickCallLoop(): void {
   const session = appState.session;
   if (!session || session.isDone) return;
@@ -735,12 +448,7 @@ function tickCallLoop(): void {
           playSirenBackground(session);
           session.arrivalStage = 1;
           session.arrivalStageAtSec = elapsedSec;
-          appendMessage(
-            'r',
-            isAmbulanceOnly(firstWaveVehicles)
-              ? `利民 ${firstWaveVehicles.map(getVehicleCode).join('、')} 到達救護現場`
-              : '利民 安和人車抵達現場 下車察看'
-          );
+          appendMessage('r', buildArrivalRadioLine(firstWaveVehicles));
           getEl('callNo').textContent = '現場人員已抵達';
           getEl('ff').classList.add('hide');
           renderQuickAsk();
@@ -749,12 +457,7 @@ function tickCallLoop(): void {
 
         if (!addrOkNow) {
           session.lostCrewStage = 1;
-          appendMessage(
-            'r',
-            `利民 ${
-              isAmbulanceOnly(firstWaveVehicles) ? getVehicleCode(firstWaveVehicles[0]) : '安和人車'
-            } 到達現場查無案件 請再確認地址`
-          );
+          appendMessage('r', buildLostCrewRadioLine(firstWaveVehicles));
         } else if (
           session.caseData.id === 'c1' &&
           session.entranceSearchStage === 0 &&
@@ -762,12 +465,7 @@ function tickCallLoop(): void {
         ) {
           session.entranceSearchStage = 1;
           session.entranceSearchAtSec = elapsedSec;
-          appendMessage(
-            'r',
-            `利民 ${
-              isAmbulanceOnly(firstWaveVehicles) ? getVehicleCode(firstWaveVehicles[0]) : '安和人車'
-            }呼叫 請利民協助確認大廈入口位置 目前沿路搜尋中`
-          );
+          appendMessage('r', buildEntranceSearchRadioLine(firstWaveVehicles));
           getEl('callNo').textContent = '🔎 尋找大樓入口中';
         } else if (session.entranceSearchStage === 1) {
           const entranceAskedSec = session.askedAtSec.entrance;

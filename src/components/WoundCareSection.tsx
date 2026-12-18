@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import {
   Check,
   Droplets,
@@ -10,6 +10,7 @@ import {
 } from 'lucide-react';
 import { WOUND_SUPPLIES, WOUND_STEPS } from '../data/pharmacyContent';
 import { SafeImage } from './SafeImage';
+import { useModalOverlay } from '../hooks/useModalOverlay';
 
 export function WoundCareSection() {
   const [checkedIds, setCheckedIds] = useState<string[]>([]);
@@ -19,19 +20,7 @@ export function WoundCareSection() {
     caption: string;
   } | null>(null);
 
-  useEffect(() => {
-    if (!lightboxImage) return;
-    const prevOverflow = document.body.style.overflow;
-    document.body.style.overflow = 'hidden';
-    const handleKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') setLightboxImage(null);
-    };
-    window.addEventListener('keydown', handleKey);
-    return () => {
-      document.body.style.overflow = prevOverflow;
-      window.removeEventListener('keydown', handleKey);
-    };
-  }, [lightboxImage]);
+  useModalOverlay(Boolean(lightboxImage), () => setLightboxImage(null));
 
   const toggleSupply = (id: string) => {
     setCheckedIds((prev) =>

@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import {
   X,
   CheckCircle2,
@@ -7,6 +7,7 @@ import {
   RotateCcw,
 } from 'lucide-react';
 import { QUIZ_QUESTIONS } from '../data/pharmacyContent';
+import { useModalOverlay } from '../hooks/useModalOverlay';
 
 interface QuizModalProps {
   isOpen: boolean;
@@ -19,19 +20,7 @@ export function QuizModal({ isOpen, onClose }: QuizModalProps) {
   const [score, setScore] = useState(0);
   const [isFinished, setIsFinished] = useState(false);
 
-  useEffect(() => {
-    if (!isOpen) return;
-    const prevOverflow = document.body.style.overflow;
-    document.body.style.overflow = 'hidden';
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') onClose();
-    };
-    window.addEventListener('keydown', handleKeyDown);
-    return () => {
-      document.body.style.overflow = prevOverflow;
-      window.removeEventListener('keydown', handleKeyDown);
-    };
-  }, [isOpen, onClose]);
+  useModalOverlay(isOpen, onClose);
 
   if (!isOpen) return null;
 
@@ -67,22 +56,22 @@ export function QuizModal({ isOpen, onClose }: QuizModalProps) {
   const getScoreSummary = () => {
     if (score === QUIZ_QUESTIONS.length) {
       return {
-        title: '全數答對，用藥觀念非常扎實',
+        title: '全數答對，門診用藥觀念非常扎實',
         message:
-          '你已經掌握了生理時鐘用藥、食道保護與止痛藥劑量上限的關鍵觀念，非常適合把這份手札分享給家中長輩或親友參考。',
+          '低血糖急救、甲狀腺素間隔、注射筆保存、抽血準備與護足守則全都掌握了！領藥時也歡迎隨時和藥師交流。',
       };
     }
     if (score >= 4) {
       return {
         title: '觀念很不錯，只差幾個小細節',
         message:
-          '大部分用藥時間與劑量觀念都答對了！若有個別藥品的服用時機疑問，歡迎領藥時直接向櫃檯藥師確認。',
+          '大部分門診重點都答對了！若有個別藥物吃法或抽血準備的疑問，領藥時歡迎直接詢問櫃檯藥師。',
       };
     }
     return {
-      title: '剛剛好趁現在把觀念補齊',
+      title: '剛剛好趁候藥把重點補齊',
       message:
-        '別擔心，這個小測驗沒有壓力，主要是幫大家抓出日常生活中最常誤會的服藥時機。領藥時也歡迎隨時詢問櫃檯藥師。',
+        '這些都是門診最容易誤會的關鍵細節！可以點回首頁的「門診衛教圖解」再看一次，或直接向藥師確認。',
     };
   };
 
@@ -106,7 +95,7 @@ export function QuizModal({ isOpen, onClose }: QuizModalProps) {
               id="quiz-modal-title"
               className="font-serif font-semibold text-[#161B19]"
             >
-              用藥觀念隨堂小測驗
+              內分泌用藥小測驗
             </span>
             {!isFinished && (
               <>

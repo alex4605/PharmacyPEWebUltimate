@@ -1,5 +1,12 @@
 import { useEffect, useState } from 'react';
-import { Activity, Footprints, Pill, Syringe } from 'lucide-react';
+import {
+  Activity,
+  FlaskConical,
+  Footprints,
+  Pill,
+  Syringe,
+  Tablets,
+} from 'lucide-react';
 import {
   ENDOCRINOLOGY_TABS,
   type EndocrinologyTabId,
@@ -8,6 +15,8 @@ import { HypoglycemiaTab } from './endocrinology/HypoglycemiaTab';
 import { ThyroidTab } from './endocrinology/ThyroidTab';
 import { InsulinPenTab } from './endocrinology/InsulinPenTab';
 import { DiabeticFootTab } from './endocrinology/DiabeticFootTab';
+import { LabPrepTab } from './endocrinology/LabPrepTab';
+import { OralDmTab } from './endocrinology/OralDmTab';
 
 interface EndocrinologyCareSectionProps {
   initialTab?: EndocrinologyTabId;
@@ -18,6 +27,8 @@ const TAB_ICONS: Record<EndocrinologyTabId, typeof Activity> = {
   thyroid: Pill,
   insulin: Syringe,
   'diabetic-foot': Footprints,
+  'lab-prep': FlaskConical,
+  'oral-dm': Tablets,
 };
 
 export function EndocrinologyCareSection({
@@ -53,9 +64,9 @@ export function EndocrinologyCareSection({
           </h2>
         </div>
 
-        {/* 4-Topic Segmented Navigation Bar (2x2 on iPad 7 portrait, 4x1 on landscape) */}
+        {/* 6-Topic Segmented Navigation Bar (2x3 on iPad 7 portrait, 3x2 on landscape) */}
         <div
-          className="grid grid-cols-2 lg:grid-cols-4 gap-2 p-1.5 bg-[#EFECE6] rounded-xl"
+          className="grid grid-cols-2 md:grid-cols-3 gap-2 p-1.5 bg-[#EFECE6] rounded-xl"
           role="tablist"
           aria-label="內分泌衛教主題切換"
         >
@@ -88,6 +99,8 @@ export function EndocrinologyCareSection({
         {activeTab === 'thyroid' && <ThyroidTab />}
         {activeTab === 'insulin' && <InsulinPenTab />}
         {activeTab === 'diabetic-foot' && <DiabeticFootTab />}
+        {activeTab === 'lab-prep' && <LabPrepTab />}
+        {activeTab === 'oral-dm' && <OralDmTab />}
       </div>
     </section>
   );

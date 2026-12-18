@@ -8,8 +8,10 @@ import {
   Calculator,
   CheckSquare,
   Clock,
+  FlaskConical,
   Footprints,
   HelpCircle,
+  Lock,
   MessageSquare,
   PhoneCall,
   Pill,
@@ -17,6 +19,7 @@ import {
   RotateCcw,
   ShieldCheck,
   Syringe,
+  Tablets,
   Type,
   UserCheck,
   VolumeX,
@@ -39,6 +42,7 @@ import { WoundCareSection } from './WoundCareSection';
 import { DosingAndHandoutsSection } from './DosingAndHandoutsSection';
 import { PWAInstallButton } from './PWAInstallButton';
 import { StaffLeaderboardResetModal } from './StaffLeaderboardResetModal';
+import { LongPressButton } from './LongPressButton';
 
 type KioskTool = 'home' | 'endocrinology' | 'wound' | 'safety';
 
@@ -49,6 +53,8 @@ const ENDO_TILE_ICONS: Record<EndocrinologyTabId, typeof Activity> = {
   thyroid: Pill,
   insulin: Syringe,
   'diabetic-foot': Footprints,
+  'lab-prep': FlaskConical,
+  'oral-dm': Tablets,
 };
 
 interface CounterKioskViewProps {
@@ -292,17 +298,17 @@ export function CounterKioskView({
               </button>
             </div>
 
-            {/* Dedicated Endocrinology Clinic Module (Icon-forward, Low-text Tiles) */}
+            {/* Dedicated Endocrinology Clinic Module (6 Balanced Icon Tiles: 2x3 iPad portrait, 3x2 landscape) */}
             <div>
               <div className="flex flex-wrap items-baseline justify-between gap-2 mb-3.5">
                 <p className="text-xs sm:text-sm font-semibold tracking-wider text-[#14533C]">
                   門診衛教圖解 · 點擊查看
                 </p>
                 <span className="text-xs text-[#525C58]">
-                  低血糖 · 甲狀腺素 · 注射筆衛教 · 糖尿病足
+                  低血糖 · 甲狀腺素 · 注射筆 · 糖尿病足 · 抽血 · 口服藥
                 </span>
               </div>
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
                 {ENDOCRINOLOGY_TABS.map((tab) => {
                   const Icon = ENDO_TILE_ICONS[tab.id];
                   return (
@@ -310,7 +316,7 @@ export function CounterKioskView({
                       key={tab.id}
                       type="button"
                       onClick={() => openEndocrinology(tab.id)}
-                      className="group text-left p-5 rounded-xl bg-white border border-[#14533C]/25 hover:border-[#14533C] hover:bg-[#FAFBF9] transition-colors flex flex-col justify-between min-h-[136px] cursor-pointer"
+                      className="group text-left p-5 rounded-xl bg-white border border-[#14533C]/25 hover:border-[#14533C] hover:bg-[#FAFBF9] transition-colors flex flex-col justify-between min-h-[128px] cursor-pointer"
                     >
                       <div className="flex items-center justify-between mb-3">
                         <span className="w-10 h-10 rounded-lg bg-[#EDF5F1] text-[#14533C] flex items-center justify-center">
@@ -413,26 +419,30 @@ export function CounterKioskView({
               </span>
             </div>
 
-            <div className="pt-2 border-t border-[#E6E4DE]/60 flex flex-wrap items-center justify-end gap-x-4 gap-y-2 text-xs text-[#707A75]">
-              <button
-                type="button"
-                onClick={openStaffResetModal}
-                className="min-h-[40px] inline-flex items-center gap-1.5 hover:text-[#161B19] transition-colors cursor-pointer"
+            <div className="pt-2 border-t border-[#E6E4DE]/60 flex flex-wrap items-center justify-end gap-x-3 gap-y-2 text-xs text-[#707A75]">
+              <span className="inline-flex items-center gap-1 text-xs text-[#707A75]">
+                <Lock className="w-3 h-3" aria-hidden="true" />
+                <span>櫃檯管理（長按 1.5 秒）</span>
+              </span>
+              <LongPressButton
+                onTrigger={openStaffResetModal}
+                ariaLabel="長按 1.5 秒開啟櫃檯人員重設排行榜"
+                className="min-h-[40px] px-2.5 rounded-lg inline-flex items-center gap-1.5 hover:text-[#161B19] hover:bg-[#EFECE6]/70 transition-colors cursor-pointer"
               >
                 <RotateCcw className="w-3.5 h-3.5" aria-hidden="true" />
-                <span>櫃檯人員：重設排行榜</span>
-              </button>
+                <span>重設排行榜</span>
+              </LongPressButton>
               <span aria-hidden="true" className="text-[#C8C5BC]">
                 ·
               </span>
-              <button
-                type="button"
-                onClick={onExitToHandbook}
-                className="min-h-[40px] inline-flex items-center gap-1.5 hover:text-[#161B19] transition-colors cursor-pointer"
+              <LongPressButton
+                onTrigger={onExitToHandbook}
+                ariaLabel="長按 1.5 秒切換至完整手札"
+                className="min-h-[40px] px-2.5 rounded-lg inline-flex items-center gap-1.5 hover:text-[#161B19] hover:bg-[#EFECE6]/70 transition-colors cursor-pointer"
               >
                 <BookOpen className="w-3.5 h-3.5" aria-hidden="true" />
-                <span>完整手札（含作品集與筆記）</span>
-              </button>
+                <span>完整手札</span>
+              </LongPressButton>
             </div>
           </footer>
         </main>

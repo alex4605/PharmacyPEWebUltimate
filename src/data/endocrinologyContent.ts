@@ -1,14 +1,15 @@
+import { publicPath } from '../utils/publicPath';
+
 export type EndocrinologyTabId =
   | 'hypoglycemia'
   | 'thyroid'
   | 'insulin'
-  | 'diabetic-foot';
-
-const pub = (path: string) =>
-  `${import.meta.env.BASE_URL}${path.replace(/^\/+/, '')}`;
+  | 'diabetic-foot'
+  | 'lab-prep'
+  | 'oral-dm';
 
 export const THYROID_GUIDE_IMAGE = {
-  src: pub('assets/aistudio/_____________________7109624a.png'),
+  src: publicPath('assets/aistudio/_____________________7109624a.png'),
   alt: '左旋甲狀腺素（Levothyroxine）正確服用時間與需間隔 4 小時之藥物與補充品圖解',
   caption:
     '左旋甲狀腺素（Levothyroxine）正確服用方式與需間隔至少 4 小時之藥物、補充品總覽',
@@ -100,6 +101,20 @@ export const ENDOCRINOLOGY_TABS: readonly EndocrinologyTabMeta[] = [
     shortTitle: '糖尿病足檢核',
     title: '糖尿病足每日 1 分鐘檢核',
     kioskSummary: '8 項護足清單 · 溫水試溫 · 就醫警訊',
+  },
+  {
+    id: 'lab-prep',
+    number: '05',
+    shortTitle: '抽血回診須知',
+    title: '抽血前禁食與用藥須知',
+    kioskSummary: '空腹 8 小時 · 生物素停 3 天 · 血糖藥延後',
+  },
+  {
+    id: 'oral-dm',
+    number: '06',
+    shortTitle: '口服降糖藥',
+    title: '常見口服降血糖藥速查',
+    kioskSummary: '5 大類吃法 · 副作用提醒 · 生病日原則',
   },
 ];
 
@@ -452,4 +467,107 @@ export const DIABETIC_FOOT_RED_FLAGS: readonly string[] = [
   '甲溝或足部紅、腫、熱、痛，或有膿液、異味滲出',
   '腳趾或腳部顏色變黑、發紫、蒼白，或單腳明顯冰冷',
   '雙腳麻木感、針刺感加重，或走路小腿易痠痛抽筋',
+];
+
+export interface LabPrepMedRule {
+  id: 'bp' | 'dm' | 'thyroid' | 'biotin';
+  group: string;
+  actionTag: string;
+  severity: 'keep' | 'delay' | 'stop';
+  detail: string;
+}
+
+export const LAB_PREP_MED_RULES: readonly LabPrepMedRule[] = [
+  {
+    id: 'bp',
+    group: '血壓藥、心臟藥',
+    actionTag: '照常配少量開水吃',
+    severity: 'keep',
+    detail: '切勿因抽血自行停吃血壓藥，配少量白開水吞服不影響血糖與血脂檢驗。',
+  },
+  {
+    id: 'dm',
+    group: '口服降血糖藥、餐前胰島素',
+    actionTag: '抽完血吃早餐再使用',
+    severity: 'delay',
+    detail: '空腹時吃降血糖藥或打餐前速效針容易低血糖！請帶出門，抽完血準備用餐時再使用。',
+  },
+  {
+    id: 'thyroid',
+    group: '左旋甲狀腺素',
+    actionTag: '建議抽完血再吃或維持固定習慣',
+    severity: 'delay',
+    detail: '抽血當日延後至抽完血後再配開水補吃（或每次回診固定相同時間），可讓數值判讀更穩定。',
+  },
+  {
+    id: 'biotin',
+    group: '生物素（養髮／美甲錠、高劑量 B 群）',
+    actionTag: '抽血前停用 48–72 小時',
+    severity: 'stop',
+    detail: '依 ATA 指引，高劑量生物素會干擾檢驗試劑，造成「假性甲狀腺亢進」報告，抽血前請先停用 2–3 天。',
+  },
+];
+
+export interface OralDmClassInfo {
+  id: string;
+  name: string;
+  shortTag: string;
+  timing: string;
+  hypoRisk: '極低' | '較高（須留意）';
+  keyBenefit: string;
+  watchOut: string;
+  practicalTip: string;
+}
+
+export const ORAL_DM_CLASSES: readonly OralDmClassInfo[] = [
+  {
+    id: 'metformin',
+    name: '雙胍類（Metformin）',
+    shortTag: '隨餐或飯後',
+    timing: '隨餐或飯後立即服用',
+    hypoRisk: '極低',
+    keyBenefit: '一線基礎降血糖藥，單獨使用幾乎不會引起低血糖，也不易增重。',
+    watchOut: '初期偶有軟便或輕微腹脹；進行「含碘顯影劑檢查」或嚴重脫水嘔吐時須依醫囑暫停。',
+    practicalTip: '改在隨餐或飯後吃能明顯減少腸胃不適；長期服用可留意維生素 B12 追蹤。',
+  },
+  {
+    id: 'sglt2',
+    name: '排糖藥（SGLT2 抑制劑）',
+    shortTag: '早上飯前後皆可',
+    timing: '建議早上服用（飯前或飯後皆可）',
+    hypoRisk: '極低',
+    keyBenefit: '透過尿液排出多餘糖分，同時具心腎保護實證益處。',
+    watchOut: '尿糖增加易引發泌尿道或私密處感染；生病嘔吐、腹瀉或手術禁食須暫停防酮酸中毒。',
+    practicalTip: '白天多喝白開水、如廁後保持乾爽清潔；若出現頻尿可固定於早上服用。',
+  },
+  {
+    id: 'su',
+    name: '磺醯脲類（促胰島素分泌）',
+    shortTag: '餐前或隨餐',
+    timing: '依藥品多為餐前 15–30 分鐘或隨餐',
+    hypoRisk: '較高（須留意）',
+    keyBenefit: '刺激胰臟分泌胰島素，降血糖效果明確。',
+    watchOut: '最常引起低血糖的口服藥類型，若服藥後沒按時吃飯或運動量突增容易血糖驟降。',
+    practicalTip: '確認餐點備妥再服藥，不可吃藥不吃飯；外出務必隨身攜帶 15 克速效糖。',
+  },
+  {
+    id: 'dpp4',
+    name: 'DPP-4 抑制劑',
+    shortTag: '飯前後皆可',
+    timing: '飯前或飯後皆可，每日固定時間',
+    hypoRisk: '極低',
+    keyBenefit: '依血糖高低溫和調節胰島素，單獨使用低血糖風險極低、耐受度佳。',
+    watchOut: '部分品項須依腎功能調整劑量；若出現罕見持續劇烈上腹痛或背痛請儘速就醫。',
+    practicalTip: '服藥時間彈性高，挑一個最不容易忘記的固定時段每天按時服用即可。',
+  },
+  {
+    id: 'acarbose',
+    name: '阿卡波糖（Acarbose）',
+    shortTag: '隨第一口飯',
+    timing: '隨「第一口飯」咬碎或配少量水吞服',
+    hypoRisk: '極低',
+    keyBenefit: '延緩腸道分解澱粉，專門平緩飯後血糖飆升。',
+    watchOut: '常見排氣與腹脹；若併用胰島素或磺醯脲類發生低血糖，吃一般方糖會救太慢。',
+    practicalTip: '一定要配第一口飯吃才有效；若發生低血糖，急救須直接用「純葡萄糖錠／液」或蜂蜜。',
+  },
 ];

@@ -12,7 +12,7 @@ import { isAddressMatch, toHalfWidthDigits } from '../utils/dispatch.ts';
 const NEGATION_PREFIX = /不要|別|千萬不要|不可|不行|勿|禁止|不能|切忌|沒必要|不用|別去|別讓/;
 
 /** 檢查命中關鍵字的同一子句前方是否帶有否定詞（如「千萬不要掐人中」） */
-export function hasNegationBefore(text: string, pattern: RegExp): boolean {
+function hasNegationBefore(text: string, pattern: RegExp): boolean {
   const match = text.match(pattern);
   if (!match || match.index == null) return false;
   const prefix = text.slice(Math.max(0, match.index - 8), match.index);

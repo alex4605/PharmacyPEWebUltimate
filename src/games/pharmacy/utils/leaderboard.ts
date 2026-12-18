@@ -28,7 +28,7 @@ const ENDING_BASE_SCORE: Record<EndingId, number> = {
   E: 16,
 };
 
-export function computePharmacyScore(
+function computePharmacyScore(
   mode: GameMode,
   endingId: EndingId,
   stats: CoreStats

@@ -16,6 +16,7 @@ import {
 } from '../data/pharmacyContent';
 import { SafeImage } from './SafeImage';
 import chronotherapyImg from '../assets/images/chronotherapy-sunlight.webp';
+import { publicPath } from '../utils/publicPath';
 
 interface TimingFinderSectionProps {
   onOpenQuiz: () => void;
@@ -305,7 +306,7 @@ export function TimingFinderSection({ onOpenQuiz }: TimingFinderSectionProps) {
               提醒：同類藥品可能因劑型（長效／短效）或個人病情而有不同醫囑，調整服藥時間前請務必諮詢您的醫師或藥師。
             </p>
             <a
-              href={`${import.meta.env.BASE_URL}handouts/medication-timing.pdf`}
+              href={publicPath('handouts/medication-timing.pdf')}
               target="_blank"
               rel="noopener noreferrer"
               className="min-h-[44px] inline-flex items-center gap-1 font-medium text-[#14533C] hover:underline whitespace-nowrap shrink-0"

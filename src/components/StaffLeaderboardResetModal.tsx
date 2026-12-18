@@ -1,5 +1,5 @@
-import { useEffect } from 'react';
 import { Trash2, X } from 'lucide-react';
+import { useModalOverlay } from '../hooks/useModalOverlay';
 
 interface StaffLeaderboardResetModalProps {
   isOpen: boolean;
@@ -22,19 +22,7 @@ export function StaffLeaderboardResetModal({
   onClearAll,
   onClose,
 }: StaffLeaderboardResetModalProps) {
-  useEffect(() => {
-    if (!isOpen) return;
-    const prevOverflow = document.body.style.overflow;
-    document.body.style.overflow = 'hidden';
-    const handleKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') onClose();
-    };
-    window.addEventListener('keydown', handleKey);
-    return () => {
-      document.body.style.overflow = prevOverflow;
-      window.removeEventListener('keydown', handleKey);
-    };
-  }, [isOpen, onClose]);
+  useModalOverlay(isOpen, onClose);
 
   if (!isOpen) return null;
 

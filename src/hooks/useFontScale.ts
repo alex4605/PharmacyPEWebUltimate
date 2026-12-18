@@ -1,8 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
+import { FONT_SCALE_STORAGE_KEY } from '../utils/storageKeys';
 
-export type FontScale = 'standard' | 'large';
-
-export const FONT_SCALE_STORAGE_KEY = 'pharmacy_handbook_font_scale';
+type FontScale = 'standard' | 'large';
 
 function readInitialFontScale(): FontScale {
   try {

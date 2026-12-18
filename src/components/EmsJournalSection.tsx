@@ -14,6 +14,7 @@ import {
   type EmsArticle,
   type EmsArticleKind,
 } from '../data/emsArticles';
+import { useModalOverlay } from '../hooks/useModalOverlay';
 
 interface EmsJournalSectionProps {
   openArticleId: string | null;
@@ -90,19 +91,7 @@ export function EmsJournalSection({
     }
   };
 
-  useEffect(() => {
-    if (!activeArticle) return;
-    const prevOverflow = document.body.style.overflow;
-    document.body.style.overflow = 'hidden';
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') onSelectArticle(null);
-    };
-    window.addEventListener('keydown', handleKeyDown);
-    return () => {
-      document.body.style.overflow = prevOverflow;
-      window.removeEventListener('keydown', handleKeyDown);
-    };
-  }, [activeArticle, onSelectArticle]);
+  useModalOverlay(Boolean(activeArticle), () => onSelectArticle(null));
 
   const counts = useMemo(
     () => ({

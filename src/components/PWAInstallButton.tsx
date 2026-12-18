@@ -1,6 +1,7 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { Download, Share, X } from 'lucide-react';
 import { usePWAInstall } from '../hooks/usePWAInstall';
+import { useModalOverlay } from '../hooks/useModalOverlay';
 
 interface PWAInstallButtonProps {
   className?: string;
@@ -10,14 +11,7 @@ export function PWAInstallButton({ className = '' }: PWAInstallButtonProps) {
   const { isInstallable, isInstalled, isIOS, install } = usePWAInstall();
   const [showGuide, setShowGuide] = useState(false);
 
-  useEffect(() => {
-    if (!showGuide) return;
-    const handleKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') setShowGuide(false);
-    };
-    window.addEventListener('keydown', handleKey);
-    return () => window.removeEventListener('keydown', handleKey);
-  }, [showGuide]);
+  useModalOverlay(showGuide, () => setShowGuide(false), { lockScroll: false });
 
   if (isInstalled) {
     return null;
