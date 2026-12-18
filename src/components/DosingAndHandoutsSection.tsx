@@ -14,13 +14,18 @@ import safetyStillLifeImg from '../assets/images/clinical-safety.webp';
 
 interface DosingAndHandoutsSectionProps {
   onOpenEmsCase?: () => void;
+  hideAnticoagulant?: boolean;
 }
 
 export function DosingAndHandoutsSection({
   onOpenEmsCase,
+  hideAnticoagulant = false,
 }: DosingAndHandoutsSectionProps) {
   const [tabletCount, setTabletCount] = useState(4);
   const [warfarinTab, setWarfarinTab] = useState<'diet' | 'missed'>('diet');
+  const visibleHandouts = hideAnticoagulant
+    ? HANDOUT_ARCHIVE.filter((doc) => doc.id !== 'anticoag')
+    : HANDOUT_ARCHIVE;
 
   const totalMg = tabletCount * 500;
   const maxAdultMg = 4000;
@@ -37,24 +42,24 @@ export function DosingAndHandoutsSection({
     if (totalMg <= 3000) {
       return {
         level: 'safe',
-        label: '安全範圍內',
+        label: '一般健康成人安全範圍內',
         description:
-          '位於一般健康成人單日 4,000 mg 上限內；仍須間隔 4–6 小時服用，並確認沒有同時吃到含同成分的複方感冒藥。',
+          '單次建議 500–1,000 mg（1–2 錠）、每次間隔 4–6 小時，並確認未重複吃到含乙醯胺酚的複方感冒藥；若有肝病、規律飲酒或體重低於 50 公斤，上限須更低並請醫師評估。',
       };
     }
     if (totalMg <= 4000) {
       return {
         level: 'caution',
-        label: '已達高標，接近單日上限',
+        label: '偏高劑量，已接近單日上限',
         description:
-          '即將觸及成人每日最高 4,000 mg（8 錠）紅線！若同時有飲酒習慣、肝臟疾病或合併服用綜合感冒藥，請停止再補服並諮詢藥師。',
+          '雖未超過健康成人 4,000 mg（8 錠）紅線，但日常自我照護多建議保守控制在 3,000 mg（6 錠）以內。若有飲酒習慣、肝臟疾病、體重低於 50 公斤或併用綜合感冒藥，請勿再補服並諮詢醫師或藥師。',
       };
     }
     return {
       level: 'danger',
-      label: '超出每日安全上限，有肝損傷風險',
+      label: '超出每日安全上限，有急性肝損傷風險',
       description:
-        '已超過成人單日 4,000 mg（8 錠）上限！切勿再服藥；若已經誤服過量，請立即攜帶藥品包裝、記錄實際服藥量，儘速前往急診評估。',
+        '已超過成人單日 4,000 mg（8 錠）上限！切勿再服藥；乙醯胺酚過量前 24 小時可能毫無症狀，即使目前感覺正常，也請立即攜帶藥品包裝並記錄服藥時間與總量，儘速前往急診評估。',
     };
   };
 
@@ -71,17 +76,21 @@ export function DosingAndHandoutsSection({
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-end mb-12">
           <div className="lg:col-span-7">
             <p className="text-xs font-medium tracking-wider text-[#525C58] mb-3">
-              03 · 安全劑量與高警訊藥品單張 · Dosing & Handouts
+              {hideAnticoagulant
+                ? '止痛藥安全劑量與衛教單張 · Dosing & Handouts'
+                : '03 · 安全劑量與高警訊藥品單張 · Dosing & Handouts'}
             </p>
             <h2
               id="safety-heading"
               className="font-serif text-3xl sm:text-4xl font-semibold tracking-tight text-[#161B19] leading-[1.25]"
             >
-              加倍用藥如受「毒」害：止痛藥上限與抗凝血劑速查
+              {hideAnticoagulant
+                ? '加倍用藥如受「毒」害：止痛藥安全劑量速查'
+                : '加倍用藥如受「毒」害：止痛藥上限與抗凝血劑速查'}
             </h2>
           </div>
           <div className="lg:col-span-5">
-            <p className="text-[15px] leading-[1.8] text-[#525C58]">
+            <p className="text-sm sm:text-base leading-[1.8] text-[#525C58]">
               藥品上市前都經過嚴謹臨床試驗找出安全且有效的治療窗。若症狀壓不下來，自行加倍吞藥往往換不到更好療效，反而可能造成器官毒性。
             </p>
           </div>
@@ -98,7 +107,7 @@ export function DosingAndHandoutsSection({
                 成人單日安全上限速算器
               </h3>
               <p className="text-sm text-[#525C58] leading-[1.8] mb-6">
-                打疫苗發燒、偏頭痛或感冒吃止痛藥時，別忘了把所有「退燒藥＋複方感冒藥」裡的乙醯胺酚加總計算。一般健康成人 24 小時內不應超過 <strong className="font-mono font-semibold text-[#161B19] tabular-nums">4,000 mg</strong>（8 錠）。
+                打疫苗發燒、偏頭痛或感冒吃止痛藥時，別忘了把所有「退燒藥＋複方感冒藥」裡的乙醯胺酚加總計算。一般健康成人（體重 50 公斤以上）單次建議 1–2 錠、間隔 4–6 小時，24 小時內不可超過 <strong className="font-mono font-semibold text-[#161B19] tabular-nums">4,000 mg</strong>（8 錠；日常自我服藥建議保守控制在 3,000 mg 以內，服藥期間不可飲酒）。
               </p>
 
               {/* Interactive Tablet Stepper */}
@@ -202,13 +211,13 @@ export function DosingAndHandoutsSection({
                 <span className="font-semibold text-[#161B19] block mb-1">
                   孩童用藥提醒
                 </span>
-                兒童須依體重精算劑量（一般單次治療量約 10–15 mg/kg，切勿自行分切或混用成人錠劑），請嚴格遵照兒科醫師與藥袋標示給藥。
+                兒童須依體重精算劑量（單次約 10–15 mg/kg、間隔 4–6 小時，每日不超過 5 次且總量不超過 75 mg/kg，切勿自行分切成人錠劑），請嚴格遵照兒科醫師與藥袋標示給藥。
               </div>
               <div>
                 <span className="font-semibold text-[#991B1B] block mb-1">
-                  若不慎服用過量，請立刻做這 3 件事
+                  若不慎服用過量，即使沒不舒服也請立刻做 3 件事
                 </span>
-                1. 攜帶原藥瓶與藥品包裝　2. 估算並記錄實際服藥時間與總量　3. 立即前往各大醫院急診，越早處置越能保護肝臟。
+                1. 攜帶原藥瓶與藥品包裝　2. 記錄實際服藥時間與總量　3. 立即前往急診評估（過量初期常無明顯症狀，越早使用解毒劑越能保護肝臟）。
               </div>
             </div>
           </div>
@@ -239,7 +248,7 @@ export function DosingAndHandoutsSection({
                   救護現場常見風險 · 消炎止痛藥（NSAIDs）
                 </p>
                 <p className="text-xs leading-[1.8] text-[#525C58] mb-3">
-                  切勿隨意服用他人給予、成分不明的感冒或消炎止痛藥。NSAIDs 除了傷胃，也會影響凝血功能；若出現黑便或咖啡色嘔吐物應立即就醫。此外，平時服用乙型阻斷劑（減慢心跳藥）者，休克早期未必會心跳加速，更須提高警覺。
+                  切勿隨意服用他人給予、成分不明的感冒或消炎止痛藥。NSAIDs 除了傷胃與影響血小板凝集、增加腸胃道出血風險，也會影響腎臟血流（糖尿病、腎病或併用降血壓／利尿劑者須特別小心）；若出現黑便或咖啡色嘔吐物應立即就醫。此外，平時服用乙型阻斷劑（減慢心跳藥）者，休克或低血糖早期未必會心跳加速，更須提高警覺。
                 </p>
                 {onOpenEmsCase && (
                   <button
@@ -257,6 +266,7 @@ export function DosingAndHandoutsSection({
         </div>
 
         {/* Part B: Warfarin (COFARIN) Mobile-Friendly Guide */}
+        {!hideAnticoagulant && (
         <div className="bg-white border border-[#E6E4DE] rounded-xl p-6 sm:p-8 mb-14">
           <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-6 border-b border-[#E6E4DE]">
             <div>
@@ -402,6 +412,7 @@ export function DosingAndHandoutsSection({
             </div>
           )}
         </div>
+        )}
 
         {/* Part C: Printable PDF Handout Library */}
         <div>
@@ -415,7 +426,7 @@ export function DosingAndHandoutsSection({
           </div>
 
           <div className="divide-y divide-[#E6E4DE] border-y border-[#E6E4DE] bg-white rounded-xl overflow-hidden border-x">
-            {HANDOUT_ARCHIVE.map((doc) => (
+            {visibleHandouts.map((doc) => (
               <div
                 key={doc.id}
                 className="p-5 sm:p-6 flex flex-col md:flex-row md:items-center justify-between gap-4 hover:bg-[#FAF9F6] transition-colors"

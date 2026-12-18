@@ -149,7 +149,7 @@ const QUICK_PROMPTS: Readonly<Record<CaseId, readonly QuickPrompt[]>> = {
     {
       key: 'cprhow',
       label: '壓胸位置',
-      text: '讓他平躺，雙手交疊壓在胸口中央，用力快速地壓',
+      text: '讓他平躺，雙手交疊壓在胸口中央，用力快速壓深 5 到 6 公分並讓胸口回彈',
       showAfterKey: 'cpr',
     },
     {

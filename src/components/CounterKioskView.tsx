@@ -214,10 +214,10 @@ export function CounterKioskView({
                   </div>
                   <div>
                     <h3 className="font-serif text-lg sm:text-xl font-semibold text-[#161B19] group-hover:text-[#14533C] transition-colors">
-                      止痛藥劑量與抗凝血
+                      止痛藥安全劑量速算
                     </h3>
                     <p className="text-xs sm:text-sm text-[#525C58] mt-1.5 leading-relaxed">
-                      普拿疼單日上限速算，以及 Warfarin 飲食與漏服重點
+                      普拿疼成人單日上限試算，與消炎止痛藥注意事項
                     </p>
                   </div>
                 </button>
@@ -254,7 +254,7 @@ export function CounterKioskView({
       ) : (
         <main className="flex-1">
           {activeTool === 'wound' && <WoundCareSection />}
-          {activeTool === 'safety' && <DosingAndHandoutsSection />}
+          {activeTool === 'safety' && <DosingAndHandoutsSection hideAnticoagulant />}
           <div className="max-w-6xl mx-auto px-5 sm:px-8 pb-12">
             <button
               type="button"

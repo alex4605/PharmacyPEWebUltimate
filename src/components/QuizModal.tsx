@@ -76,13 +76,13 @@ export function QuizModal({ isOpen, onClose }: QuizModalProps) {
       return {
         title: '觀念很不錯，只差幾個小細節',
         message:
-          '大部分用藥時間原則都答對了！可以往下查看速查表，把容易混淆的幾題再看一眼就會記得非常牢。',
+          '大部分用藥時間與劑量觀念都答對了！若有個別藥品的服用時機疑問，歡迎領藥時直接向櫃檯藥師確認。',
       };
     }
     return {
       title: '剛剛好趁現在把觀念補齊',
       message:
-        '別擔心，這個小測驗沒有壓力，主要是幫大家抓出日常生活中最常誤會的服藥時機。歡迎搭配網站裡的速查表一起看。',
+        '別擔心，這個小測驗沒有壓力，主要是幫大家抓出日常生活中最常誤會的服藥時機。領藥時也歡迎隨時詢問櫃檯藥師。',
     };
   };
 
@@ -160,7 +160,7 @@ export function QuizModal({ isOpen, onClose }: QuizModalProps) {
               <h3 className="font-serif text-2xl font-semibold text-[#161B19] mb-3">
                 {summary.title}
               </h3>
-              <p className="text-[15px] leading-[1.8] text-[#525C58] mb-8">
+              <p className="text-sm sm:text-base leading-[1.8] text-[#525C58] mb-8">
                 {summary.message}
               </p>
               <div className="flex flex-wrap items-center gap-3 pt-6 border-t border-[#E6E4DE]">
@@ -220,7 +220,7 @@ export function QuizModal({ isOpen, onClose }: QuizModalProps) {
                         isAnswered ? 'cursor-default' : 'cursor-pointer'
                       }`}
                     >
-                      <span className="text-[15px] font-medium leading-snug">
+                      <span className="text-sm sm:text-base font-medium leading-snug">
                         {option.label}
                       </span>
                       {isAnswered && option.isCorrect && (

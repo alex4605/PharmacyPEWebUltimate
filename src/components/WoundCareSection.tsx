@@ -60,8 +60,8 @@ export function WoundCareSection() {
             </h2>
           </div>
           <div className="lg:col-span-5">
-            <p className="text-[15px] leading-[1.8] text-[#525C58]">
-              家中擦傷或小傷口換藥時，最常見的誤區就是把藥水直接往傷口上倒。透過無菌生理食鹽水沖洗、正確單向擦拭與「內濕外乾」紗布覆蓋，就能大幅減少刺激與二次傷害。
+            <p className="text-sm sm:text-base leading-[1.8] text-[#525C58]">
+              家中擦傷或小傷口換藥時，最常見的誤區就是把消毒藥水直接往傷口上倒。透過充分沖洗、單向清潔與溫和保濕不沾黏覆蓋，更能減少組織刺激與撕扯傷害。
             </p>
           </div>
         </div>
@@ -73,10 +73,10 @@ export function WoundCareSection() {
               常見迷思 · 優碘藥水
             </p>
             <h3 className="font-serif text-lg font-semibold text-[#161B19] mb-2">
-              容易造成色素沉澱與刺激
+              具細胞毒性，易刺激新生組織
             </h3>
             <p className="text-sm leading-[1.75] text-[#525C58]">
-              優碘雖具殺菌力，但同時會刺激正在修復的組織並留下色素沉澱，一般乾淨小擦傷不建議常規反覆塗抹。
+              優碘雖具殺菌力，但對修復中的新生細胞同樣具有刺激性，可能延緩癒合並暫時染色，一般乾淨小擦傷不建議常規反覆塗抹。
             </p>
           </div>
 
@@ -85,22 +85,22 @@ export function WoundCareSection() {
               常見迷思 · 白藥水
             </p>
             <h3 className="font-serif text-lg font-semibold text-[#161B19] mb-2">
-              血管收縮恐延緩傷口癒合
+              血管收縮與刺激成分不利癒合
             </h3>
             <p className="text-sm leading-[1.75] text-[#525C58]">
-              市售白藥水常含局部麻醉與血管收縮成分，雖能短暫止痛止血，但收縮血管反而不利於傷口後續恢復速度。
+              市售白藥水常含局部麻醉、血管收縮與界面殺菌成分，雖能短暫止痛止血，但收縮血管反而不利傷口修復，不建議大面積或反覆使用。
             </p>
           </div>
 
           <div className="md:border-l md:border-[#E6E4DE] md:pl-6">
             <p className="text-xs font-semibold text-[#14533C] mb-2">
-              建議主力 · 生理食鹽水
+              實證主力 · 充分沖洗＋溫和保濕
             </p>
             <h3 className="font-serif text-lg font-semibold text-[#161B19] mb-2">
-              機械式沖洗把細菌帶走
+              沖走髒污，維持濕潤癒合環境
             </h3>
             <p className="text-sm leading-[1.75] text-[#525C58]">
-              先用無菌生理食鹽水（緊急時可用乾淨飲用水）沖洗乾淨，再搭配棉棒溫和清除髒污，保留完整新生肉芽組織。
+              一般乾淨小擦傷用無菌生理食鹽水或乾淨流動飲用水沖洗效果相當；清潔後可薄擦純凡士林或醫囑藥膏，再以不沾黏敷料保護（糖尿病足或深傷口請就醫）。
             </p>
           </div>
         </div>

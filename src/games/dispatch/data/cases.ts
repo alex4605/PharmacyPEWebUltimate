@@ -157,7 +157,7 @@ export const CHAT_RULES: Readonly<Record<CaseId, readonly ChatRule[]>> = {
     { pattern: /寵物|狗|貓/, reply: "家裡有一隻狗，我先把牠關進房間了。" },
     { pattern: /枕頭|墊高/, reply: "枕頭要拿掉嗎？好，我拿掉了。" },
     { pattern: /翻過來|側躺|翻身/, reply: "要把他翻過來嗎？他很重…" },
-    { pattern: /假牙|嘴巴.*(東西|異物)|口腔/, reply: "嘴巴裡沒有東西，假牙我拿出來了。" },
+    { pattern: /假牙|嘴巴.*(東西|異物)|口腔/, reply: "嘴巴裡沒有異物，假牙也沒鬆動，我就不去動它了。" },
     { pattern: /人工呼吸|吹氣|口對口/, reply: "要吹氣嗎？我不會…" },
     { pattern: /別哭|不要哭|堅強/, reply: "（吸鼻子）好…我不哭…" },
     { pattern: /健保卡|證件|藥袋/, reply: "好，我叫我媽把他的健保卡跟藥袋準備好。" },
@@ -792,7 +792,7 @@ export const CASES: readonly CaseDefinition[] = [
           : line("warn", "傷患留在原地等救護車。能自己行動的人，其實可以先到路邊避開車流。")
       );
       if (hasAsked("press")) lines.push(line("good", "報案人照你說的直接加壓，男騎士腳上的出血在救護車到場前就止住了。"));
-      if (hasAsked("nohelmet")) lines.push(line("good", "女騎士的安全帽留到救護人員評估後才脫。"));
+      if (hasAsked("nohelmet")) lines.push(line("good", "女騎士意識清楚、呼吸正常，安全帽留到救護人員評估後才脫。"));
       else if (hasAsked("helmet")) lines.push(line("bad", "報案人問要不要幫她脫安全帽卻沒有得到回答，路人自己把安全帽扯了下來。"));
       lines.push(
         hasAsked("police")
@@ -1103,7 +1103,7 @@ export const VOLUNTEER_ANSWERS: Readonly<Record<string, string>> = {
   agonal: "確認不是正常呼吸，是瀕死式喘息。",
   speaker: "手機已經開擴音放在旁邊，我聽得到你。",
   cpr: "收到，我正在壓胸，每分鐘 100 到 120 下，兒子在旁邊準備換手。",
-  cprhow: "收到，胸部中央、雙手打直、壓深約 5 公分，我這邊沒問題。",
+  cprhow: "收到，胸部中央、雙手打直、壓深 5 到 6 公分、每次壓完讓胸口完全回彈，我這邊沒問題。",
   keepgo: "了解，我們不會中斷按壓，換手時也會盡量縮短停頓。",
   aed: "AED 已經拿到、貼片也貼上了。",
   aeduse: "AED 剛剛分析建議電擊，已經電擊一次，現在繼續壓胸。",

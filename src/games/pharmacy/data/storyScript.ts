@@ -236,7 +236,7 @@ export const PATIENTS_BY_MODE: Record<GameMode, readonly [PatientCase, PatientCa
           displayName: '護甲寧',
           strength: '50 mcg',
           requiredQty: 14,
-          dosageInstruction: '每天早上空腹 1 顆，共 14 天',
+          dosageInstruction: '每天早餐前 30–60 分鐘空腹配開水 1 顆，共 14 天',
         },
       ],
     },
@@ -296,9 +296,9 @@ export const PATIENTS_BY_MODE: Record<GameMode, readonly [PatientCase, PatientCa
           dosageInstruction: '每天 1 顆，共 28 天',
         },
         {
-          targetDrugId: 'haoyajiang_80',
-          displayName: '好壓降',
-          strength: '80 mg',
+          targetDrugId: 'haohuijiang_5',
+          displayName: '好會降',
+          strength: '5 mg',
           requiredQty: 28,
           dosageInstruction: '每天 1 顆，共 28 天',
         },
@@ -307,7 +307,7 @@ export const PATIENTS_BY_MODE: Record<GameMode, readonly [PatientCase, PatientCa
           displayName: '護甲寧',
           strength: '100 mcg',
           requiredQty: 14,
-          dosageInstruction: '每天早上空腹 1 顆，共 14 天',
+          dosageInstruction: '每天早餐前 30–60 分鐘空腹配開水 1 顆，共 14 天',
         },
       ],
     },
@@ -431,12 +431,12 @@ export const ENDINGS: Record<EndingId, EndingDefinition> = {
     titleHard: '被忽略的鈣片，藥效白白流失',
     tone: 'bad',
     summaryNormal:
-      '這次每一顆藥都拿對了，但因為趕時間沒有多問，你沒發現林阿姨每天早上都把高劑量鈣片和護甲寧一起吞。鈣片會在腸胃裡和藥品結合，讓身體能吸收到的藥量變少。接下來幾個月，她的甲狀腺數值一直控制不好，常覺得疲倦、怕冷，血脂也跟著偏高。原來把藥拿對只是第一步，「配什麼吃、怎麼吃」同樣影響健康。',
+      '這次每一顆藥都拿對了，但因為趕時間沒有多問，你沒發現林阿姨每天早上都把鈣片和護甲寧一起吞。鈣片會在腸胃裡和甲狀腺藥結合，讓身體能吸收到的藥量變少。接下來幾個月，她的甲狀腺數值一直控制不好，常覺得疲倦、怕冷，血脂也跟著偏高。原來把藥拿對只是第一步，「配什麼吃、怎麼吃」同樣影響健康。',
     summaryHard:
-      '在運費、催促和帳單的壓力下，你只想趕快把藥交給阿北，沒有停下來問他平常怎麼吃藥。阿北回家後，把兒子買的高劑量鈣片和護甲寧一起吞了好幾個月，藥品吸收變差，甲狀腺數值一直控制不好，整個人疲倦無力。省下幾秒鐘沒問的話，讓前面辛苦找藥、配藥的努力打了折扣。',
+      '在運費、催促和帳單的壓力下，你只想趕快把藥交給阿北，沒有停下來問他平常怎麼吃藥。阿北回家後，把兒子買的鈣片和護甲寧一起吞了好幾個月，藥品吸收變差，甲狀腺數值一直控制不好，整個人疲倦無力。省下幾秒鐘沒問的話，讓前面辛苦找藥、配藥的努力打了折扣。',
     knowledgeTitle: '用藥小知識｜保健食品、中藥、別科西藥，都可能跟處方藥打架',
     knowledgeBody:
-      '很多長輩覺得保健食品是補身體的，中藥和西藥分開看也沒關係。但高劑量鈣片、鐵劑或制酸胃藥，可能和甲狀腺藥、骨質疏鬆藥或某些抗生素結合，讓藥效變弱；丹參、當歸等活血類中藥或銀杏，和抗凝血藥一起吃則可能增加出血風險。領藥時請主動告訴藥師您平常吃的保健食品、中藥和其他西藥。有些只要錯開時間吃就好，有些則不適合一起吃，讓藥師幫您看過最安心。',
+      '很多長輩覺得保健食品是補身體的，中藥和西藥分開看也沒關係。但一般劑量的鈣片、鐵劑或含鋁／鎂的制酸胃藥，就可能與甲狀腺素藥（建議早餐前 30–60 分鐘空腹配開水吃，並至少間隔 4 小時）、骨質疏鬆藥或部分抗生素結合，讓藥效變弱；丹參、當歸等活血類中藥或銀杏，和抗凝血藥一起吃則可能增加出血風險。領藥時請主動告訴藥師您平常吃的保健食品、中藥和其他西藥，讓藥師幫您把關最安心。',
     knowledgeSource: '日常用藥與保健食品、中藥併用安全指引',
   },
   C: {

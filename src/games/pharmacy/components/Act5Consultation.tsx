@@ -146,8 +146,8 @@ export const Act5Consultation = memo(function Act5Consultation({
   if (phase === 'counting') {
     const calciumAnswer =
       mode === 'normal'
-        ? '「我每天早上吃高劑量鈣片，都順便跟護甲寧一起吞耶！」'
-        : '「就兒子買的高劑量鈣片啊，我都跟護甲寧、猛壓降 5/80 一起吞！」';
+        ? '「我每天早上吃鈣片，都順便跟護甲寧一起吞耶！」'
+        : '「就兒子買的鈣片啊，我都跟護甲寧、猛壓降 5/80 一起吞！」';
 
     return (
       <section className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-4 sm:p-6 space-y-4 animate-stage-fade">
@@ -236,7 +236,7 @@ export const Act5Consultation = memo(function Act5Consultation({
 
           <div className="rounded-xl bg-[var(--accent-soft)]/70 p-4 space-y-1.5 text-sm text-[var(--text-primary)] leading-relaxed">
             <p>
-              高劑量鈣片會擋住 <strong>{mode === 'normal' ? '護甲寧 50 mcg' : '護甲寧 100 mcg'}</strong> 的吸收。你立刻幫{mode === 'normal' ? '她' : '他'}在藥袋上寫好「兩樣至少要隔開 4 小時再吃」！
+              鈣片（以及鐵劑、含鋁／鎂胃藥）會擋住 <strong>{mode === 'normal' ? '護甲寧 50 mcg' : '護甲寧 100 mcg'}</strong> 的吸收。你立刻幫{mode === 'normal' ? '她' : '他'}在藥袋上寫好：「護甲寧早餐前 30–60 分鐘空腹配白開水吃，與鈣片至少隔開 4 小時」！
             </p>
           </div>
 
