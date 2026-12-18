@@ -255,14 +255,12 @@ export interface CaseResult {
   volunteerArrived?: boolean;
   volunteerBlocked?: boolean;
   allowMultipleAmbulances?: boolean;
-  hadArgument?: boolean;
   missingRequired: string[];
   excessVehicles: VehicleId[];
   eggs: EasterEggSummary[];
   hasRecommended: boolean;
   recommendedLabel: string;
   log: CallLogEntry[];
-  recordedAtMs: number;
   triggeredEventIds: string[];
   entranceStatus?: EntranceStatus;
   locatedByCellTower?: boolean;

@@ -93,7 +93,6 @@ export function gradeNoDispatch(session: CallSession): CaseResult {
     hasRecommended: true,
     recommendedLabel: '',
     log: session.log.slice(0, 80),
-    recordedAtMs: Date.now(),
     triggeredEventIds: [],
     outcomeHeading: caseData.noDispatchOutcome.heading,
     outcomeLines: [{ level: 'bad', text: caseData.noDispatchOutcome.text }],
@@ -182,7 +181,6 @@ export function gradeCall(session: CallSession): CaseResult {
     volunteerArrived: session.volunteerArrived,
     volunteerBlocked: session.volunteerBlockedAtDoor && !session.volunteerArrived,
     allowMultipleAmbulances: plan.allowMultipleAmbulances,
-    hadArgument: session.triggeredEvents.e4 === 2,
     missingRequired: plan.requiredGroups
       .filter((group) => !group.some((id) => vehicles.includes(id)))
       .map((group) => group.map(getVehicleCode).join('／') + (group.length > 1 ? '（擇一）' : '')),
@@ -192,7 +190,6 @@ export function gradeCall(session: CallSession): CaseResult {
       !plan.recommendedVehicles.length || plan.recommendedVehicles.some((id) => vehicles.includes(id)),
     recommendedLabel: plan.recommendedVehicles.map(getVehicleCode).join(' 或 '),
     log: session.log.slice(0, 80),
-    recordedAtMs: Date.now(),
     triggeredEventIds: Object.keys(session.triggeredEvents).filter(
       (key) => session.triggeredEvents[key] === 2
     ),
@@ -671,7 +668,7 @@ export function renderFinalView({
     createElement(
       'div',
       'note',
-      '成績不會上傳或保存。若有需要，可以截圖留存——上面這張結算卡就是一張完整的成績單。'
+      '成績僅保留在本機瀏覽器，不會上傳至伺服器。若有需要，可直接截圖留存上方的完整成績單。'
     )
   );
   container.appendChild(saveCard);

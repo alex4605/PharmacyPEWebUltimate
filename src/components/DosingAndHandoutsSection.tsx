@@ -202,7 +202,7 @@ export function DosingAndHandoutsSection({
                 <span className="font-semibold text-[#161B19] block mb-1">
                   孩童用藥提醒
                 </span>
-                兒童須依體重精算劑量（單次切勿誤服超過危險毒性劑量，一般單次治療量約 10–15 mg/kg，且避免混用成人錠劑），請依兒科醫師與藥袋標示給藥。
+                兒童須依體重精算劑量（一般單次治療量約 10–15 mg/kg，切勿自行分切或混用成人錠劑），請嚴格遵照兒科醫師與藥袋標示給藥。
               </div>
               <div>
                 <span className="font-semibold text-[#991B1B] block mb-1">
@@ -239,7 +239,7 @@ export function DosingAndHandoutsSection({
                   救護現場常見風險 · 消炎止痛藥（NSAIDs）
                 </p>
                 <p className="text-xs leading-[1.8] text-[#525C58] mb-3">
-                  切勿隨意服用他人給予、成分不明的感冒或消炎止痛藥。NSAIDs 除可能傷胃外也會影響凝血功能；若出現黑便或咖啡色嘔吐物請立即就醫，且平時服用「減慢心跳藥物（乙型阻斷劑）」者休克早期可能不會心跳加速。
+                  切勿隨意服用他人給予、成分不明的感冒或消炎止痛藥。NSAIDs 除了傷胃，也會影響凝血功能；若出現黑便或咖啡色嘔吐物應立即就醫。此外，平時服用乙型阻斷劑（減慢心跳藥）者，休克早期未必會心跳加速，更須提高警覺。
                 </p>
                 {onOpenEmsCase && (
                   <button

@@ -52,7 +52,6 @@ export interface HandoutItem {
   author: string;
   category: string;
   pdfPath: string;
-  highlights: string[];
 }
 
 export interface GallerySlide {
@@ -139,7 +138,7 @@ export const MEDICATION_TIMINGS: MedicationTimingItem[] = [
     timeRange: '06:00 – 12:00',
     shortReason: '留意姿勢性低血壓，遵照個別藥袋指示',
     mechanism: '透過放鬆血管平滑肌與攝護腺頸部肌肉來改善血壓或排尿；起立過快時可能感到頭暈。',
-    practicalTip: '原單張列於晨間提醒，但部分品項或初次服藥醫師會改安排睡前以減少暈眩，請以藥袋醫囑為準並緩慢起身。',
+    practicalTip: '部分品項於白天服用，但初次用藥或特定品項醫師常改安排於睡前以減少起身暈眩，請依藥袋醫囑為準並緩慢起身。',
     keywords: ['攝護腺', '排尿', '血壓', '頭暈'],
   },
   {
@@ -257,9 +256,9 @@ export const QUIZ_QUESTIONS: QuizQuestion[] = [
     category: '血糖安全關鍵',
     question: '短效胰島素製劑（或促泌型降血糖藥）應該在什麼時候使用最適當？',
     options: [
-      { id: 'a', label: '飯前 1 小時前', isCorrect: false },
+      { id: 'a', label: '飯前 1 小時', isCorrect: false },
       { id: 'b', label: '飯前 30 分鐘內（確認有食物可吃）', isCorrect: true },
-      { id: 'c', label: '飯後 30 分鐘後', isCorrect: false },
+      { id: 'c', label: '飯後 30 分鐘', isCorrect: false },
       { id: 'd', label: '晚上睡前', isCorrect: false },
     ],
     explanation:
@@ -302,14 +301,14 @@ export const QUIZ_QUESTIONS: QuizQuestion[] = [
   {
     id: 'q6',
     category: '止痛藥劑量紅線',
-    question: '成人服用市售常見 500 毫克／錠的普拿疼（Acetaminophen），每日最高不應超過幾錠？',
+    question: '成人服用市售常見 500 mg／錠的普拿疼（Acetaminophen），每日最高不應超過幾錠？',
     options: [
-      { id: 'a', label: '4 錠（2,000 毫克）', isCorrect: false },
-      { id: 'b', label: '8 錠（4,000 毫克）', isCorrect: true },
-      { id: 'c', label: '12 錠（6,000 毫克）', isCorrect: false },
+      { id: 'a', label: '4 錠（2,000 mg）', isCorrect: false },
+      { id: 'b', label: '8 錠（4,000 mg）', isCorrect: true },
+      { id: 'c', label: '12 錠（6,000 mg）', isCorrect: false },
     ],
     explanation:
-      'Acetaminophen 成人每日上限為 4,000 毫克（約 8 錠 500 mg 錠劑），超量會有急性肝臟損傷風險。若同時服用複方感冒藥，也需將內含劑量一併計入！',
+      'Acetaminophen 成人每日上限為 4,000 mg（8 錠 500 mg 錠劑），超量會有急性肝臟損傷風險。若同時服用複方感冒藥，也需將內含劑量一併計入！',
   },
 ];
 
@@ -340,7 +339,7 @@ export const WOUND_STEPS: WoundStepItem[] = [
     title: '大量沖洗與單向螺旋清潔',
     summary: '先沖洗明顯泥沙，再以棉棒由傷口正中央向外螺旋推開髒污。',
     detail:
-      '面對較髒的傷口，第一步先以生理食鹽水（緊急時可用可飲用自來水）直接沖洗至外觀無明顯泥土，再利用棉棒搭配生理食鹽水的機械沖洗力將細菌帶離傷口。',
+      '面對較髒的傷口，第一步先以生理食鹽水（緊急時可用乾淨飲用水）直接沖洗至外觀無明顯泥土，再利用棉棒搭配生理食鹽水的機械沖洗力將細菌帶離傷口。',
     caution: '千萬不可將用過的棉棒再次擦回傷口，否則會把剛推出的髒污與細菌再帶回中央。',
     imageSrc: pub('images/wound/swab-technique.webp'),
     imageAlt: '傷口由內向外螺旋或單向擦拭方法示意圖',
@@ -372,8 +371,7 @@ export const WOUND_STEPS: WoundStepItem[] = [
 
 export const WARFARIN_GUIDE = {
   brandName: 'COFARIN 5 mg（可化凝錠）',
-  genericName: 'Warfarin',
-  appearance: '粉橘色圓型錠，刻字標記 G P // 183 5',
+  appearance: '粉橘色圓形錠，刻字標記 G P // 183 5',
   indication: '抗凝血劑，用於預防與治療靜脈栓塞、肺栓塞及手術引起的血栓。',
   dosingNote: '初劑量通常每日 2–5 mg，維持劑量約每日 2–10 mg，須定期抽血追蹤 INR 數值由醫師調整。',
   pregnancyNote: '孕婦分級 X 級（懷孕及計畫懷孕者禁用）；哺乳期婦女在醫師評估下可使用。',
@@ -392,7 +390,7 @@ export const WARFARIN_GUIDE = {
   missedDoseRules: [
     { window: '12 小時內想到', action: '請儘快補服當天劑量。' },
     { window: '超過 12 小時才想到', action: '略過該次，切勿服用雙倍劑量。' },
-    { window: '隔天才想起', action: '只服當天原本醫囑劑量，不可補吃兩天份，以免引發出血。' },
+    { window: '隔天才想起', action: '僅服用當天原定劑量，切勿補吃兩天份，以免增加出血風險。' },
     { window: '連續漏服 2 天以上', action: '請立即聯繫醫師或回診評估。' },
   ],
   routineReportSymptoms: ['皮疹或皮膚搔癢', '頭暈、疲倦或畏寒感', '腸胃不適', '手腳麻木或刺痛', '掉髮'],
@@ -412,7 +410,6 @@ export const HANDOUT_ARCHIVE: HandoutItem[] = [
     author: '衛教手札整理',
     category: '時間用藥衛教單張',
     pdfPath: pub('handouts/medication-timing.pdf'),
-    highlights: ['涵蓋 14 類常見慢性病與居家藥品', '清楚區分晨間、睡前與飯前 30 分鐘用藥'],
   },
   {
     id: 'dose',
@@ -421,7 +418,6 @@ export const HANDOUT_ARCHIVE: HandoutItem[] = [
     author: '衛教手札整理',
     category: '用藥劑量安全單張',
     pdfPath: pub('handouts/safe-dosing.pdf'),
-    highlights: ['成人 Acetaminophen 每日 4,000 mg 上限觀念', '過量時攜帶藥瓶與估算藥量儘速急診'],
   },
   {
     id: 'anticoag',
@@ -430,7 +426,6 @@ export const HANDOUT_ARCHIVE: HandoutItem[] = [
     author: '實習衛教團隊整理',
     category: '高警訊藥品單張',
     pdfPath: pub('handouts/anticoagulation-warfarin.pdf'),
-    highlights: ['深綠蔬菜維生素 K 攝取須維持穩定而非完全不吃', '出血紅旗警訊對照清單'],
   },
 ];
 

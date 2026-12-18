@@ -283,10 +283,10 @@ export function PortfolioAndArchiveSection() {
 
             <div className="lg:col-span-7 space-y-6">
               <p className="text-base leading-[1.9] text-[#2D3532]">
-                這個網站串起了從 2020 年實習時期的靜態 HPV 共享決策與單張教材，一路演進到社區藥局模擬提案、傷口照護圖解、2025 年救護協勤臨床筆記，以及近期陸續完成的兩款互動衛教體驗：《到你手上之前》藥局遊戲與《119 派遣模擬器》。
+                這個網站串起了從 2020 年實習時期的靜態 HPV 共享決策與單張教材，一路演進到社區藥局模擬提案、傷口照護圖解、2025 年救護協勤臨床筆記，以及兩款角色扮演互動衛教體驗：《到你手上之前》藥局遊戲與《119 派遣模擬器》。
               </p>
               <p className="text-base leading-[1.9] text-[#2D3532]">
-                希望保留一開始寫給一般民眾看的初心——沒有艱澀難懂的藥理術語，讓家人朋友在「想確認某顆藥要早上還是晚上吃」、「剛擦傷不知道要不要買優碘」、「怕止痛藥吃過量」，或是在藥局等領藥的空檔，都能透過手機快速查到安心且有實證根據的答案。
+                希望保留一開始寫給一般民眾看的初心——沒有艱澀難懂的藥理術語，讓家人朋友在「想確認某顆藥要早上還是晚上吃」、「剛擦傷不知道要不要買優碘」、「怕止痛藥吃過量」，或是在藥局等領藥的空檔，都能用手機或平板快速查到安心且有實證根據的答案。
               </p>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 pt-6 border-t border-[#E6E4DE]">
@@ -324,7 +324,7 @@ export function PortfolioAndArchiveSection() {
                 </div>
                 <div>
                   <span className="font-mono text-xs text-[#14533C] font-medium block mb-1">
-                    今年新作 · 藥局衛教遊戲
+                    互動企劃 · 藥局衛教遊戲
                   </span>
                   <p className="text-sm font-semibold text-[#161B19]">
                     《到你手上之前》藥局候藥遊戲
@@ -332,7 +332,7 @@ export function PortfolioAndArchiveSection() {
                 </div>
                 <div>
                   <span className="font-mono text-xs text-[#14533C] font-medium block mb-1">
-                    今年新作 · 急救衛教模擬
+                    互動企劃 · 急救衛教模擬
                   </span>
                   <p className="text-sm font-semibold text-[#161B19]">
                     《119 派遣模擬器》報案互動體驗

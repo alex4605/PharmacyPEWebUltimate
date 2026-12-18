@@ -40,15 +40,9 @@ export interface DrugSpec {
   id: string;
   name: string;
   strength: string;
-  genericHint: string;
   packSize: PackSize;
-  boxQty: number;
-  unitBoxPrice: number;
   bandColor: string;
   bandAccent: string;
-  defaultShelfCode: string;
-  monthlyForecastBoxes: number;
-  usageNote: string;
 }
 
 export interface PrescriptionItem {
@@ -109,8 +103,6 @@ export interface GameFlags {
   hardOrderChoice?: 'shipping' | 'bulk' | 'wait';
   inspectedInAct4: boolean;
   patient2ComplainedMissingStrip?: boolean;
-  counseledCalcium: boolean;
-  gavePatch?: boolean;
   dispensingErrors?: string[];
   endingReason?: string;
 }

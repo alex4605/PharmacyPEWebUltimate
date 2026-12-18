@@ -82,7 +82,7 @@ export function QuizModal({ isOpen, onClose }: QuizModalProps) {
     return {
       title: '剛剛好趁現在把觀念補齊',
       message:
-        '別擔心，這個小測驗本來就不計分，只是為了幫大家抓出日常生活中最常誤會的服藥時機。歡迎搭配網站裡的速查表一起看。',
+        '別擔心，這個小測驗沒有壓力，主要是幫大家抓出日常生活中最常誤會的服藥時機。歡迎搭配網站裡的速查表一起看。',
     };
   };
 

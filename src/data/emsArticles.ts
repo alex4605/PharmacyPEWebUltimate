@@ -21,7 +21,6 @@ export interface EmsArticle {
   kind: EmsArticleKind;
   kindLabel: string;
   topicTag: string;
-  difficulty: 3 | 4;
   difficultyText: string;
   difficultyNote: string;
   title: string;
@@ -38,7 +37,6 @@ export const EMS_ARTICLES: EmsArticle[] = [
     kind: 'case',
     kindLabel: '現場案例',
     topicTag: '用藥安全 × 到院前評估',
-    difficulty: 3,
     difficultyText: '★★★☆☆',
     difficultyNote: '內文頻繁提及藥品機轉，一般讀者可重點看文末臨床錦囊。',
     title: '看似平靜的消化道出血性休克：乙型阻斷劑與 NSAIDs 止痛藥',
@@ -55,7 +53,7 @@ export const EMS_ARTICLES: EmsArticle[] = [
       {
         heading: '病史、用藥史與現場評估',
         bullets: [
-          '現病史：近日感冒數日並伴隨腰痛，當天清晨如廁時短暫昏厥失意識（家屬目擊極短暫抽搐）；前一天已持續解黑便，近日曾有上腹痛、進食後稍緩解之情形，近期有國際航線旅遊史，無過敏與飲酒史。',
+          '現病史：近日感冒數日並伴隨腰痛，當天清晨如廁時短暫昏厥失去意識（家屬目擊極短暫抽搐）；前一天已持續解黑便，近日曾有上腹痛、進食後稍緩解之情形，近期有國際航線旅遊史，無過敏與飲酒史。',
           '關鍵用藥史：有服用家人給予的不明感冒消炎止痛藥；平時規則服用甲狀腺亢進藥物及一種「減慢心跳的藥物」，未使用抗凝血劑。',
           '二度評估與檢傷：皮膚彈性不佳（推測脫水）、車上手動血壓計聽不到血流聲且未見指針明顯跳動（脈壓差偏小）、橈動脈難以觸及，但血氧正常。急診檢傷生命徵象為血壓 88/67 mmHg、心跳 73 次／分，確認低血壓後即改採頭低腳高姿勢。',
         ],
@@ -75,7 +73,7 @@ export const EMS_ARTICLES: EmsArticle[] = [
         heading: '藥學與救護議題討論',
         paragraphs: [
           '民眾口中常說的「減慢心跳的藥」，多半指的是乙型阻斷劑（Beta Blocker），常見於心臟病、高血壓、甲狀腺亢進或焦慮症控制。它會阻斷部分交感神經作用，因此即使身體已經歷數日消化道出血、血壓掉到 80 多，心跳依然被壓在 68–73 次／分，外觀看起來相對平靜，使休克的早期代償徵象被「偽裝」起來。',
-          '另一方面，大眾常聽說「止痛藥傷胃」，主要指向非類固醇類消炎止痛藥（NSAIDs）。除了常見的消炎、退燒、止痛效果，NSAIDs 同時會削弱胃黏膜保護機制並影響血小板凝集功能（大家熟知的阿斯匹靈即屬同類衍伸用途），因此不適合隨意拿家人未標示清楚的止痛藥自行服用。',
+          '另一方面，大眾常聽說「止痛藥傷胃」，主要指向非類固醇類消炎止痛藥（NSAIDs）。除了常見的消炎、退燒、止痛效果，NSAIDs 同時會削弱胃黏膜保護機制並影響血小板凝集功能（大家熟知的阿斯匹靈即屬同類藥物的延伸應用），因此不適合隨意拿家人未標示清楚的止痛藥自行服用。',
         ],
       },
     ],
@@ -91,7 +89,6 @@ export const EMS_ARTICLES: EmsArticle[] = [
     kind: 'review',
     kindLabel: '期刊導讀',
     topicTag: 'OHCA 心肺復甦實證',
-    difficulty: 3,
     difficultyText: '★★★☆☆',
     difficultyNote: '討論基礎救護通氣技術，包含部分臨床研究統計指標。',
     title: 'OHCA 救護中，甦醒球（BVM）不是有按就好',
@@ -102,7 +99,7 @@ export const EMS_ARTICLES: EmsArticle[] = [
       {
         heading: '研究設計與分組方式',
         paragraphs: [
-          '針對成人非創傷到院前心肺功能停止（OHCA）患者，在置入進階呼吸道（如 I-gel）前的 30:2 CPR 期間（平均約 9.8 ± 4.9 分鐘），研究團隊利用去顫電擊貼片的胸部電阻抗變化，客觀量化每次暫停壓胸時肺部是否真的有有效擴張。',
+          '針對成人非創傷到院前心肺功能停止（OHCA）患者，在置入進階呼吸道（如 I-gel）前的 30:2 CPR 期間（平均約 9.8 ± 4.9 分鐘），研究團隊利用去顫電擊貼片的胸部電阻抗變化，客觀量化每次暫停壓胸時肺部是否確實達到有效擴張。',
           '依暫停胸外按壓期間「成功通氣」的比例，將 1,976 名患者分為兩組：通氣較佳組（≥ 50% 暫停有成功通氣，中位數 12 次暫停中成功 12 次）與通氣不佳組（< 50%，中位數 12 次暫停僅成功 2 次）。',
         ],
       },
@@ -124,7 +121,7 @@ export const EMS_ARTICLES: EmsArticle[] = [
             note: '存活出院機會超過 3 倍',
           },
           {
-            label: '出院時伴隨良好神經學功能',
+            label: '出院時保有良好神經學功能',
             betterValue: 10.6,
             worseValue: 2.4,
             unit: '%',
@@ -153,7 +150,6 @@ export const EMS_ARTICLES: EmsArticle[] = [
     kind: 'case',
     kindLabel: '現場案例',
     topicTag: '理學評估 × 呼吸衰竭決策',
-    difficulty: 4,
     difficultyText: '★★★★☆',
     difficultyNote: '回顧理學徵象與臨床鑑別推理，適合醫療與救護背景進階閱讀。',
     title: '喘到意識不清：頸靜脈怒張（JVD）姿勢判讀與 COPD 給氧兩難',
@@ -175,7 +171,7 @@ export const EMS_ARTICLES: EmsArticle[] = [
       {
         heading: '急診追蹤結果',
         vitalRows: [
-          { label: '完整過病史補齊', value: '頭頸癌、攝護腺癌、COPD、支氣管擴張症、睡眠障礙、帕金森氏症' },
+          { label: '完整過去病史補齊', value: '頭頸癌、攝護腺癌、COPD、支氣管擴張症、睡眠障礙、帕金森氏症' },
           { label: '急診理學與影像', value: 'GCS E1V1M1（3 分）、雙側粗糙呼吸音；胸部 X 光見右下肺葉肺炎' },
           {
             label: '動脈血氣體分析',
@@ -191,7 +187,7 @@ export const EMS_ARTICLES: EmsArticle[] = [
         heading: '議題討論一：頸靜脈（JVD）評估別忘了看姿勢',
         paragraphs: [
           '正常人完全平躺時頸靜脈本來就可能浮現，因此臨床討論的頸靜脈怒張通常是指在半坐臥姿勢（Semi-recumbent position）下評估，並須同時合併主訴與血壓判讀。',
-          '半坐臥仍出現明顯 JVD，代表靜脈血回流心臟受阻而在頸靜脈「塞車」，常見於右心衰竭、張力性氣胸、心包填塞或體液過多；反之，若患者平躺時頸靜脈依然扁塌未浮現，則要警覺脫水或低血容積缺血。',
+          '半坐臥仍出現明顯 JVD，代表靜脈血回流心臟受阻而在頸靜脈「塞車」，常見於右心衰竭、張力性氣胸、心包填塞或體液過多；反之，若患者平躺時頸靜脈依然扁塌未浮現，則要警覺脫水或低血容積狀態。',
         ],
       },
       {
@@ -218,7 +214,6 @@ export const EMS_ARTICLES: EmsArticle[] = [
     kind: 'review',
     kindLabel: '期刊導讀',
     topicTag: '困難呼吸道 × 呼吸生理',
-    difficulty: 4,
     difficultyText: '★★★★☆',
     difficultyNote: '涉及呼吸生理氣體交換速率概念，適合進階學習參考。',
     title: '鼻導管（Nasal Cannula）的關鍵救援：淺談窒息式給氧',

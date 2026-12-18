@@ -323,7 +323,7 @@ export function HpvSdmSection() {
                             點擊載入並播放 HPV 衛教簡介影片
                           </p>
                           <p className="text-xs text-white/75 mt-1">
-                            採按需載入設計，不影響平時滑動瀏覽速度
+                            點擊後才載入影片，不影響平常瀏覽速度
                           </p>
                         </div>
                       </div>

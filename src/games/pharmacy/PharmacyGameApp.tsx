@@ -183,7 +183,6 @@ export default function PharmacyGameApp({ onExitToHandbook }: PharmacyGameAppPro
   const [tray, setTray] = useState<DispensingTray>({});
   const [flags, setFlags] = useState<GameFlags>({
     inspectedInAct4: false,
-    counseledCalcium: false,
   });
   const [endingId, setEndingId] = useState<EndingId | null>(null);
 
@@ -372,7 +371,6 @@ export default function PharmacyGameApp({ onExitToHandbook }: PharmacyGameAppPro
       setFlags({
         normalOrderPlan: carriedOrderPlan,
         inspectedInAct4: false,
-        counseledCalcium: false,
       });
       setEndingId(null);
       const initialDuration = DISPENSING_TIME_LIMIT_BY_MODE[selectedMode];
@@ -600,11 +598,10 @@ export default function PharmacyGameApp({ onExitToHandbook }: PharmacyGameAppPro
   const handleNormalP1Complete = useCallback(
     (didCounsel: boolean) => {
       if (!didCounsel) {
-        triggerEnding('B', 'normal', { counseledCalcium: false });
+        triggerEnding('B', 'normal');
         return;
       }
       applyStatChange({ affection: 10 });
-      setFlags((prev) => ({ ...prev, counseledCalcium: true }));
 
       const selectedPlan = NORMAL_PROCUREMENT_PLANS.find(
         (p) => p.id === flagsRef.current.normalOrderPlan
@@ -680,25 +677,22 @@ export default function PharmacyGameApp({ onExitToHandbook }: PharmacyGameAppPro
   );
 
   const handleHardP1QuickSkip = useCallback(() => {
-    triggerEnding('B', 'hard', { counseledCalcium: false });
+    triggerEnding('B', 'hard');
   }, [triggerEnding]);
 
   const handleHardP1CounselSuccess = useCallback(() => {
     applyStatChange({ affection: 10 });
-    setFlags((prev) => ({ ...prev, counseledCalcium: true }));
   }, [applyStatChange]);
 
   const handleHardP1FreebieDecision = useCallback(
     (choice: 'refuse' | 'patch') => {
       if (choice === 'refuse') {
         const nextStats = applyStatChange({ affection: -HARD_REFUSE_FREEBIE_AFFECTION_PENALTY });
-        setFlags((prev) => ({ ...prev, gavePatch: false }));
         if (nextStats.affection <= 0) {
           triggerEnding(
             'D',
             'hard',
             {
-              gavePatch: false,
               endingReason:
                 '前面等太久的怨氣，加上照規定不能送贈品，阿北冷冷丟下一句「下次去隔壁領啦！」轉身就走。抽屜裡特地幫他叫貨、剪剩的 2 顆「猛壓降 5/80」，就這樣成了沒人會來領的呆藥。',
             },
@@ -711,13 +705,11 @@ export default function PharmacyGameApp({ onExitToHandbook }: PharmacyGameAppPro
       }
 
       const nextStats = applyStatChange({ money: -20, affection: 10 });
-      setFlags((prev) => ({ ...prev, gavePatch: true }));
       if (nextStats.money <= 0) {
         triggerEnding(
           'E',
           'hard',
           {
-            gavePatch: true,
             endingReason:
               '為了留住客人，你自己貼錢送出 20 元痠痛貼布，收銀機現金就此歸零。撐不到下一位客人和今日的房租電費，只好關門。',
           },

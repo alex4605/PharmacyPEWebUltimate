@@ -144,7 +144,7 @@ export function TimingFinderSection({ onOpenQuiz }: TimingFinderSectionProps) {
                 常見藥品服藥時間速查表
               </h3>
               <p className="text-xs text-[#525C58] mt-1">
-                整理自衛教單張〈你的藥品服用時間正確嗎〉· 共{' '}
+                整理自衛教單張〈你的藥品服用時間正確嗎？〉· 共{' '}
                 <span className="font-mono tabular-nums">
                   {MEDICATION_TIMINGS.length}
                 </span>{' '}
