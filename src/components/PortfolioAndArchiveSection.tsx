@@ -13,7 +13,13 @@ import {
 } from '../data/pharmacyContent';
 import { SafeImage } from './SafeImage';
 
-export function PortfolioAndArchiveSection() {
+interface PortfolioAndArchiveSectionProps {
+  embeddedTab?: 'pharmacy' | 'references-about';
+}
+
+export function PortfolioAndArchiveSection({
+  embeddedTab,
+}: PortfolioAndArchiveSectionProps = {}) {
   const [slideIndex, setSlideIndex] = useState(0);
   const [showMap, setShowMap] = useState(false);
   const [showAllRefs, setShowAllRefs] = useState(false);
@@ -33,36 +39,14 @@ export function PortfolioAndArchiveSection() {
     );
   };
 
-  return (
-    <>
-      {/* Section 06: Community Pharmacy Project & Peer-Reviewed References */}
-      <section
-        id="archive"
-        className="py-16 md:py-20 lg:py-24 border-t border-[#E6E4DE]"
-        aria-labelledby="archive-heading"
-      >
-        <div className="max-w-6xl mx-auto px-5 sm:px-8">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-end mb-12">
-            <div className="lg:col-span-7">
-              <p className="text-xs font-medium tracking-wider text-[#525C58] mb-3">
-                06 · 作品集企劃與實證文獻 · Portfolio Archive
-              </p>
-              <h2
-                id="archive-heading"
-                className="font-serif text-3xl sm:text-4xl font-semibold tracking-tight text-[#161B19] leading-[1.25]"
-              >
-                果貿社區模擬藥局企劃與實證文獻索引
-              </h2>
-            </div>
-            <div className="lg:col-span-5">
-              <p className="text-[15px] leading-[1.8] text-[#525C58]">
-                除了居家用藥與傷口衛教，這裡也完整收錄學生時期於暑期實習共同規劃的「果貿社區長照藥局」模擬提案，以及全站衛教內容依據的 13 篇實證文獻。
-              </p>
-            </div>
-          </div>
+  const showPharmacy = !embeddedTab || embeddedTab === 'pharmacy';
+  const showRefsAndAbout = !embeddedTab || embeddedTab === 'references-about';
 
-          {/* Community Pharmacy Showcase */}
-          <div className="bg-white border border-[#E6E4DE] rounded-xl overflow-hidden mb-16">
+  if (embeddedTab) {
+    return (
+      <div className="space-y-8">
+        {showPharmacy && (
+          <div className="bg-white border border-[#E6E4DE] rounded-xl overflow-hidden">
             <div className="grid grid-cols-1 lg:grid-cols-12 items-stretch">
               {/* Interactive Photo Viewer */}
               <div className="lg:col-span-7 flex flex-col bg-[#F3F2EE]">
@@ -200,149 +184,146 @@ export function PortfolioAndArchiveSection() {
               </div>
             )}
           </div>
+        )}
 
-          {/* Evidence-Based References */}
-          <div className="bg-white border border-[#E6E4DE] rounded-xl p-6 sm:p-8">
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-5 border-b border-[#E6E4DE]">
-              <div className="flex items-center gap-2.5">
-                <BookOpen
-                  className="w-5 h-5 text-[#14533C] shrink-0"
-                  aria-hidden="true"
-                />
-                <div>
-                  <h3 className="font-serif text-xl font-semibold text-[#161B19]">
-                    實證參考文獻（References）
-                  </h3>
-                  <p className="text-xs text-[#525C58] mt-0.5">
-                    共收錄{' '}
-                    <span className="font-mono tabular-nums">
-                      {REFERENCES.length}
-                    </span>{' '}
-                    篇國際臨床研究與台灣藥事參考書目
-                  </p>
+        {showRefsAndAbout && (
+          <>
+            {/* Evidence-Based References */}
+            <div className="bg-white border border-[#E6E4DE] rounded-xl p-6 sm:p-8">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-5 border-b border-[#E6E4DE]">
+                <div className="flex items-center gap-2.5">
+                  <BookOpen
+                    className="w-5 h-5 text-[#14533C] shrink-0"
+                    aria-hidden="true"
+                  />
+                  <div>
+                    <h3 className="font-serif text-xl font-semibold text-[#161B19]">
+                      實證參考文獻（References）
+                    </h3>
+                    <p className="text-xs text-[#525C58] mt-0.5">
+                      共收錄{' '}
+                      <span className="font-mono tabular-nums">
+                        {REFERENCES.length}
+                      </span>{' '}
+                      篇國際臨床研究與台灣藥事參考書目
+                    </p>
+                  </div>
                 </div>
-              </div>
 
-              <button
-                type="button"
-                onClick={() => setShowAllRefs((prev) => !prev)}
-                className="min-h-[44px] inline-flex items-center gap-1.5 text-sm font-medium text-[#14533C] hover:text-[#0F3F2D] transition-colors whitespace-nowrap shrink-0 cursor-pointer self-start sm:self-center"
-              >
-                <span>
-                  {showAllRefs
-                    ? '收合部分文獻'
-                    : `展開全部 ${REFERENCES.length} 篇文獻`}
-                </span>
-                {showAllRefs ? (
-                  <ChevronUp className="w-4 h-4" aria-hidden="true" />
-                ) : (
-                  <ChevronDown className="w-4 h-4" aria-hidden="true" />
-                )}
-              </button>
-            </div>
-
-            <ol className="divide-y divide-[#E6E4DE] pt-2">
-              {visibleRefs.map((citation, idx) => (
-                <li
-                  key={citation}
-                  className="py-3.5 flex items-baseline gap-4 text-sm leading-relaxed text-[#2D3532]"
+                <button
+                  type="button"
+                  onClick={() => setShowAllRefs((prev) => !prev)}
+                  className="min-h-[44px] inline-flex items-center gap-1.5 text-sm font-medium text-[#14533C] hover:text-[#0F3F2D] transition-colors whitespace-nowrap shrink-0 cursor-pointer self-start sm:self-center"
                 >
-                  <span className="font-mono text-xs tabular-nums text-[#78827E] shrink-0 w-6">
-                    {String(idx + 1).padStart(2, '0')}
+                  <span>
+                    {showAllRefs
+                      ? '收合部分文獻'
+                      : `展開全部 ${REFERENCES.length} 篇文獻`}
                   </span>
-                  <cite className="not-italic">{citation}</cite>
-                </li>
-              ))}
-            </ol>
-          </div>
-        </div>
-      </section>
+                  {showAllRefs ? (
+                    <ChevronUp className="w-4 h-4" aria-hidden="true" />
+                  ) : (
+                    <ChevronDown className="w-4 h-4" aria-hidden="true" />
+                  )}
+                </button>
+              </div>
 
-      {/* Section 07: About the Site (Anonymized Monograph Bio) */}
-      <section
-        id="about"
-        className="py-20 lg:py-24 border-t border-[#E6E4DE] bg-[#F2F0EA]/60"
-        aria-labelledby="about-heading"
-      >
-        <div className="max-w-6xl mx-auto px-5 sm:px-8">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-start">
-            <div className="lg:col-span-5">
-              <p className="text-xs font-medium tracking-wider text-[#525C58] mb-3">
-                07 · 關於本站與作品演進 · About
-              </p>
-              <h2
-                id="about-heading"
-                className="font-serif text-3xl sm:text-4xl font-semibold tracking-tight text-[#161B19] leading-[1.25] mb-4"
-              >
-                藥學衛教手札
-              </h2>
-              <p className="text-sm font-medium text-[#14533C]">
-                居家用藥知識整理 · 個人衛教與救護筆記歸檔
-              </p>
+              <ol className="divide-y divide-[#E6E4DE] pt-2">
+                {visibleRefs.map((citation, idx) => (
+                  <li
+                    key={citation}
+                    className="py-3.5 flex items-baseline gap-4 text-sm leading-relaxed text-[#2D3532]"
+                  >
+                    <span className="font-mono text-xs tabular-nums text-[#78827E] shrink-0 w-6">
+                      {String(idx + 1).padStart(2, '0')}
+                    </span>
+                    <cite className="not-italic">{citation}</cite>
+                  </li>
+                ))}
+              </ol>
             </div>
 
-            <div className="lg:col-span-7 space-y-6">
-              <p className="text-base leading-[1.9] text-[#2D3532]">
-                這個網站串起了從 2020 年實習時期的靜態 HPV 共享決策與單張教材，一路演進到社區藥局模擬提案、傷口照護圖解、2025 年救護協勤臨床筆記，以及兩款角色扮演互動衛教體驗：《到你手上之前》藥局遊戲與《119 派遣模擬器》。
-              </p>
-              <p className="text-base leading-[1.9] text-[#2D3532]">
-                希望保留一開始寫給一般民眾看的初心——沒有艱澀難懂的藥理術語，讓家人朋友在「想確認某顆藥要早上還是晚上吃」、「剛擦傷不知道要不要買優碘」、「怕止痛藥吃過量」，或是在藥局等領藥的空檔，都能用手機或平板快速查到安心且有實證根據的答案。
-              </p>
+            {/* About the Site (Anonymized Monograph Bio) */}
+            <div className="bg-white border border-[#E6E4DE] rounded-xl p-6 sm:p-8">
+              <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-start">
+                <div className="lg:col-span-4">
+                  <p className="text-xs font-medium tracking-wider text-[#525C58] mb-2">
+                    關於本站與作品演進 · About
+                  </p>
+                  <h3 className="font-serif text-2xl sm:text-3xl font-semibold tracking-tight text-[#161B19] leading-[1.25] mb-3">
+                    藥學衛教手札
+                  </h3>
+                  <p className="text-sm font-medium text-[#14533C]">
+                    居家用藥知識整理 · 個人衛教與救護筆記歸檔
+                  </p>
+                </div>
 
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 pt-6 border-t border-[#E6E4DE]">
-                <div>
-                  <span className="font-mono text-xs text-[#525C58] block mb-1">
-                    2020 · 醫院實習
-                  </span>
-                  <p className="text-sm font-semibold text-[#161B19]">
-                    HPV 疫苗醫病共享決策（SDM）
+                <div className="lg:col-span-8 space-y-5">
+                  <p className="text-[15px] leading-[1.85] text-[#2D3532]">
+                    這個網站串起了從 2020 年實習時期的靜態 HPV 共享決策與單張教材，一路演進到社區藥局模擬提案、傷口照護圖解、2025 年救護協勤臨床筆記，以及兩款角色扮演互動衛教體驗：《到你手上之前》藥局遊戲與《119 派遣模擬器》。
                   </p>
-                </div>
-                <div>
-                  <span className="font-mono text-xs text-[#525C58] block mb-1">
-                    2021 · 社區實習
-                  </span>
-                  <p className="text-sm font-semibold text-[#161B19]">
-                    社區模擬藥局與時間用藥專題
+                  <p className="text-[15px] leading-[1.85] text-[#2D3532]">
+                    希望保留寫給一般民眾看的初心——沒有艱澀難懂的藥理術語，讓家人朋友在「想確認某顆藥要早上還是晚上吃」、「剛擦傷不知道要不要買優碘」、「怕止痛藥吃過量」，或是在藥局等領藥的空檔，都能用手機或平板快速查到安心且有實證根據的答案。
                   </p>
-                </div>
-                <div>
-                  <span className="font-mono text-xs text-[#525C58] block mb-1">
-                    2022 · 臨床實習
-                  </span>
-                  <p className="text-sm font-semibold text-[#161B19]">
-                    居家傷口照護與敷料包紮衛教
-                  </p>
-                </div>
-                <div>
-                  <span className="font-mono text-xs text-[#525C58] block mb-1">
-                    2025 · 救護協勤
-                  </span>
-                  <p className="text-sm font-semibold text-[#161B19]">
-                    到院前救護現場案例與期刊筆記
-                  </p>
-                </div>
-                <div>
-                  <span className="font-mono text-xs text-[#14533C] font-medium block mb-1">
-                    互動企劃 · 藥局衛教遊戲
-                  </span>
-                  <p className="text-sm font-semibold text-[#161B19]">
-                    《到你手上之前》藥局候藥遊戲
-                  </p>
-                </div>
-                <div>
-                  <span className="font-mono text-xs text-[#14533C] font-medium block mb-1">
-                    互動企劃 · 急救衛教模擬
-                  </span>
-                  <p className="text-sm font-semibold text-[#161B19]">
-                    《119 派遣模擬器》報案互動體驗
-                  </p>
+
+                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5 pt-5 border-t border-[#E6E4DE]">
+                    <div>
+                      <span className="font-mono text-xs text-[#525C58] block mb-1">
+                        2020 · 醫院實習
+                      </span>
+                      <p className="text-sm font-semibold text-[#161B19]">
+                        HPV 疫苗醫病共享決策（SDM）
+                      </p>
+                    </div>
+                    <div>
+                      <span className="font-mono text-xs text-[#525C58] block mb-1">
+                        2021 · 社區實習
+                      </span>
+                      <p className="text-sm font-semibold text-[#161B19]">
+                        社區模擬藥局與時間用藥專題
+                      </p>
+                    </div>
+                    <div>
+                      <span className="font-mono text-xs text-[#525C58] block mb-1">
+                        2022 · 臨床實習
+                      </span>
+                      <p className="text-sm font-semibold text-[#161B19]">
+                        居家傷口照護與敷料包紮衛教
+                      </p>
+                    </div>
+                    <div>
+                      <span className="font-mono text-xs text-[#525C58] block mb-1">
+                        2025 · 救護協勤
+                      </span>
+                      <p className="text-sm font-semibold text-[#161B19]">
+                        到院前救護現場案例與期刊筆記
+                      </p>
+                    </div>
+                    <div>
+                      <span className="font-mono text-xs text-[#14533C] font-medium block mb-1">
+                        互動企劃 · 藥局衛教遊戲
+                      </span>
+                      <p className="text-sm font-semibold text-[#161B19]">
+                        《到你手上之前》藥局候藥遊戲
+                      </p>
+                    </div>
+                    <div>
+                      <span className="font-mono text-xs text-[#14533C] font-medium block mb-1">
+                        互動企劃 · 急救衛教模擬
+                      </span>
+                      <p className="text-sm font-semibold text-[#161B19]">
+                        《119 派遣模擬器》報案互動體驗
+                      </p>
+                    </div>
+                  </div>
                 </div>
               </div>
             </div>
-          </div>
-        </div>
-      </section>
-    </>
-  );
+          </>
+        )}
+      </div>
+    );
+  }
+
+  return null;
 }

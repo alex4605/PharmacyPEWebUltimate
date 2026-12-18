@@ -32,7 +32,7 @@
         <div class="card">
           <h3>操作說明</h3>
           <ol class="steps">
-            <li>接聽後用打字和報案人對話，想問什麼就直接問。報案人很緊張，<b>不一定每次都會聽懂你的問題</b>。</li>
+            <li>接聽後可以直接點選<b>「快捷提問」</b>按鈕，或自由打字和報案人對話。報案人很緊張，<b>不一定每次都會聽懂你的問題</b>。</li>
             <li>到「派遣單」選案件類別、點左側的車輛，按「派遣」。<b>越快派出第一梯次，分數越高。</b></li>
             <li>若你認為目前電話<b>已經取得所有必要資訊</b>，且已完成派車／或不緊急不須派車，<b>可以直接按「結束通話」</b>。</li>
             <li>你也可以按<b>「快轉至人車抵達」</b>，觀察到場的消防救護人員會如何接手電話和你互動。<span class="sub">注意：若你提供的派遣資訊給得不足，他們可能會順便在電話裡抱怨。</span></li>
@@ -80,8 +80,9 @@
             <div id="pChat" class="chat-panel">
               <div id="chat"></div>
               <button class="btn-s ff-btn hide" id="ff" type="button">⏩ 快轉至人車抵達</button>
+              <div id="quickAsk" class="quick-ask hide" role="group" aria-label="快捷提問按鈕"></div>
               <div class="inp">
-                <input class="t" id="say" placeholder="對報案人說…" autocomplete="off" enterkeyhint="send">
+                <input class="t" id="say" placeholder="點上方快捷提問，或直接打字…" autocomplete="off" enterkeyhint="send">
                 <button class="btn-p" id="send" type="button">送出</button>
               </div>
             </div>

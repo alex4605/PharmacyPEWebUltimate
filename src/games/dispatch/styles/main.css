@@ -21,6 +21,20 @@ html {
   -webkit-text-size-adjust: 100%;
 }
 
+html[data-font-scale="large"] body {
+  font-size: 18px;
+}
+
+html[data-font-scale="large"] .msg {
+  font-size: 17px;
+  line-height: 1.7;
+}
+
+html[data-font-scale="large"] .qa-btn {
+  font-size: 14px;
+  min-height: 40px;
+}
+
 html,
 body {
   height: 100%;
@@ -699,6 +713,68 @@ input.ck:focus-visible {
   font-size: 13px;
   color: var(--amber);
   border-color: var(--amber);
+}
+
+.quick-ask {
+  display: flex;
+  flex-wrap: nowrap;
+  gap: 6px;
+  padding: 7px 8px;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  border-top: 1px solid var(--line);
+  background: #0f1829;
+  scrollbar-width: thin;
+}
+
+.qa-btn {
+  flex: none;
+  min-height: 36px;
+  padding: 6px 12px;
+  font-size: 13px;
+  font-weight: 600;
+  border-radius: 8px;
+  border: 1px solid #33486b;
+  background: #1a2740;
+  color: #e2ecff;
+  white-space: nowrap;
+  transition: background 0.12s, border-color 0.12s, opacity 0.12s;
+}
+
+.qa-btn:hover:not(:disabled) {
+  border-color: var(--amber);
+  background: #253657;
+}
+
+.qa-btn.urgent {
+  border-color: var(--amber);
+  color: var(--amber);
+  background: #292212;
+}
+
+.qa-btn.asked {
+  opacity: 0.52;
+  border-color: #25354f;
+  background: #121b2b;
+  color: var(--mute);
+  font-weight: 500;
+}
+
+.share-btn {
+  width: 100%;
+  margin-top: 10px;
+  min-height: 44px;
+  border: 1px solid var(--amber);
+  background: #231e10;
+  color: var(--amber);
+  font-weight: 700;
+  font-size: 14px;
+}
+
+.share-btn.copied {
+  border-color: var(--green);
+  background: #112b1e;
+  color: var(--green);
 }
 
 .inp {

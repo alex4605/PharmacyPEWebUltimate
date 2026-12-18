@@ -19,12 +19,16 @@ interface EmsJournalSectionProps {
   openArticleId: string | null;
   onSelectArticle: (id: string | null) => void;
   onLaunchDispatch: () => void;
+  embedded?: boolean;
+  onlyModal?: boolean;
 }
 
 export function EmsJournalSection({
   openArticleId,
   onSelectArticle,
   onLaunchDispatch,
+  embedded = false,
+  onlyModal = false,
 }: EmsJournalSectionProps) {
   const [filter, setFilter] = useState<'all' | EmsArticleKind>('all');
   const [copiedArticleId, setCopiedArticleId] = useState<string | null>(null);
@@ -109,39 +113,14 @@ export function EmsJournalSection({
     []
   );
 
-  return (
-    <section
-      id="ems-notes"
-      className="py-16 md:py-20 lg:py-24 border-t border-[#E6E4DE]"
-      aria-labelledby="ems-heading"
-    >
-      <div className="max-w-6xl mx-auto px-5 sm:px-8">
-        {/* Section Header */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-end mb-10">
-          <div className="lg:col-span-7">
-            <p className="text-xs font-medium tracking-wider text-[#525C58] mb-3">
-              05 · 進階閱讀 · 2025 救護協勤臨床筆記 · EMS Field Notes
-            </p>
-            <h2
-              id="ems-heading"
-              className="font-serif text-3xl sm:text-4xl font-semibold tracking-tight text-[#161B19] leading-[1.25]"
-            >
-              走入救護現場與期刊導讀
-            </h2>
-          </div>
-          <div className="lg:col-span-5">
-            <p className="text-[15px] leading-[1.8] text-[#525C58]">
-              收錄於消防救護協勤期間整理之去識別化案例回顧與國際論文導讀。本區內容偏進階臨床推理，適合醫療與救護夥伴深讀，一般民眾亦可點開第一篇了解止痛藥與心臟用藥的隱藏警訊。
-            </p>
-          </div>
-        </div>
-
-        {/* Filter Controls */}
-        <div
-          className="inline-flex items-center gap-1 p-1 bg-[#ECEAE4] rounded-lg mb-8"
-          role="tablist"
-          aria-label="篩選救護專欄類型"
-        >
+  const listContent = (
+    <>
+      {/* Filter Controls */}
+      <div
+        className="inline-flex items-center gap-1 p-1 bg-[#ECEAE4] rounded-lg mb-7"
+        role="tablist"
+        aria-label="篩選救護專欄類型"
+      >
           {(
             [
               { id: 'all', label: '全部專欄' },
@@ -240,11 +219,11 @@ export function EmsJournalSection({
             <span>啟動《119 派遣模擬器》</span>
           </button>
         </div>
-      </div>
+    </>
+  );
 
-      {/* Editorial Long-Form Reader Modal */}
-      {activeArticle && (
-        <div
+  const readerModal = activeArticle ? (
+    <div
           className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6 bg-[#161B19]/65 backdrop-blur-[2px]"
           role="dialog"
           aria-modal="true"
@@ -502,7 +481,49 @@ export function EmsJournalSection({
             </div>
           </div>
         </div>
-      )}
+  ) : null;
+
+  if (onlyModal) {
+    return readerModal;
+  }
+
+  if (embedded) {
+    return (
+      <div>
+        {listContent}
+        {readerModal}
+      </div>
+    );
+  }
+
+  return (
+    <section
+      id="ems-notes"
+      className="py-16 md:py-20 lg:py-24 border-t border-[#E6E4DE]"
+      aria-labelledby="ems-heading"
+    >
+      <div className="max-w-6xl mx-auto px-5 sm:px-8">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-end mb-10">
+          <div className="lg:col-span-7">
+            <p className="text-xs font-medium tracking-wider text-[#525C58] mb-3">
+              05 · 進階閱讀 · 2025 救護協勤臨床筆記 · EMS Field Notes
+            </p>
+            <h2
+              id="ems-heading"
+              className="font-serif text-3xl sm:text-4xl font-semibold tracking-tight text-[#161B19] leading-[1.25]"
+            >
+              走入救護現場與期刊導讀
+            </h2>
+          </div>
+          <div className="lg:col-span-5">
+            <p className="text-[15px] leading-[1.8] text-[#525C58]">
+              收錄於消防救護協勤期間整理之去識別化案例回顧與國際論文導讀。本區內容偏進階臨床推理，適合醫療與救護夥伴深讀，一般民眾亦可點開第一篇了解止痛藥與心臟用藥的隱藏警訊。
+            </p>
+          </div>
+        </div>
+        {listContent}
+      </div>
+      {readerModal}
     </section>
   );
 }

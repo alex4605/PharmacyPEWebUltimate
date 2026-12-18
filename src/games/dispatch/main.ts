@@ -14,6 +14,7 @@ import type {
   CallEndReason,
   CallSession,
   CaseDefinition,
+  CaseId,
   CaseResult,
   DispatchFormSnapshot,
   MessageRole,
@@ -46,6 +47,166 @@ const getInput = (id: string): HTMLInputElement => getEl(id) as HTMLInputElement
 const getSelect = (id: string): HTMLSelectElement => getEl(id) as HTMLSelectElement;
 const getTextarea = (id: string): HTMLTextAreaElement => getEl(id) as HTMLTextAreaElement;
 const getButton = (id: string): HTMLButtonElement => getEl(id) as HTMLButtonElement;
+
+/* ============ 長輩大字模式同步 ============ */
+
+const FONT_SCALE_KEY = 'pharmacy_handbook_font_scale';
+
+function syncFontScale(): void {
+  const mode = storageGet(FONT_SCALE_KEY);
+  document.documentElement.dataset.fontScale = mode === 'large' ? 'large' : 'normal';
+}
+
+syncFontScale();
+window.addEventListener('storage', (event) => {
+  if (event.key === FONT_SCALE_KEY) syncFontScale();
+});
+
+/* ============ 快捷提問設定（免辛苦打字，保留完整自由輸入） ============ */
+
+interface QuickPrompt {
+  key: string;
+  label: string;
+  text: string;
+  showAfterKey?: string;
+  showWhenEvent?: string;
+}
+
+const QUICK_PROMPTS: Readonly<Record<CaseId, readonly QuickPrompt[]>> = {
+  c1: [
+    { key: 'addr', label: '問地址', text: '請問現場的地址是？' },
+    { key: 'floor', label: '受困樓層', text: '電梯現在卡在幾樓？' },
+    { key: 'count', label: '受困人數', text: '裡面總共有幾個人？' },
+    { key: 'injury', label: '有無傷病', text: '裡面有沒有人受傷或不舒服？' },
+    { key: 'entrance', label: '大樓入口', text: '大樓的大門口開在哪一條路上？' },
+    { key: 'manager', label: '按求救鈴', text: '請按電梯裡的緊急求救鈴通知管理員' },
+    { key: 'calm', label: '勿自行扳門', text: '請待在裡面不要自己扳門，等消防隊過去' },
+    {
+      key: 'air',
+      label: '安撫不會缺氧',
+      text: '電梯不是密閉空間，有通風不會缺氧，請放心',
+      showWhenEvent: 'e3',
+    },
+    {
+      key: 'brace',
+      label: '靠牆抓扶手',
+      text: '請大家靠牆站穩、抓好扶手，不要跳動',
+      showWhenEvent: 'e2',
+    },
+  ],
+  c2: [
+    { key: 'addr', label: '問地點', text: '請問車禍發生的地點在哪裡？' },
+    {
+      key: 'sign',
+      label: '看路牌門牌',
+      text: '你附近看得到路牌或門牌嗎？',
+      showAfterKey: 'addr',
+    },
+    { key: 'count', label: '傷患人數', text: '現場有幾個人受傷？' },
+    { key: 'trapped', label: '有無受困', text: '有沒有人被車子壓住或卡住？' },
+    { key: 'conscious', label: '意識傷勢', text: '他們意識清楚嗎？哪裡受傷？' },
+    { key: 'roadside', label: '移到路邊', text: '能自己走的人請先移到路邊避開車流' },
+    { key: 'press', label: '加壓止血', text: '流血的地方請拿乾淨布直接加壓止血' },
+    { key: 'hazard', label: '現場危害', text: '現場有沒有漏油或交通危險？' },
+    {
+      key: 'nosmoke',
+      label: '熄菸遠離',
+      text: '地上有漏油，請旁邊的人先把菸熄掉站遠一點',
+      showAfterKey: 'hazard',
+    },
+    {
+      key: 'blame',
+      label: '先顧傷患',
+      text: '請雙方先不要吵，先顧傷患，肇事責任交給警方處理',
+      showWhenEvent: 'e4',
+    },
+  ],
+  c3: [
+    { key: 'addr', label: '問地址樓層', text: '請問現場的完整地址與幾樓？' },
+    { key: 'conscious', label: '確認意識', text: '拍他肩膀叫他，有沒有反應？' },
+    { key: 'breath', label: '確認呼吸', text: '他有沒有在呼吸？胸口有起伏嗎？' },
+    {
+      key: 'agonal',
+      label: '呼吸正常嗎',
+      text: '他的呼吸跟平常一樣正常規律嗎？',
+      showAfterKey: 'breath',
+    },
+    { key: 'speaker', label: '請開擴音', text: '請先開擴音把手機放旁邊，空出雙手' },
+    { key: 'cpr', label: '開始壓胸', text: '我現在線上教你做 CPR 壓胸' },
+    {
+      key: 'cprhow',
+      label: '壓胸位置',
+      text: '讓他平躺，雙手交疊壓在胸口中央，用力快速地壓',
+      showAfterKey: 'cpr',
+    },
+    {
+      key: 'keepgo',
+      label: '繼續壓勿停',
+      text: '沒關係，請繼續壓胸不要停下來！',
+      showWhenEvent: 'e2',
+    },
+    { key: 'access', label: '請人先開門', text: '請家屬先下樓開大門並按住電梯接應救護車' },
+    { key: 'aed', label: '詢問 AED', text: '請問大樓管理室或附近有 AED 嗎？請人去拿' },
+    {
+      key: 'aeduse',
+      label: '指導用 AED',
+      text: '打開 AED 電源，照語音指示貼上貼片',
+      showWhenEvent: 'e3',
+    },
+  ],
+};
+
+function renderQuickAsk(): void {
+  const container = getEl('quickAsk');
+  const session = appState.session;
+  if (!session || session.isDone || session.arrivalStage > 0) {
+    container.classList.add('hide');
+    container.textContent = '';
+    return;
+  }
+
+  const allPrompts = QUICK_PROMPTS[session.caseData.id] ?? [];
+  const visible = allPrompts.filter((item) => {
+    if (item.showAfterKey && !session.askedKeys.has(item.showAfterKey)) return false;
+    if (item.showWhenEvent && session.triggeredEvents[item.showWhenEvent] !== 2) return false;
+    return true;
+  });
+
+  if (!visible.length) {
+    container.classList.add('hide');
+    return;
+  }
+
+  // 未問過且事件觸發的優先排前面，已問過的排到後方並淡化
+  const sorted = [...visible].sort((a, b) => {
+    const aAsked = session.askedKeys.has(a.key) ? 1 : 0;
+    const bAsked = session.askedKeys.has(b.key) ? 1 : 0;
+    if (aAsked !== bAsked) return aAsked - bAsked;
+    const aUrgent = a.showWhenEvent ? 0 : 1;
+    const bUrgent = b.showWhenEvent ? 0 : 1;
+    return aUrgent - bUrgent;
+  });
+
+  container.textContent = '';
+  for (const prompt of sorted) {
+    const isAsked = session.askedKeys.has(prompt.key);
+    const btn = createElement(
+      'button',
+      `qa-btn${isAsked ? ' asked' : prompt.showWhenEvent ? ' urgent' : ''}`,
+      `${isAsked ? '✓ ' : ''}${prompt.label}`
+    );
+    btn.type = 'button';
+    btn.disabled = session.isBusy;
+    btn.title = prompt.text;
+    btn.onclick = () => {
+      if (!appState.session || appState.session.isBusy || appState.session.isDone) return;
+      getInput('say').value = prompt.text;
+      sendDispatcherMessage();
+    };
+    container.appendChild(btn);
+  }
+  container.classList.remove('hide');
+}
 
 /* ============ 應用程式狀態 ============ */
 
@@ -407,6 +568,7 @@ function sendDispatcherMessage(): void {
   inputEl.value = '';
   appendMessage('d', text);
   session.isBusy = true;
+  renderQuickAsk();
 
   const { caseData } = session;
   const instructionKeys = new Set(
@@ -524,6 +686,7 @@ function sendDispatcherMessage(): void {
       }
       session.isBusy = false;
       tryAutoFillAddress(session);
+      renderQuickAsk();
     },
     delayMs
   );
@@ -587,6 +750,7 @@ function tickCallLoop(): void {
     }
     renderTools();
     tryAutoFillAddress(session);
+    renderQuickAsk();
   }
 
   if (
@@ -654,6 +818,7 @@ function tickCallLoop(): void {
           );
           getEl('callNo').textContent = '現場人員已抵達';
           getEl('ff').classList.add('hide');
+          renderQuickAsk();
           playArrivalBackground(session);
         };
 
@@ -751,6 +916,7 @@ function tickCallLoop(): void {
     }
     session.triggeredEvents[event.id] = 2;
     appendMessage('c', resolveVariantText(session, event.say));
+    renderQuickAsk();
     break;
   }
 }
@@ -803,6 +969,7 @@ function finishCall(session: CallSession, endReason: CallEndReason): void {
   session.endSec = Math.floor((Date.now() - session.pickedAtMs) / 1000);
   clearPendingLifecycle();
   renderTools();
+  renderQuickAsk();
   getEl('hang').classList.add('hide');
   getEl('ff').classList.add('hide');
 
@@ -944,6 +1111,7 @@ getButton('pick').onclick = () => {
       if (appState.session !== session) return;
       appendMessage('c', caseData.openingLine);
       session.isBusy = false;
+      renderQuickAsk();
       getInput('say').focus();
     },
     900

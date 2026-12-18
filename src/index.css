@@ -17,6 +17,14 @@
     -webkit-text-size-adjust: 100%;
   }
 
+  html[data-font-scale="large"] {
+    font-size: 118.75%;
+  }
+
+  html[data-font-scale="large"] body {
+    color: #111614;
+  }
+
   button,
   a,
   input,
