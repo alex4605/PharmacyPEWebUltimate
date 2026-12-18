@@ -174,7 +174,7 @@ export function HpvSdmSection() {
   return (
     <section
       id="hpv-sdm"
-      className="py-20 lg:py-28 border-t border-[#E6E4DE]"
+      className="py-16 md:py-20 lg:py-24 border-t border-[#E6E4DE]"
       aria-labelledby="hpv-heading"
     >
       <div className="max-w-6xl mx-auto px-5 sm:px-8">
@@ -200,7 +200,7 @@ export function HpvSdmSection() {
 
         {/* Interactive Mode Switcher */}
         <div
-          className="inline-flex items-center gap-1 p-1 bg-[#ECEAE4] rounded-lg mb-8"
+          className="inline-flex items-center gap-1 p-1 bg-[#ECEAE4] rounded-lg mb-8 max-w-full overflow-x-auto"
           role="tablist"
           aria-label="HPV 衛教內容切換"
         >
@@ -209,7 +209,7 @@ export function HpvSdmSection() {
             role="tab"
             aria-selected={activeTab === 'overview'}
             onClick={() => setActiveTab('overview')}
-            className={`px-4 py-2 text-sm font-medium rounded-md transition-colors whitespace-nowrap cursor-pointer ${
+            className={`min-h-[44px] px-4 py-2 text-sm font-medium rounded-md transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
               activeTab === 'overview'
                 ? 'bg-white text-[#161B19] shadow-xs'
                 : 'text-[#525C58] hover:text-[#161B19]'
@@ -222,7 +222,7 @@ export function HpvSdmSection() {
             role="tab"
             aria-selected={activeTab === 'sdm'}
             onClick={() => setActiveTab('sdm')}
-            className={`px-4 py-2 text-sm font-medium rounded-md transition-colors whitespace-nowrap cursor-pointer ${
+            className={`min-h-[44px] px-4 py-2 text-sm font-medium rounded-md transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
               activeTab === 'sdm'
                 ? 'bg-white text-[#161B19] shadow-xs'
                 : 'text-[#525C58] hover:text-[#161B19]'
@@ -272,7 +272,7 @@ export function HpvSdmSection() {
                   <button
                     type="button"
                     onClick={() => setActiveTab('sdm')}
-                    className="inline-flex items-center gap-1.5 text-sm font-medium text-[#14533C] hover:underline underline-offset-4 cursor-pointer"
+                    className="min-h-[44px] inline-flex items-center gap-1.5 text-sm font-medium text-[#14533C] hover:underline underline-offset-4 cursor-pointer"
                   >
                     <ClipboardList className="w-4 h-4" aria-hidden="true" />
                     <span>填寫 1 分鐘 SDM 自我評估</span>
@@ -403,7 +403,7 @@ export function HpvSdmSection() {
                     <button
                       type="button"
                       onClick={() => setSelectedConcerns([])}
-                      className="inline-flex items-center gap-1 text-xs text-[#525C58] hover:text-[#161B19] cursor-pointer shrink-0"
+                      className="min-h-[40px] px-2.5 inline-flex items-center gap-1 text-xs text-[#525C58] hover:text-[#161B19] hover:bg-[#F3F2EE] rounded-lg cursor-pointer shrink-0"
                     >
                       <RotateCcw className="w-3.5 h-3.5" aria-hidden="true" />
                       <span>清空</span>
@@ -515,7 +515,7 @@ export function HpvSdmSection() {
               <button
                 type="button"
                 onClick={handleCopyQuestions}
-                className="w-full inline-flex items-center justify-center gap-2 px-5 py-3 text-sm font-medium bg-[#14533C] text-white rounded-lg hover:bg-[#0F3F2D] transition-colors whitespace-nowrap cursor-pointer"
+                className="w-full min-h-[48px] inline-flex items-center justify-center gap-2 px-5 py-3 text-sm font-medium bg-[#14533C] text-white rounded-lg hover:bg-[#0F3F2D] transition-colors whitespace-nowrap cursor-pointer"
               >
                 {copiedChecklist ? (
                   <>

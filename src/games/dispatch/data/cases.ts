@@ -1,10 +1,22 @@
-// @ts-check
 /* ============ 案件劇本、閒聊台詞、志願者與背景音設定（語意化具名物件） ============ */
-import { formatDuration } from "./utils.js";
-import { getVehicleCode } from "./vehicles.js";
+import type {
+  BackgroundCue,
+  CaseDefinition,
+  CaseId,
+  CaseResult,
+  CaseTopic,
+  ChatRule,
+  OutcomeLevel,
+  OutcomeLine,
+  ToolId,
+  VariantText,
+  VehicleId,
+  VolunteerScriptLine,
+} from "../types/dispatch.ts";
+import { formatDuration } from "../utils/dispatch.ts";
+import { getVehicleCode } from "./vehicles.ts";
 
-/** @type {Readonly<Record<string, RegExp>>} */
-export const TOPIC_PATTERNS = {
+export const TOPIC_PATTERNS: Readonly<Record<string, RegExp>> = {
   addr: /地址|哪裡|哪里|位置|在哪|地點|什麼路|哪條路|在幾號|住幾號|幾號幾樓|路口|門牌|哪邊|哪棟|哪一棟|住址/,
   phone: /電話|號碼|手機|聯絡|回撥/,
   what: /怎麼了|發生|什麼事|什麼狀況|什麼情況|怎麼回事|情形|狀況/,
@@ -26,8 +38,7 @@ export const TOPIC_PATTERNS = {
   nomove: /不要.*移動|不要動|別動|加壓|止血|不要搬|不要讓|先不要|不可以|不行|原地/
 };
 
-/** @type {Readonly<Record<string, string>>} */
-export const TOPIC_EXAMPLES = {
+export const TOPIC_EXAMPLES: Readonly<Record<string, string>> = {
   entrance: "大樓的門口開在哪一條路上？",
   trapped: "有沒有人被車子壓住或卡住？",
   sign: "你附近有沒有路牌或門牌？或是路燈桿、變電箱上的編號？",
@@ -40,22 +51,19 @@ export const TOPIC_EXAMPLES = {
   cpr: "請開擴音、把手機放旁邊。我教你做 CPR：讓他平躺，雙手交疊壓胸口中央，用力快速地壓…"
 };
 
-/** @type {Readonly<Record<import("./types.js").ToolId, string>>} */
-export const TOOL_NAMES = {
+export const TOOL_NAMES: Readonly<Record<ToolId, string>> = {
   metro: "CPR 節拍器",
   police: "通知警方",
   locate: "手機定位",
   pioneer: "急救先鋒／聽見AED"
 };
 
-/** @type {ReadonlySet<string>} */
-export const HIDDEN_CHECKLIST_KEYS = new Set(["phone", "name", "history", "aunt", "calm", "brace"]);
+export const HIDDEN_CHECKLIST_KEYS: ReadonlySet<string> = new Set(["phone", "name", "history", "aunt", "calm", "brace"]);
 
 const SOOTHE_PATTERN =
   /冷靜|深呼吸|慢慢(說|講)|不要緊張|別緊張|不要慌|別慌|聽我說|我會幫你|我在這裡|先不要急/;
 
-/** @type {import("./types.js").CaseTopic} */
-const SOOTHE_TOPIC = {
+const SOOTHE_TOPIC: CaseTopic = {
   key: "soothe",
   label: "安撫報案人情緒",
   reply: "（吸一口氣）好…好，我冷靜，你說。",
@@ -69,8 +77,7 @@ const NEVER_MATCH = /$^/;
 
 /* ---- 閒聊台詞：不影響評分，讓報案人在一般閒聊時有自然回應 ---- */
 
-/** @type {Readonly<Record<import("./types.js").CaseId, readonly import("./types.js").ChatRule[]>>} */
-export const CHAT_RULES = {
+export const CHAT_RULES: Readonly<Record<CaseId, readonly ChatRule[]>> = {
   c1: [
     { pattern: /消防車還是?救護車|要什麼車|哪種車/, reply: "我不知道要叫什麼車…反正我們被關在電梯裡，還有人很喘！" },
     { pattern: /訊號|收訊|斷斷續續/, reply: "電梯裡收訊不太好，斷斷續續的，你講慢一點。" },
@@ -162,8 +169,7 @@ export const CHAT_RULES = {
   ]
 };
 
-/** @type {readonly string[]} */
-export const LOST_REPLIES = [
+export const LOST_REPLIES: readonly string[] = [
   "你在說什麼我聽不太懂…可以先派人來嗎？",
   "拜託快一點好不好！",
   "這個我不知道啦…",
@@ -171,8 +177,7 @@ export const LOST_REPLIES = [
   "我現在很慌，你問重點好不好…"
 ];
 
-/** @type {readonly import("./types.js").ChatRule[]} */
-export const GENERAL_CHAT_RULES = [
+export const GENERAL_CHAT_RULES: readonly ChatRule[] = [
   { pattern: /^(你好|您好|喂+|哈囉|hello|hi|嗨)[!！。，?？\s]*$/i, reply: ["喂？119 嗎？你們快點來啦！", "喂喂？有聽到嗎？"] },
   { pattern: /再(說|講)一(次|遍)|重複|沒聽清楚|聽不清楚|聽不到|大聲一點|^(什麼|蛤|啊)[?？!！]*$/, reply: ["我說——你們趕快派人來啦！", "收訊不好嗎？你要問什麼，我再講一次。"] },
   { pattern: /等一下|稍等|請稍候|等我一下|馬上好/, reply: ["好…你快一點…", "還要等喔？拜託快一點啦。"] },
@@ -217,38 +222,21 @@ export const GENERAL_CHAT_RULES = [
 
 /* ---- 後果描述輔助 ---- */
 
-/**
- * @param {import("./types.js").CaseResult} result
- */
-function createOutcomeHelpers(result) {
+function createOutcomeHelpers(result: CaseResult) {
   const vehicles = result.form.veh ?? [];
   return {
-    /** @param {string} key */
-    hasAsked: (key) => result.askedKeys.includes(key),
-    /** @param {import("./types.js").VehicleId} vehicleId */
-    hasVehicle: (vehicleId) => vehicles.includes(vehicleId),
-    /** @param {string} eventId */
-    hasEvent: (eventId) => result.triggeredEventIds.includes(eventId),
-    /** @param {import("./types.js").ToolId} toolId */
-    hasTool: (toolId) => result.tools.includes(toolId)
+    hasAsked: (key: string): boolean => result.askedKeys.includes(key),
+    hasVehicle: (vehicleId: VehicleId): boolean => vehicles.includes(vehicleId),
+    hasEvent: (eventId: string): boolean => result.triggeredEventIds.includes(eventId),
+    hasTool: (toolId: ToolId): boolean => result.tools.includes(toolId),
   };
 }
 
-/**
- * @param {import("./types.js").OutcomeLevel} level
- * @param {string} text
- * @returns {import("./types.js").OutcomeLine}
- */
-function line(level, text) {
+function line(level: OutcomeLevel, text: string): OutcomeLine {
   return { level, text };
 }
 
-/**
- * @param {import("./types.js").CaseResult} result
- * @param {string} lateSuffix
- * @returns {import("./types.js").OutcomeLine}
- */
-function buildTimingOutcome(result, lateSuffix) {
+function buildTimingOutcome(result: CaseResult, lateSuffix: string): OutcomeLine {
   const formatted = formatDuration(result.dispatchSec);
   if (result.dispatchSec <= 60) {
     return line("good", `接聽後 ${formatted} 就派出第一梯次，出勤沒有耽誤。`);
@@ -259,11 +247,7 @@ function buildTimingOutcome(result, lateSuffix) {
   return line("bad", `你問了 ${formatted} 才派車，${lateSuffix}`);
 }
 
-/**
- * @param {import("./types.js").CaseResult} result
- * @param {import("./types.js").OutcomeLine[]} lines
- */
-function appendExcessVehicleOutcome(result, lines) {
+function appendExcessVehicleOutcome(result: CaseResult, lines: OutcomeLine[]): void {
   const nonAmbExcess = result.excessVehicles.filter((id) => id !== "91" && id !== "92");
   if (nonAmbExcess.length) {
     lines.push(
@@ -275,8 +259,7 @@ function appendExcessVehicleOutcome(result, lines) {
   }
 }
 
-/** @type {readonly import("./types.js").CaseDefinition[]} */
-export const CASES = [
+export const CASES: readonly CaseDefinition[] = [
   {
     id: "c1",
     title: "電梯受困",
@@ -438,8 +421,7 @@ export const CASES = [
     },
     buildOutcome(result) {
       const { hasAsked, hasVehicle, hasEvent } = createOutcomeHelpers(result);
-      /** @type {import("./types.js").OutcomeLine[]} */
-      const lines = [];
+      const lines: OutcomeLine[] = [];
       const hasFire = hasVehicle("71") || hasVehicle("12") || hasVehicle("16");
       const hasAmb = hasVehicle("91") || hasVehicle("92");
 
@@ -686,13 +668,11 @@ export const CASES = [
       text: "你判斷這通電話不緊急，沒有派車就掛斷了。路人和其他用路人又打了好幾通 119，救護車晚了十多分鐘才出勤；兩名傷患一直留在機車道上，車流在旁邊繞行。車禍有人受傷，就需要派車。"
     },
     getDispatchPlan(variant, session) {
-      /** @param {import("./types.js").VehicleId} id */
-      const waveIndexOf = (id) => session.dispatchWaves.findIndex((wave) => wave.vehicles.includes(id));
+      const waveIndexOf = (id: VehicleId): number => session.dispatchWaves.findIndex((wave) => wave.vehicles.includes(id));
       const wave91 = waveIndexOf("91");
       const wave92 = waveIndexOf("92");
       const allowMultipleAmbulances = wave91 >= 0 && wave92 >= 0 && wave91 !== wave92 && session.triggeredEvents.e4 === 2;
-      /** @type {import("./types.js").VehicleId[][]} */
-      const requiredGroups = [["91", "92"]];
+      const requiredGroups: VehicleId[][] = [["91", "92"]];
       if (variant === "trap") requiredGroups.push(["12", "16", "71"]);
       return {
         requiredGroups,
@@ -746,8 +726,7 @@ export const CASES = [
     },
     buildOutcome(result) {
       const { hasAsked, hasVehicle, hasEvent } = createOutcomeHelpers(result);
-      /** @type {import("./types.js").OutcomeLine[]} */
-      const lines = [];
+      const lines: OutcomeLine[] = [];
       const ambCount = (hasVehicle("91") ? 1 : 0) + (hasVehicle("92") ? 1 : 0);
       const hasFire = hasVehicle("12") || hasVehicle("16") || hasVehicle("71");
       const isTrapped = result.variant === "trap";
@@ -998,8 +977,7 @@ export const CASES = [
     },
     buildOutcome(result) {
       const { hasAsked, hasVehicle, hasEvent, hasTool } = createOutcomeHelpers(result);
-      /** @type {import("./types.js").OutcomeLine[]} */
-      const lines = [];
+      const lines: OutcomeLine[] = [];
       const hasAmb = hasVehicle("91") || hasVehicle("92");
       const hasCpr = hasAsked("cpr");
       const hasVolunteer = !!result.volunteerArrived;
@@ -1075,8 +1053,7 @@ export const CASES = [
       if (hasVehicle("91") && hasVehicle("92")) {
         lines.push(line("warn", "兩台救護車都出勤，轄區暫時沒有救護車可派。"));
       }
-      /** @type {import("./types.js").VehicleId[]} */
-      const fireIds = ["12", "16", "71", "31", "61"];
+      const fireIds: VehicleId[] = ["12", "16", "71", "31", "61"];
       if (fireIds.some(hasVehicle)) {
         lines.push(line("warn", "高雄目前 OHCA 不會常規加派消防車輛。"));
       }
@@ -1111,16 +1088,14 @@ export const CASES = [
 
 /* ---- CPR 志願者台詞 ---- */
 
-/** @type {readonly import("./types.js").VolunteerScriptLine[]} */
-export const VOLUNTEER_SCRIPT = [
+export const VOLUNTEER_SCRIPT: readonly VolunteerScriptLine[] = [
   { delaySec: 3, text: "沒事、沒事，我們是志願者，我有急救證照，我來接手！" },
   { delaySec: 12, text: "一、二、三、四…很好，等一下換你壓。媽媽，AED 給我。" },
   { delaySec: 24, text: "AED：『分析心律中，請勿碰觸患者』…『建議電擊』——大家離開！" },
   { delaySec: 34, text: "（電擊聲）…繼續壓！一、二、三…" }
 ];
 
-/** @type {Readonly<Record<string, string>>} */
-export const VOLUNTEER_ANSWERS = {
+export const VOLUNTEER_ANSWERS: Readonly<Record<string, string>> = {
   what: "68 歲男性，看電視時突然倒下，無意識、無正常呼吸，CPR 進行中。",
   addr: "察哈爾一街 36 號 4 樓。樓下鐵門已經開了，媽媽在樓下等救護車。",
   conscious: "患者沒有意識，拍打呼叫都沒有反應。",
@@ -1143,8 +1118,7 @@ export const VOLUNTEER_ANSWERS = {
   soothe: "我這邊很冷靜，家屬我也有在安撫。"
 };
 
-/** @type {readonly import("./types.js").ChatRule[]} */
-export const VOLUNTEER_CHAT_RULES = [
+export const VOLUNTEER_CHAT_RULES: readonly ChatRule[] = [
   { pattern: /你是誰|哪位|你好|您好|喂/, reply: "你好，我是急救先鋒的 CPR 志願者，剛進到現場，由我來回答。" },
   { pattern: /換手|累|手痠|輪流/, reply: "我跟兒子輪流壓，每兩分鐘換一次。" },
   { pattern: /兒子|家屬|媽媽|家人/, reply: "兒子在旁邊幫忙，準備換手；媽媽下樓去接救護車。" },
@@ -1157,8 +1131,7 @@ export const VOLUNTEER_CHAT_RULES = [
   { pattern: /電擊|分析/, reply: "AED 會每兩分鐘再分析一次，我們照它的指示做。" }
 ];
 
-/** @type {readonly string[]} */
-export const VOLUNTEER_LOST_REPLIES = [
+export const VOLUNTEER_LOST_REPLIES: readonly string[] = [
   "收到，我們持續 CPR，等救護人員接手。",
   "我在壓胸，有需要指示你再說。",
   "現場狀況穩定在處理中，你可以繼續跟我講。"
@@ -1166,8 +1139,7 @@ export const VOLUNTEER_LOST_REPLIES = [
 
 /* ---- 背景聲：電話收到的現場聲音 ---- */
 
-/** @type {Readonly<Record<import("./types.js").CaseId, readonly import("./types.js").BackgroundCue[]>>} */
-export const BACKGROUND_CUES = {
+export const BACKGROUND_CUES: Readonly<Record<CaseId, readonly BackgroundCue[]>> = {
   c1: [
     { after: "dispatch", delaySec: 8, text: "小朋友：嗚嗚…我要回家…" },
     { after: "dispatch", delaySec: 22, text: "（阿姨急促的喘息聲）呼…呼…" },
@@ -1195,8 +1167,7 @@ export const BACKGROUND_CUES = {
   ]
 };
 
-/** @type {Readonly<Record<import("./types.js").CaseId, Readonly<Record<string, import("./types.js").VariantText>>>>} */
-export const BACKGROUND_ACTIONS = {
+export const BACKGROUND_ACTIONS: Readonly<Record<CaseId, Readonly<Record<string, VariantText>>>> = {
   c1: {
     calm: "林小姐：阿姨，他們說不要扳門喔，我們等一下就好。",
     manager: "（叮——叮——緊急求救鈴的聲音）…對講機：「喂？哪一部電梯？」",

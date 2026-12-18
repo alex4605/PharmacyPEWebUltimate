@@ -38,7 +38,7 @@ export function PortfolioAndArchiveSection() {
       {/* Section 06: Community Pharmacy Project & Peer-Reviewed References */}
       <section
         id="archive"
-        className="py-20 lg:py-28 border-t border-[#E6E4DE]"
+        className="py-16 md:py-20 lg:py-24 border-t border-[#E6E4DE]"
         aria-labelledby="archive-heading"
       >
         <div className="max-w-6xl mx-auto px-5 sm:px-8">
@@ -88,22 +88,22 @@ export function PortfolioAndArchiveSection() {
                         {currentSlide.caption}
                       </p>
                     </div>
-                    <div className="flex items-center gap-1.5 shrink-0">
+                    <div className="flex items-center gap-2 shrink-0">
                       <button
                         type="button"
                         onClick={handlePrev}
                         aria-label="上一張實景照片"
-                        className="w-9 h-9 flex items-center justify-center rounded-lg bg-white/15 hover:bg-white/25 text-white backdrop-blur-xs transition-colors cursor-pointer"
+                        className="w-11 h-11 flex items-center justify-center rounded-lg bg-white/15 hover:bg-white/25 text-white backdrop-blur-xs transition-colors cursor-pointer"
                       >
-                        <ChevronLeft className="w-4 h-4" aria-hidden="true" />
+                        <ChevronLeft className="w-5 h-5" aria-hidden="true" />
                       </button>
                       <button
                         type="button"
                         onClick={handleNext}
                         aria-label="下一張實景照片"
-                        className="w-9 h-9 flex items-center justify-center rounded-lg bg-white/15 hover:bg-white/25 text-white backdrop-blur-xs transition-colors cursor-pointer"
+                        className="w-11 h-11 flex items-center justify-center rounded-lg bg-white/15 hover:bg-white/25 text-white backdrop-blur-xs transition-colors cursor-pointer"
                       >
-                        <ChevronRight className="w-4 h-4" aria-hidden="true" />
+                        <ChevronRight className="w-5 h-5" aria-hidden="true" />
                       </button>
                     </div>
                   </div>
@@ -172,7 +172,7 @@ export function PortfolioAndArchiveSection() {
                   <button
                     type="button"
                     onClick={() => setShowMap((prev) => !prev)}
-                    className="inline-flex items-center gap-2 px-4 py-2.5 text-sm font-medium text-[#14533C] border border-[#14533C]/30 rounded-lg hover:bg-[#14533C]/5 transition-colors cursor-pointer"
+                    className="min-h-[44px] inline-flex items-center gap-2 px-4 py-2.5 text-sm font-medium text-[#14533C] border border-[#14533C]/30 rounded-lg hover:bg-[#14533C]/5 transition-colors cursor-pointer"
                   >
                     <MapPin className="w-4 h-4" aria-hidden="true" />
                     <span>
@@ -226,7 +226,7 @@ export function PortfolioAndArchiveSection() {
               <button
                 type="button"
                 onClick={() => setShowAllRefs((prev) => !prev)}
-                className="inline-flex items-center gap-1.5 text-sm font-medium text-[#14533C] hover:text-[#0F3F2D] transition-colors whitespace-nowrap shrink-0 cursor-pointer self-start sm:self-center"
+                className="min-h-[44px] inline-flex items-center gap-1.5 text-sm font-medium text-[#14533C] hover:text-[#0F3F2D] transition-colors whitespace-nowrap shrink-0 cursor-pointer self-start sm:self-center"
               >
                 <span>
                   {showAllRefs

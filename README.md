@@ -45,11 +45,12 @@
 │   ├── data/
 │   │   ├── pharmacyContent.ts  # 用藥速查表、傷口耗材、單張清單與參考文獻
 │   │   └── emsArticles.ts      # 救護臨床筆記與實證論文導讀文章資料
-│   ├── game/                   # 《到你手上之前》互動遊戲模組
-│   └── dispatch/               # 《119 派遣模擬器》案件腳本、對話引擎、計分與樣式
+│   └── games/
+│       ├── pharmacy/           # 《到你手上之前》互動遊戲模組（React + TypeScript）
+│       └── dispatch/           # 《119 派遣模擬器》案件腳本、對話與計分引擎（TypeScript）
 ├── tests/
-│   └── dispatch.test.js        # 119 派遣模擬器核心邏輯單元測試
-├── server.js                   # 靜態預覽伺服器（含安全標頭設定）
+│   └── dispatch.test.ts        # 119 派遣模擬器核心邏輯單元測試
+├── server.ts                   # 靜態預覽伺服器（含安全標頭設定）
 └── .github/workflows/
     └── deploy-pages.yml        # GitHub Pages 自動測試與部署設定
 ```
@@ -58,7 +59,7 @@
 - **新增救護筆記或導讀文章**：編輯 `src/data/emsArticles.ts`，依現有欄位格式加入一筆文章物件即可自動出現在頁面並支援 `#ems=<id>` 分享連結。
 - **修改藥品速查、測驗或參考文獻**：編輯 `src/data/pharmacyContent.ts`。
 - **更新或新增 PDF 衛教單張**：將已清除檔案屬性中繼資料的 PDF 放入 `public/handouts/`，並於 `src/data/pharmacyContent.ts` 更新對應清單。
-- **擴充 119 派遣模擬器案件**：編輯 `src/dispatch/js/cases.js` 並同步以 `npm test` 驗證邏輯。
+- **擴充 119 派遣模擬器案件**：編輯 `src/games/dispatch/data/cases.ts` 並同步以 `npm test` 驗證邏輯。
 
 ---
 

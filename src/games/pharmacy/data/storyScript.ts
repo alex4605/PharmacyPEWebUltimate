@@ -8,12 +8,12 @@ import {
   SlowMovingItem,
 } from '../types/game';
 
-import pharmacyWarmImg from '../assets/images/pharmacy_interior_warm.webp';
-import pharmacyHardImg from '../assets/images/pharmacy_interior_hard.webp';
-import patientWarmImg from '../assets/images/character_patient_warm.webp';
-import patient2WarmImg from '../assets/images/character_patient2_warm.webp';
-import uncleHardImg from '../assets/images/character_uncle_hard.webp';
-import patient2HardImg from '../assets/images/character_patient2_hard.webp';
+import pharmacyWarmImg from '../assets/images/pharmacy-interior-warm.webp';
+import pharmacyHardImg from '../assets/images/pharmacy-interior-hard.webp';
+import patientWarmImg from '../assets/images/character-patient-warm.webp';
+import patient2WarmImg from '../assets/images/character-patient2-warm.webp';
+import uncleHardImg from '../assets/images/character-uncle-hard.webp';
+import patient2HardImg from '../assets/images/character-patient2-hard.webp';
 
 export const GAME_ASSETS = {
   pharmacyWarm: pharmacyWarmImg,

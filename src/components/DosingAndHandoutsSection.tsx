@@ -63,7 +63,7 @@ export function DosingAndHandoutsSection({
   return (
     <section
       id="safety"
-      className="py-20 lg:py-28 border-t border-[#E6E4DE]"
+      className="py-16 md:py-20 lg:py-24 border-t border-[#E6E4DE]"
       aria-labelledby="safety-heading"
     >
       <div className="max-w-6xl mx-auto px-5 sm:px-8">
@@ -245,7 +245,7 @@ export function DosingAndHandoutsSection({
                   <button
                     type="button"
                     onClick={onOpenEmsCase}
-                    className="inline-flex items-center gap-1 text-xs font-semibold text-[#14533C] hover:underline underline-offset-4 cursor-pointer"
+                    className="min-h-[44px] inline-flex items-center gap-1 text-xs sm:text-sm font-semibold text-[#14533C] hover:underline underline-offset-4 cursor-pointer"
                   >
                     <span>閱讀去識別化救護現場案例解析</span>
                     <ArrowUpRight className="w-3.5 h-3.5" aria-hidden="true" />
@@ -281,7 +281,7 @@ export function DosingAndHandoutsSection({
                 role="tab"
                 aria-selected={warfarinTab === 'diet'}
                 onClick={() => setWarfarinTab('diet')}
-                className={`px-4 py-2 text-sm font-medium rounded-md transition-colors whitespace-nowrap cursor-pointer ${
+                className={`min-h-[44px] px-4 py-2 text-sm font-medium rounded-md transition-colors whitespace-nowrap cursor-pointer ${
                   warfarinTab === 'diet'
                     ? 'bg-white text-[#161B19] shadow-xs'
                     : 'text-[#525C58] hover:text-[#161B19]'
@@ -294,7 +294,7 @@ export function DosingAndHandoutsSection({
                 role="tab"
                 aria-selected={warfarinTab === 'missed'}
                 onClick={() => setWarfarinTab('missed')}
-                className={`px-4 py-2 text-sm font-medium rounded-md transition-colors whitespace-nowrap cursor-pointer ${
+                className={`min-h-[44px] px-4 py-2 text-sm font-medium rounded-md transition-colors whitespace-nowrap cursor-pointer ${
                   warfarinTab === 'missed'
                     ? 'bg-white text-[#161B19] shadow-xs'
                     : 'text-[#525C58] hover:text-[#161B19]'
@@ -436,7 +436,7 @@ export function DosingAndHandoutsSection({
                   href={doc.pdfPath}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-2 px-4 py-2.5 text-sm font-medium text-[#14533C] border border-[#14533C]/30 rounded-lg hover:bg-[#14533C] hover:text-white transition-colors whitespace-nowrap shrink-0 self-start md:self-center"
+                  className="min-h-[44px] inline-flex items-center gap-2 px-4 py-2.5 text-sm font-medium text-[#14533C] border border-[#14533C]/30 rounded-lg hover:bg-[#14533C] hover:text-white transition-colors whitespace-nowrap shrink-0 self-start md:self-center"
                 >
                   <FileText className="w-4 h-4" aria-hidden="true" />
                   <span>開啟 PDF</span>

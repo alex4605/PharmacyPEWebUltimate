@@ -2,37 +2,43 @@
 <html lang="zh-Hant">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>119 派遣模擬器 — 報案與線上衛教互動</title>
 <meta name="description" content="站在 119 電話另一端的互動衛教模擬器：體會派遣流程、地址定位與線上 CPR 引導。">
 <meta property="og:title" content="119 派遣模擬器 — 報案與線上衛教互動">
 <meta property="og:description" content="站在 119 電話另一端的互動衛教模擬器：體會派遣流程、地址定位與線上 CPR 引導。">
-<link rel="stylesheet" href="/src/dispatch/styles/main.css">
+<link rel="stylesheet" href="/src/games/dispatch/styles/main.css">
 </head>
 <body>
 <div id="app">
 
   <!-- 開始畫面 -->
   <section id="start">
-    <div class="row"><span class="logo badge-logo">119</span></div>
-    <h1><b>119</b> 派遣模擬器</h1>
-    <p>這次換你坐到 119 電話的另一端。三通報案電話會進線：接聽、問出派車需要的資訊、派出車輛，然後<b>視情況看是否留在線上持續協助報案人</b>。</p>
-    <p>這不是派遣員訓練。目的是讓你體會接電話的人需要什麼、為什麼那樣問；下次換你在現場打 119 時，就知道怎麼幫上忙。</p>
-    <div class="card">
-      <h3>值班簽到</h3>
-      <label class="f" for="nm">姓名或暱稱（會顯示在結算畫面上）</label>
-      <input class="t" id="nm" maxlength="20" placeholder="例如：王小明" autocomplete="off">
-      <div class="spacer"></div>
-      <button class="btn-p" id="go" type="button">開始值班</button>
-    </div>
-    <div class="card">
-      <h3>操作說明</h3>
-      <ol class="steps">
-        <li>接聽後用打字和報案人對話，想問什麼就直接問。報案人很緊張，<b>不一定每次都會聽懂你的問題</b>。</li>
-        <li>到「派遣單」選案件類別、點左側的車輛，按「派遣」。<b>越快派出第一梯次，分數越高。</b></li>
-        <li>若您認為目前電話<b>已經得到所有必要資訊</b>，且完成派車／或不緊急不須派車，<b>可以直接按「結束通話」</b>。</li>
-        <li>您也可以<b>［快轉至人車抵達］</b>，觀察實際消救人員會如何接手電話和您互動。<span class="sub">注意：若您派遣資訊給的不足，他們可能會順便在電話裡抱怨。</span></li>
-      </ol>
+    <div class="start-inner">
+      <div class="start-hero">
+        <div class="row"><span class="logo badge-logo">119</span></div>
+        <h1><b>119</b> 派遣模擬器</h1>
+        <p>這次換你坐到 119 電話的另一端。三通報案電話會進線：接聽、問出派車需要的資訊、派出車輛，然後<b>視情況看是否留在線上持續協助報案人</b>。</p>
+        <p>這不是派遣員訓練。目的是讓你體會接電話的人需要什麼、為什麼那樣問；下次換你在現場打 119 時，就知道怎麼幫上忙。</p>
+      </div>
+      <div class="start-cards">
+        <div class="card">
+          <h3>值班簽到</h3>
+          <label class="f" for="nm">姓名或暱稱（會顯示在結算畫面上）</label>
+          <input class="t" id="nm" maxlength="20" placeholder="例如：王小明" autocomplete="off">
+          <div class="spacer"></div>
+          <button class="btn-p" id="go" type="button">開始值班</button>
+        </div>
+        <div class="card">
+          <h3>操作說明</h3>
+          <ol class="steps">
+            <li>接聽後用打字和報案人對話，想問什麼就直接問。報案人很緊張，<b>不一定每次都會聽懂你的問題</b>。</li>
+            <li>到「派遣單」選案件類別、點左側的車輛，按「派遣」。<b>越快派出第一梯次，分數越高。</b></li>
+            <li>若您認為目前電話<b>已經得到所有必要資訊</b>，且完成派車／或不緊急不須派車，<b>可以直接按「結束通話」</b>。</li>
+            <li>您也可以<b>［快轉至人車抵達］</b>，觀察實際消救人員會如何接手電話和您互動。<span class="sub">注意：若您派遣資訊給的不足，他們可能會順便在電話裡抱怨。</span></li>
+          </ol>
+        </div>
+      </div>
     </div>
   </section>
 
@@ -70,39 +76,41 @@
             <button id="tabC" class="on" type="button">通話</button>
             <button id="tabF" type="button">派遣單</button>
           </div>
-          <div id="pChat" class="chat-panel">
-            <div id="chat"></div>
-            <button class="btn-s ff-btn hide" id="ff" type="button">⏩ 快轉至人車抵達</button>
-            <div class="inp">
-              <input class="t" id="say" placeholder="對報案人說…" autocomplete="off" enterkeyhint="send">
-              <button class="btn-p" id="send" type="button">送出</button>
+          <div class="call-panels">
+            <div id="pChat" class="chat-panel">
+              <div id="chat"></div>
+              <button class="btn-s ff-btn hide" id="ff" type="button">⏩ 快轉至人車抵達</button>
+              <div class="inp">
+                <input class="t" id="say" placeholder="對報案人說…" autocomplete="off" enterkeyhint="send">
+                <button class="btn-p" id="send" type="button">送出</button>
+              </div>
             </div>
-          </div>
-          <div id="form" class="hide">
-            <label class="f" for="fType">案件類別</label>
-            <select class="t" id="fType">
-              <option value="">— 請選擇 —</option>
-              <option value="fire">火災</option>
-              <option value="ems">救護－急病</option>
-              <option value="trauma">救護－車禍／創傷</option>
-              <option value="rescue">救助－受困</option>
-              <option value="water">水域救援</option>
-              <option value="other">其他</option>
-            </select>
-            <label class="f" for="fAddr">案發地址／地點（問到後系統自動帶入）</label>
-            <input class="t" id="fAddr" autocomplete="off">
-            <label class="f" for="fPhone">報案人／回撥電話（系統自動帶入）</label>
-            <input class="t" id="fPhone" inputmode="tel" autocomplete="off">
-            <label class="f" for="fCnt">傷病患／受困人數</label>
-            <input class="t" id="fCnt" inputmode="numeric" autocomplete="off">
-            <label class="f als-label"><input type="checkbox" class="ck" id="fALS"> ALS 案件（危急個案，救護車多一名救護人員出勤）</label>
-            <label class="f" for="fNote">現場狀況備註（給出勤人員看）</label>
-            <textarea class="t" id="fNote" rows="3"></textarea>
-            <label class="f">派遣車輛（點左側車輛選取）</label>
-            <div class="chips" id="selV"></div>
-            <div class="warn" id="warn"></div>
-            <div id="sent" class="banner hide"></div>
-            <button class="btn-r disp-btn" id="disp" type="button">🚨 派遣</button>
+            <div id="form" class="hide">
+              <label class="f" for="fType">案件類別</label>
+              <select class="t" id="fType">
+                <option value="">— 請選擇 —</option>
+                <option value="fire">火災</option>
+                <option value="ems">救護－急病</option>
+                <option value="trauma">救護－車禍／創傷</option>
+                <option value="rescue">救助－受困</option>
+                <option value="water">水域救援</option>
+                <option value="other">其他</option>
+              </select>
+              <label class="f" for="fAddr">案發地址／地點（問到後系統自動帶入）</label>
+              <input class="t" id="fAddr" autocomplete="off">
+              <label class="f" for="fPhone">報案人／回撥電話（系統自動帶入）</label>
+              <input class="t" id="fPhone" inputmode="tel" autocomplete="off">
+              <label class="f" for="fCnt">傷病患／受困人數</label>
+              <input class="t" id="fCnt" inputmode="numeric" autocomplete="off">
+              <label class="f als-label"><input type="checkbox" class="ck" id="fALS"> ALS 案件（危急個案，救護車多一名救護人員出勤）</label>
+              <label class="f" for="fNote">現場狀況備註（給出勤人員看）</label>
+              <textarea class="t" id="fNote" rows="3"></textarea>
+              <label class="f">派遣車輛（點左側車輛選取）</label>
+              <div class="chips" id="selV"></div>
+              <div class="warn" id="warn"></div>
+              <div id="sent" class="banner hide"></div>
+              <button class="btn-r disp-btn" id="disp" type="button">🚨 派遣</button>
+            </div>
           </div>
         </div>
         <div id="vDeb" class="scroll hide"></div>
@@ -119,6 +127,6 @@
   </section>
 
 </div>
-<script type="module" src="/src/dispatch/js/main.js"></script>
+<script type="module" src="/src/games/dispatch/main.ts"></script>
 </body>
 </html>

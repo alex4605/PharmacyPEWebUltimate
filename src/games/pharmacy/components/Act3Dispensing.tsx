@@ -340,7 +340,7 @@ export const Act3Dispensing = memo(function Act3Dispensing({
           onClick={closeDrawerCancel}
         >
           <div
-            className="animate-sheet-up w-full sm:max-w-md rounded-t-3xl sm:rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] overflow-hidden shadow-xl max-h-[92vh] flex flex-col"
+            className="animate-sheet-up w-full sm:max-w-lg rounded-t-3xl sm:rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] overflow-hidden shadow-xl max-h-[92dvh] flex flex-col"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="sm:hidden pt-3 pb-1 flex justify-center shrink-0">
@@ -463,7 +463,7 @@ export const Act3Dispensing = memo(function Act3Dispensing({
                       <button
                         type="button"
                         onClick={() => setDraftEntry({ packs: 0, loose: 0 })}
-                        className="text-xs font-bold text-[var(--text-secondary)] hover:text-[var(--status-danger)] underline underline-offset-2"
+                        className="min-h-[36px] px-2 -my-1 inline-flex items-center text-xs font-bold text-[var(--text-secondary)] hover:text-[var(--status-danger)] underline underline-offset-2"
                       >
                         歸零
                       </button>

@@ -74,7 +74,7 @@ export function EndingScreen({
         : 'text-[var(--status-warn)]';
 
   return (
-    <div className="min-h-screen bg-[var(--bg-canvas)] text-[var(--text-primary)] py-5 sm:py-10 px-4 sm:px-6">
+    <div className="min-h-[100dvh] bg-[var(--bg-canvas)] text-[var(--text-primary)] py-5 sm:py-8 px-4 sm:px-6">
       <main className="max-w-4xl mx-auto space-y-5 animate-stage-fade">
         {/* 1. Pharmacy Medicine Bag Style Main Ending Card */}
         <article className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] overflow-hidden">
@@ -374,7 +374,7 @@ export function EndingScreen({
             <button
               type="button"
               onClick={onExitToHandbook}
-              className="inline-flex items-center gap-1.5 px-4 py-2 text-xs sm:text-sm font-medium text-[var(--accent-primary)] hover:underline underline-offset-4 transition-colors cursor-pointer"
+              className="min-h-[44px] inline-flex items-center gap-1.5 px-4 py-2 text-xs sm:text-sm font-medium text-[var(--accent-primary)] hover:underline underline-offset-4 transition-colors cursor-pointer"
             >
               <ArrowLeft className="w-4 h-4 shrink-0" aria-hidden="true" />
               <span>返回藥學衛教手札（查閱用藥時間與衛教單張）</span>

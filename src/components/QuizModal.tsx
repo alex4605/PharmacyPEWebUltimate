@@ -98,9 +98,9 @@ export function QuizModal({ isOpen, onClose }: QuizModalProps) {
         if (e.target === e.currentTarget) onClose();
       }}
     >
-      <div className="w-full max-w-2xl bg-[#F8F7F4] border border-[#E6E4DE] rounded-xl overflow-hidden shadow-xl max-h-[90vh] flex flex-col">
+      <div className="w-full max-w-2xl bg-[#F8F7F4] border border-[#E6E4DE] rounded-xl overflow-hidden shadow-xl max-h-[90dvh] flex flex-col">
         {/* Modal Header */}
-        <div className="flex items-center justify-between px-6 py-4 bg-white border-b border-[#E6E4DE]">
+        <div className="flex items-center justify-between px-6 py-3 bg-white border-b border-[#E6E4DE]">
           <div className="flex items-center gap-3 text-sm">
             <span
               id="quiz-modal-title"
@@ -124,9 +124,9 @@ export function QuizModal({ isOpen, onClose }: QuizModalProps) {
             type="button"
             onClick={onClose}
             aria-label="關閉測驗視窗"
-            className="p-2 text-[#525C58] hover:text-[#161B19] hover:bg-[#F3F2EE] rounded-lg transition-colors cursor-pointer"
+            className="min-h-[44px] min-w-[44px] flex items-center justify-center text-[#525C58] hover:text-[#161B19] hover:bg-[#F3F2EE] rounded-lg transition-colors cursor-pointer"
           >
-            <X className="w-4 h-4" aria-hidden="true" />
+            <X className="w-5 h-5" aria-hidden="true" />
           </button>
         </div>
 
@@ -167,7 +167,7 @@ export function QuizModal({ isOpen, onClose }: QuizModalProps) {
                 <button
                   type="button"
                   onClick={handleRestart}
-                  className="inline-flex items-center gap-2 px-5 py-2.5 text-sm font-medium bg-[#14533C] text-white rounded-lg hover:bg-[#0F3F2D] transition-colors whitespace-nowrap cursor-pointer"
+                  className="min-h-[46px] inline-flex items-center gap-2 px-5 py-2.5 text-sm font-medium bg-[#14533C] text-white rounded-lg hover:bg-[#0F3F2D] transition-colors whitespace-nowrap cursor-pointer"
                 >
                   <RotateCcw className="w-4 h-4" aria-hidden="true" />
                   <span>重新再測一次</span>
@@ -175,7 +175,7 @@ export function QuizModal({ isOpen, onClose }: QuizModalProps) {
                 <button
                   type="button"
                   onClick={onClose}
-                  className="px-5 py-2.5 text-sm font-medium text-[#161B19] bg-white border border-[#E6E4DE] rounded-lg hover:bg-[#F3F2EE] transition-colors whitespace-nowrap cursor-pointer"
+                  className="min-h-[46px] px-5 py-2.5 text-sm font-medium text-[#161B19] bg-white border border-[#E6E4DE] rounded-lg hover:bg-[#F3F2EE] transition-colors whitespace-nowrap cursor-pointer"
                 >
                   回到衛教手札
                 </button>
@@ -258,7 +258,7 @@ export function QuizModal({ isOpen, onClose }: QuizModalProps) {
                     <button
                       type="button"
                       onClick={handleNext}
-                      className="inline-flex items-center gap-2 px-5 py-2.5 text-sm font-medium bg-[#14533C] text-white rounded-lg hover:bg-[#0F3F2D] transition-colors whitespace-nowrap cursor-pointer"
+                      className="min-h-[46px] inline-flex items-center gap-2 px-5 py-2.5 text-sm font-medium bg-[#14533C] text-white rounded-lg hover:bg-[#0F3F2D] transition-colors whitespace-nowrap cursor-pointer"
                     >
                       <span>
                         {currentIndex + 1 < QUIZ_QUESTIONS.length

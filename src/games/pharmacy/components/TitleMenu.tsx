@@ -20,16 +20,16 @@ export function TitleMenu({
   const hardUnlocked = almanac.completedModes.normal;
 
   return (
-    <div className="min-h-screen bg-[var(--bg-canvas)] text-[var(--text-primary)] flex flex-col">
+    <div className="min-h-[100dvh] bg-[var(--bg-canvas)] text-[var(--text-primary)] flex flex-col">
       {/* Subtle Pharmacy Top Bar */}
       <header className="w-full border-b border-[var(--border-subtle)] bg-[var(--bg-surface)]/85 backdrop-blur-sm">
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 h-14 flex items-center justify-between gap-4">
+        <div className="max-w-6xl mx-auto px-4 sm:px-6 min-h-[56px] py-1.5 flex items-center justify-between gap-4">
           <div className="flex items-center gap-3 min-w-0">
             {onExitToHandbook && (
               <button
                 type="button"
                 onClick={onExitToHandbook}
-                className="min-h-[38px] px-2.5 rounded-lg text-xs sm:text-sm font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-muted)] transition-colors flex items-center gap-1 whitespace-nowrap shrink-0 cursor-pointer"
+                className="min-h-[44px] px-3 rounded-lg text-xs sm:text-sm font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-muted)] transition-colors flex items-center gap-1.5 whitespace-nowrap shrink-0 cursor-pointer"
               >
                 <ArrowLeft className="w-4 h-4 shrink-0" aria-hidden="true" />
                 <span>返回手札</span>
@@ -44,7 +44,7 @@ export function TitleMenu({
               到你手上之前
             </span>
           </div>
-          <div className="hidden sm:flex items-center gap-3 text-xs text-[var(--text-secondary)] whitespace-nowrap">
+          <div className="hidden md:flex items-center gap-3 text-xs text-[var(--text-secondary)] whitespace-nowrap">
             <span>社區藥局互動體驗</span>
             <span aria-hidden="true">·</span>
             <span>全程靜音</span>
@@ -54,7 +54,7 @@ export function TitleMenu({
           <button
             type="button"
             onClick={onOpenAlmanac}
-            className="min-h-[40px] px-3.5 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] hover:bg-[var(--bg-muted)] text-xs sm:text-sm font-medium text-[var(--text-primary)] transition-colors flex items-center gap-1.5 whitespace-nowrap shrink-0"
+            className="min-h-[44px] px-3.5 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] hover:bg-[var(--bg-muted)] text-xs sm:text-sm font-medium text-[var(--text-primary)] transition-colors flex items-center gap-1.5 whitespace-nowrap shrink-0"
           >
             <BookOpen className="w-4 h-4 text-[var(--accent-primary)] shrink-0" aria-hidden="true" />
             <span>
@@ -64,8 +64,8 @@ export function TitleMenu({
         </div>
       </header>
 
-      <main className="flex-1 w-full max-w-6xl mx-auto px-4 sm:px-6 py-4 sm:py-10 flex flex-col justify-center">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 lg:gap-8 items-stretch">
+      <main className="flex-1 w-full max-w-6xl mx-auto px-4 sm:px-6 py-4 sm:py-6 lg:py-6 xl:py-10 flex flex-col justify-center">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 lg:gap-7 items-stretch">
           {/* Left: Pharmacist-POV Interior Hero Illustration */}
           <div className="lg:col-span-7 flex flex-col">
             <div className="mb-2.5 space-y-0.5 lg:hidden">

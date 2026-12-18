@@ -42,7 +42,7 @@ export function WoundCareSection() {
   return (
     <section
       id="wound-care"
-      className="py-20 lg:py-28 border-t border-[#E6E4DE]"
+      className="py-16 md:py-20 lg:py-24 border-t border-[#E6E4DE]"
       aria-labelledby="wound-heading"
     >
       <div className="max-w-6xl mx-auto px-5 sm:px-8">
@@ -124,7 +124,7 @@ export function WoundCareSection() {
                 <button
                   type="button"
                   onClick={() => setCheckedIds([])}
-                  className="inline-flex items-center gap-1.5 text-xs font-medium text-[#525C58] hover:text-[#161B19] transition-colors cursor-pointer"
+                  className="min-h-[40px] px-2.5 inline-flex items-center gap-1.5 text-xs font-medium text-[#525C58] hover:text-[#161B19] hover:bg-[#F3F2EE] rounded-lg transition-colors cursor-pointer"
                 >
                   <RotateCcw className="w-3.5 h-3.5" aria-hidden="true" />
                   <span>重設</span>
@@ -285,16 +285,16 @@ export function WoundCareSection() {
                 type="button"
                 onClick={() => setLightboxImage(null)}
                 aria-label="關閉圖片檢視"
-                className="p-2 text-[#525C58] hover:text-[#161B19] hover:bg-[#F3F2EE] rounded-lg transition-colors cursor-pointer shrink-0"
+                className="min-h-[44px] min-w-[44px] flex items-center justify-center text-[#525C58] hover:text-[#161B19] hover:bg-[#F3F2EE] rounded-lg transition-colors cursor-pointer shrink-0"
               >
-                <X className="w-4 h-4" aria-hidden="true" />
+                <X className="w-5 h-5" aria-hidden="true" />
               </button>
             </div>
-            <div className="bg-[#F8F7F4] p-4 sm:p-6 flex items-center justify-center max-h-[75vh]">
+            <div className="bg-[#F8F7F4] p-4 sm:p-6 flex items-center justify-center max-h-[80dvh]">
               <SafeImage
                 src={lightboxImage.src}
                 alt={lightboxImage.alt}
-                className="max-h-[68vh] w-auto object-contain"
+                className="max-h-[72dvh] w-auto object-contain"
               />
             </div>
           </div>

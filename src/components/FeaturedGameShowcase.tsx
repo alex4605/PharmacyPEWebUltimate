@@ -7,10 +7,10 @@ import {
   Radio,
   HeartPulse,
 } from 'lucide-react';
-import menuShot from '../game/assets/screenshots/menu.webp';
-import dispenseShot from '../game/assets/screenshots/dispense.webp';
-import consultShot from '../game/assets/screenshots/consult.webp';
-import { loadAlmanac } from '../game/utils/pharmacy';
+import menuShot from '../games/pharmacy/assets/screenshots/menu.webp';
+import dispenseShot from '../games/pharmacy/assets/screenshots/dispense.webp';
+import consultShot from '../games/pharmacy/assets/screenshots/consult.webp';
+import { loadAlmanac } from '../games/pharmacy/utils/pharmacy';
 import { SafeImage } from './SafeImage';
 
 interface FeaturedGameShowcaseProps {
@@ -104,7 +104,7 @@ export function FeaturedGameShowcase({
     >
       <div className="max-w-6xl mx-auto px-5 sm:px-8">
         {/* Dual Game Module Switcher Bar */}
-        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-6">
+        <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4 mb-6">
           <div>
             <p className="text-xs font-medium tracking-wider text-[#525C58] mb-1.5">
               互動衛教體驗 · Interactive Simulations
@@ -115,7 +115,7 @@ export function FeaturedGameShowcase({
           </div>
 
           <div
-            className="inline-flex items-center gap-1 p-1 bg-[#ECEAE4] rounded-lg self-start sm:self-auto"
+            className="inline-flex items-center gap-1 p-1 bg-[#ECEAE4] rounded-lg self-start lg:self-auto max-w-full overflow-x-auto"
             role="tablist"
             aria-label="選擇互動衛教遊戲"
           >
@@ -124,7 +124,7 @@ export function FeaturedGameShowcase({
               role="tab"
               aria-selected={activeShowcase === 'pharmacy'}
               onClick={() => setActiveShowcase('pharmacy')}
-              className={`px-3.5 py-2 text-sm font-medium rounded-md transition-colors whitespace-nowrap cursor-pointer ${
+              className={`min-h-[44px] px-4 py-2 text-sm font-medium rounded-md transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                 activeShowcase === 'pharmacy'
                   ? 'bg-white text-[#161B19] shadow-xs'
                   : 'text-[#525C58] hover:text-[#161B19]'
@@ -137,7 +137,7 @@ export function FeaturedGameShowcase({
               role="tab"
               aria-selected={activeShowcase === 'dispatch'}
               onClick={() => setActiveShowcase('dispatch')}
-              className={`px-3.5 py-2 text-sm font-medium rounded-md transition-colors whitespace-nowrap cursor-pointer ${
+              className={`min-h-[44px] px-4 py-2 text-sm font-medium rounded-md transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                 activeShowcase === 'dispatch'
                   ? 'bg-white text-[#161B19] shadow-xs'
                   : 'text-[#525C58] hover:text-[#161B19]'
@@ -185,7 +185,7 @@ export function FeaturedGameShowcase({
                       role="tab"
                       aria-selected={previewIdx === idx}
                       onClick={() => setPreviewIdx(idx)}
-                      className={`px-3 py-1.5 text-xs font-medium rounded-md transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                      className={`min-h-[40px] px-3.5 py-2 text-xs font-medium rounded-md transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                         previewIdx === idx
                           ? 'bg-[#161B19] text-white'
                           : 'bg-white text-[#525C58] border border-[#E6E4DE] hover:text-[#161B19]'
@@ -286,7 +286,7 @@ export function FeaturedGameShowcase({
                   <button
                     type="button"
                     onClick={onLaunchGame}
-                    className="w-full sm:w-auto inline-flex items-center justify-center gap-2.5 px-6 py-3.5 text-sm font-semibold bg-[#14533C] text-white rounded-lg hover:bg-[#0F3F2D] transition-colors whitespace-nowrap cursor-pointer"
+                    className="w-full sm:w-auto min-h-[48px] inline-flex items-center justify-center gap-2.5 px-6 py-3.5 text-sm font-semibold bg-[#14533C] text-white rounded-lg hover:bg-[#0F3F2D] transition-colors whitespace-nowrap cursor-pointer"
                   >
                     <Play className="w-4 h-4 fill-current" aria-hidden="true" />
                     <span>直接進入藥局遊戲</span>
@@ -310,7 +310,7 @@ export function FeaturedGameShowcase({
                 </div>
 
                 {/* Crisp Terminal Frame mirroring the Dispatch Console UI */}
-                <div className="rounded-lg overflow-hidden border border-[#2a3854] bg-[#0c1320] text-[#e8eef9] aspect-[16/10] flex flex-col justify-between">
+                <div className="rounded-lg overflow-hidden border border-[#2a3854] bg-[#0c1320] text-[#e8eef9] min-h-[260px] flex flex-col justify-between">
                   <div className="px-4 py-2.5 bg-[#0a101b] border-b border-[#2a3854] flex items-center justify-between gap-2 text-xs">
                     <div className="flex items-center gap-2 min-w-0">
                       <span className="px-1.5 py-0.5 rounded bg-[#ff4d4f] text-white font-mono font-bold tracking-wider">
@@ -368,7 +368,7 @@ export function FeaturedGameShowcase({
                       role="tab"
                       aria-selected={dispatchIdx === idx}
                       onClick={() => setDispatchIdx(idx)}
-                      className={`px-3 py-1.5 text-xs font-medium rounded-md transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                      className={`min-h-[40px] px-3.5 py-2 text-xs font-medium rounded-md transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                         dispatchIdx === idx
                           ? 'bg-[#161B19] text-white'
                           : 'bg-white text-[#525C58] border border-[#E6E4DE] hover:text-[#161B19]'
@@ -460,7 +460,7 @@ export function FeaturedGameShowcase({
                   <button
                     type="button"
                     onClick={onLaunchDispatch}
-                    className="w-full sm:w-auto inline-flex items-center justify-center gap-2.5 px-6 py-3.5 text-sm font-semibold bg-[#14533C] text-white rounded-lg hover:bg-[#0F3F2D] transition-colors whitespace-nowrap cursor-pointer"
+                    className="w-full sm:w-auto min-h-[48px] inline-flex items-center justify-center gap-2.5 px-6 py-3.5 text-sm font-semibold bg-[#14533C] text-white rounded-lg hover:bg-[#0F3F2D] transition-colors whitespace-nowrap cursor-pointer"
                   >
                     <Play className="w-4 h-4 fill-current" aria-hidden="true" />
                     <span>進入 119 派遣台值班</span>

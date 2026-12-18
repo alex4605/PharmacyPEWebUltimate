@@ -112,7 +112,7 @@ export function EmsJournalSection({
   return (
     <section
       id="ems-notes"
-      className="py-20 lg:py-28 border-t border-[#E6E4DE]"
+      className="py-16 md:py-20 lg:py-24 border-t border-[#E6E4DE]"
       aria-labelledby="ems-heading"
     >
       <div className="max-w-6xl mx-auto px-5 sm:px-8">
@@ -157,7 +157,7 @@ export function EmsJournalSection({
                 role="tab"
                 aria-selected={isActive}
                 onClick={() => setFilter(tab.id)}
-                className={`px-3.5 py-2 text-sm font-medium rounded-md transition-colors whitespace-nowrap cursor-pointer ${
+                className={`min-h-[44px] px-4 py-2 text-sm font-medium rounded-md transition-colors whitespace-nowrap cursor-pointer ${
                   isActive
                     ? 'bg-white text-[#161B19] shadow-xs'
                     : 'text-[#525C58] hover:text-[#161B19]'
@@ -207,7 +207,7 @@ export function EmsJournalSection({
                 <button
                   type="button"
                   onClick={() => onSelectArticle(article.id)}
-                  className="inline-flex items-center gap-1.5 text-sm font-medium text-[#14533C] hover:text-[#0F3F2D] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+                  className="min-h-[44px] inline-flex items-center gap-1.5 text-sm font-medium text-[#14533C] hover:text-[#0F3F2D] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
                   aria-label={`閱讀專欄第 ${idx + 1} 篇：${article.title}`}
                 >
                   <span>閱讀全文</span>
@@ -234,7 +234,7 @@ export function EmsJournalSection({
           <button
             type="button"
             onClick={onLaunchDispatch}
-            className="inline-flex items-center justify-center gap-2 px-5 py-3 text-sm font-semibold bg-[#14533C] text-white rounded-lg hover:bg-[#0F3F2D] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+            className="min-h-[48px] inline-flex items-center justify-center gap-2 px-5 py-3 text-sm font-semibold bg-[#14533C] text-white rounded-lg hover:bg-[#0F3F2D] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
           >
             <Stethoscope className="w-4 h-4" aria-hidden="true" />
             <span>啟動《119 派遣模擬器》</span>
@@ -253,9 +253,9 @@ export function EmsJournalSection({
             if (e.target === e.currentTarget) onSelectArticle(null);
           }}
         >
-          <div className="w-full max-w-3xl max-h-[90vh] bg-[#F8F7F4] border border-[#E6E4DE] rounded-xl overflow-hidden shadow-2xl flex flex-col">
+          <div className="w-full max-w-3xl max-h-[90dvh] bg-[#F8F7F4] border border-[#E6E4DE] rounded-xl overflow-hidden shadow-2xl flex flex-col">
             {/* Reader Sticky Header */}
-            <div className="flex items-center justify-between gap-4 px-5 sm:px-7 py-4 bg-white border-b border-[#E6E4DE] shrink-0">
+            <div className="flex items-center justify-between gap-4 px-5 sm:px-7 py-3 bg-white border-b border-[#E6E4DE] shrink-0">
               <div className="flex items-center gap-2 text-xs text-[#525C58] min-w-0 truncate">
                 <Stethoscope
                   className="w-4 h-4 text-[#14533C] shrink-0"
@@ -275,7 +275,7 @@ export function EmsJournalSection({
                 <button
                   type="button"
                   onClick={() => handleCopyLink(activeArticle.id)}
-                  className="inline-flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-medium text-[#525C58] hover:text-[#14533C] hover:bg-[#F3F2EE] rounded-lg transition-colors whitespace-nowrap cursor-pointer"
+                  className="min-h-[44px] inline-flex items-center gap-1.5 px-3 py-2 text-xs font-medium text-[#525C58] hover:text-[#14533C] hover:bg-[#F3F2EE] rounded-lg transition-colors whitespace-nowrap cursor-pointer"
                 >
                   {copiedArticleId === activeArticle.id ? (
                     <>
@@ -296,9 +296,9 @@ export function EmsJournalSection({
                   type="button"
                   onClick={() => onSelectArticle(null)}
                   aria-label="關閉專欄閱讀器"
-                  className="p-2 text-[#525C58] hover:text-[#161B19] hover:bg-[#F3F2EE] rounded-lg transition-colors cursor-pointer"
+                  className="min-h-[44px] min-w-[44px] flex items-center justify-center text-[#525C58] hover:text-[#161B19] hover:bg-[#F3F2EE] rounded-lg transition-colors cursor-pointer"
                 >
-                  <X className="w-4 h-4" aria-hidden="true" />
+                  <X className="w-5 h-5" aria-hidden="true" />
                 </button>
               </div>
             </div>
@@ -466,7 +466,7 @@ export function EmsJournalSection({
             </article>
 
             {/* Reader Footer Prev/Next Navigation */}
-            <div className="px-5 sm:px-7 py-3.5 bg-white border-t border-[#E6E4DE] flex items-center justify-between gap-4 shrink-0 text-xs sm:text-sm">
+            <div className="px-5 sm:px-7 py-2.5 bg-white border-t border-[#E6E4DE] flex items-center justify-between gap-4 shrink-0 text-xs sm:text-sm">
               <button
                 type="button"
                 disabled={activeIndex <= 0}
@@ -475,7 +475,7 @@ export function EmsJournalSection({
                     onSelectArticle(EMS_ARTICLES[activeIndex - 1].id);
                   }
                 }}
-                className="inline-flex items-center gap-1 font-medium text-[#161B19] hover:text-[#14533C] disabled:opacity-35 disabled:cursor-not-allowed transition-colors cursor-pointer"
+                className="min-h-[44px] px-2 inline-flex items-center gap-1 font-medium text-[#161B19] hover:text-[#14533C] disabled:opacity-35 disabled:cursor-not-allowed transition-colors cursor-pointer"
               >
                 <ChevronLeft className="w-4 h-4" aria-hidden="true" />
                 <span>上一篇</span>
@@ -494,7 +494,7 @@ export function EmsJournalSection({
                     onSelectArticle(EMS_ARTICLES[activeIndex + 1].id);
                   }
                 }}
-                className="inline-flex items-center gap-1 font-medium text-[#161B19] hover:text-[#14533C] disabled:opacity-35 disabled:cursor-not-allowed transition-colors cursor-pointer"
+                className="min-h-[44px] px-2 inline-flex items-center gap-1 font-medium text-[#161B19] hover:text-[#14533C] disabled:opacity-35 disabled:cursor-not-allowed transition-colors cursor-pointer"
               >
                 <span>下一篇</span>
                 <ChevronRight className="w-4 h-4" aria-hidden="true" />

@@ -43,7 +43,7 @@ export function AlmanacModal({
       onClick={onClose}
     >
       <div
-        className="animate-sheet-up w-full sm:max-w-2xl max-h-[88vh] rounded-t-3xl sm:rounded-2xl bg-[var(--bg-surface)] border border-[var(--border-subtle)] flex flex-col overflow-hidden shadow-xl"
+        className="animate-sheet-up w-full sm:max-w-2xl max-h-[88dvh] rounded-t-3xl sm:rounded-2xl bg-[var(--bg-surface)] border border-[var(--border-subtle)] flex flex-col overflow-hidden shadow-xl"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="sm:hidden pt-3 pb-1 flex justify-center">

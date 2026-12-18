@@ -14,6 +14,19 @@
     font-family: var(--font-sans);
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
+    -webkit-text-size-adjust: 100%;
+  }
+
+  button,
+  a,
+  input,
+  select,
+  textarea {
+    touch-action: manipulation;
+  }
+
+  section[id] {
+    scroll-margin-top: 4.75rem;
   }
 
   @media (prefers-reduced-motion: reduce) {

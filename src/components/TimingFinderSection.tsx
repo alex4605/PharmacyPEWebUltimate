@@ -66,7 +66,7 @@ export function TimingFinderSection({ onOpenQuiz }: TimingFinderSectionProps) {
   return (
     <section
       id="timing"
-      className="py-20 lg:py-28 border-t border-[#E6E4DE]"
+      className="py-16 md:py-20 lg:py-24 border-t border-[#E6E4DE]"
       aria-labelledby="timing-heading"
     >
       <div className="max-w-6xl mx-auto px-5 sm:px-8">
@@ -127,7 +127,7 @@ export function TimingFinderSection({ onOpenQuiz }: TimingFinderSectionProps) {
               <button
                 type="button"
                 onClick={onOpenQuiz}
-                className="inline-flex items-center gap-1.5 text-sm font-medium text-[#14533C] hover:text-[#0F3F2D] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+                className="min-h-[44px] inline-flex items-center gap-1.5 text-sm font-medium text-[#14533C] hover:text-[#0F3F2D] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
               >
                 <span>做 6 題用藥小測驗</span>
                 <ArrowUpRight className="w-4 h-4" aria-hidden="true" />
@@ -163,14 +163,14 @@ export function TimingFinderSection({ onOpenQuiz }: TimingFinderSectionProps) {
                 onChange={(e) => setQuery(e.target.value)}
                 placeholder="搜尋藥品或症狀（如：胃藥、過敏、骨鬆）"
                 aria-label="搜尋藥品或症狀"
-                className="w-full pl-10 pr-4 py-2.5 text-sm bg-[#F8F7F4] border border-[#E6E4DE] rounded-lg text-[#161B19] placeholder:text-[#78827E] focus:bg-white focus:border-[#14533C] focus:outline-none transition-colors"
+                className="w-full min-h-[44px] pl-10 pr-4 py-2.5 text-base lg:text-sm bg-[#F8F7F4] border border-[#E6E4DE] rounded-lg text-[#161B19] placeholder:text-[#78827E] focus:bg-white focus:border-[#14533C] focus:outline-none transition-colors"
               />
             </div>
           </div>
 
           {/* Interactive Filter Tabs */}
           <div
-            className="flex flex-wrap items-center gap-1.5 py-5"
+            className="flex flex-wrap items-center gap-2 py-5"
             role="tablist"
             aria-label="依服藥時段篩選"
           >
@@ -183,7 +183,7 @@ export function TimingFinderSection({ onOpenQuiz }: TimingFinderSectionProps) {
                   role="tab"
                   aria-selected={isActive}
                   onClick={() => setActiveFilter(tab.id)}
-                  className={`px-3.5 py-2 text-sm font-medium rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                  className={`min-h-[44px] px-4 py-2 text-sm font-medium rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                     isActive
                       ? 'bg-[#14533C] text-white'
                       : 'bg-[#F3F2EE] text-[#3F4845] hover:bg-[#E8E6DF] hover:text-[#161B19]'
@@ -308,7 +308,7 @@ export function TimingFinderSection({ onOpenQuiz }: TimingFinderSectionProps) {
               href={`${import.meta.env.BASE_URL}handouts/medication-timing.pdf`}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-1 font-medium text-[#14533C] hover:underline whitespace-nowrap shrink-0"
+              className="min-h-[44px] inline-flex items-center gap-1 font-medium text-[#14533C] hover:underline whitespace-nowrap shrink-0"
             >
               <span>開啟原始圖表 PDF</span>
               <ArrowUpRight className="w-3.5 h-3.5" aria-hidden="true" />

@@ -818,7 +818,7 @@ export default function PharmacyGameApp({ onExitToHandbook }: PharmacyGameAppPro
   return (
     <div
       data-theme={themeAttr}
-      className="pharmacy-game-root min-h-screen bg-[var(--bg-canvas)] text-[var(--text-primary)]"
+      className="pharmacy-game-root min-h-[100dvh] bg-[var(--bg-canvas)] text-[var(--text-primary)]"
     >
       {screen === 'MENU' && (
         <TitleMenu
@@ -830,7 +830,7 @@ export default function PharmacyGameApp({ onExitToHandbook }: PharmacyGameAppPro
       )}
 
       {screen === 'PLAYING' && (
-        <div className="min-h-screen flex flex-col">
+        <div className="min-h-[100dvh] flex flex-col">
           <TopHud
             mode={mode}
             act={stageMeta.actNumber}
@@ -847,16 +847,18 @@ export default function PharmacyGameApp({ onExitToHandbook }: PharmacyGameAppPro
             onReturnMenu={handleRequestReturnMenu}
           />
 
-          <main className="flex-1 w-full max-w-6xl mx-auto px-3.5 sm:px-6 py-4 sm:py-6">
-            <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 lg:gap-7 items-start">
+          <main className="flex-1 w-full max-w-6xl mx-auto px-3.5 sm:px-6 py-4 sm:py-5">
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 lg:gap-6 items-start">
               {/* Left Column: Pharmacist-POV Interior Card, Dialogue & Prescription */}
-              <div className="lg:col-span-5 space-y-4 lg:sticky lg:top-24">
+              <div className="lg:col-span-5 space-y-3.5 lg:sticky lg:top-24 lg:max-h-[calc(100dvh-6.75rem)] lg:overflow-y-auto">
                 <section className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] overflow-hidden">
                   {/* Show interior pharmacy illustration on desktop always, and on mobile during opening/intro stages */}
                   <div
                     className={`${
-                      stage === 'PROCURE' || stage === 'TRAP' ? 'block' : 'hidden lg:block'
-                    } relative aspect-[16/9] w-full overflow-hidden border-b border-[var(--border-subtle)]`}
+                      stage === 'PROCURE' || stage === 'TRAP'
+                        ? 'block aspect-[16/9]'
+                        : 'hidden lg:block lg:aspect-[21/9] xl:aspect-[16/9]'
+                    } relative w-full overflow-hidden border-b border-[var(--border-subtle)]`}
                   >
                     <IllustrationImage
                       src={mode === 'normal' ? GAME_ASSETS.pharmacyWarm : GAME_ASSETS.pharmacyHard}
