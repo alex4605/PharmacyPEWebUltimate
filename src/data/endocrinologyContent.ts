@@ -20,7 +20,6 @@ export interface EndocrinologyTabMeta {
   number: string;
   shortTitle: string;
   title: string;
-  kioskSummary: string;
 }
 
 export interface FastCarbItem {
@@ -79,42 +78,36 @@ export const ENDOCRINOLOGY_TABS: readonly EndocrinologyTabMeta[] = [
     number: '01',
     shortTitle: '低血糖急救',
     title: '低血糖 15-15 急救指南',
-    kioskSummary: '血糖 ＜70 · 15 克速效糖 · 急救 3 步驟',
   },
   {
     id: 'thyroid',
     number: '02',
     shortTitle: '甲狀腺素吃法',
     title: '甲狀腺素服藥與間隔速查',
-    kioskSummary: '空腹／睡前圖解 · 鈣鐵胃藥隔 4 小時',
   },
   {
     id: 'insulin',
     number: '03',
     shortTitle: '注射筆衛教',
     title: '注射筆衛教：保存與輪替',
-    kioskSummary: '7 款筆針保存期限 · 4 大施打部位輪替',
   },
   {
     id: 'diabetic-foot',
     number: '04',
     shortTitle: '糖尿病足檢核',
     title: '糖尿病足每日 1 分鐘檢核',
-    kioskSummary: '8 項護足清單 · 溫水試溫 · 就醫警訊',
   },
   {
     id: 'lab-prep',
     number: '05',
     shortTitle: '抽血回診須知',
     title: '抽血前禁食與用藥須知',
-    kioskSummary: '空腹 8 小時 · 生物素停 3 天 · 血糖藥延後',
   },
   {
     id: 'oral-dm',
     number: '06',
     shortTitle: '口服降糖藥',
     title: '常見口服降血糖藥速查',
-    kioskSummary: '5 大類吃法 · 副作用提醒 · 生病日原則',
   },
 ];
 

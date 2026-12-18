@@ -22,37 +22,68 @@
   }
 
   html[data-font-scale="large"] {
-    font-size: 116%;
+    font-size: 115%;
   }
 
   @media (min-width: 640px) {
     html[data-font-scale="large"] {
-      font-size: 122%;
+      font-size: 120%;
     }
   }
 
   html[data-font-scale="large"] body {
     color: #111614;
-    line-height: 1.78;
-    letter-spacing: 0.015em;
+    line-height: 1.82;
+    letter-spacing: 0.02em;
+    line-break: strict;
+    hanging-punctuation: allow-end;
+    overflow-wrap: break-word;
+  }
+
+  html[data-font-scale="large"] h1 {
+    font-size: clamp(1.45rem, 3.2vw, 1.95rem);
+    line-height: 1.32;
+    letter-spacing: 0.01em;
+  }
+
+  html[data-font-scale="large"] h2 {
+    font-size: clamp(1.25rem, 2.4vw, 1.55rem);
+    line-height: 1.36;
+  }
+
+  html[data-font-scale="large"] h3 {
+    font-size: clamp(1.08rem, 1.9vw, 1.25rem);
+    line-height: 1.4;
   }
 
   html[data-font-scale="large"] p,
-  html[data-font-scale="large"] li {
-    line-height: 1.82;
+  html[data-font-scale="large"] li,
+  html[data-font-scale="large"] dd {
+    line-height: 1.86;
+  }
+
+  /* 抬升最小輔助字級下限，避免劑量附註與圖示說明在大字模式下依然偏小 */
+  html[data-font-scale="large"] .text-xs {
+    font-size: 0.84rem;
+    line-height: 1.55;
   }
 
   html[data-font-scale="large"] .text-\[\#525C58\] {
-    color: #343D39;
+    color: #2E3733;
   }
 
   html[data-font-scale="large"] .text-\[\#707A75\] {
-    color: #454F4B;
+    color: #3F4945;
+  }
+
+  html[data-font-scale="large"] button,
+  html[data-font-scale="large"] a {
+    line-height: 1.4;
   }
 
   html[data-font-scale="large"] [role="tab"],
   html[data-font-scale="large"] [role="checkbox"] {
-    min-height: 50px;
+    min-height: 52px;
   }
 
   button,

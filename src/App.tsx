@@ -1,4 +1,4 @@
-import { Suspense, lazy, useCallback, useEffect, useRef, useState } from 'react';
+import { Suspense, lazy, useState } from 'react';
 import {
   Menu,
   X,
@@ -25,29 +25,10 @@ import { OfflineIndicator } from './components/OfflineIndicator';
 import { PWAInstallButton } from './components/PWAInstallButton';
 import { QuizModal } from './components/QuizModal';
 import { useFontScale } from './hooks/useFontScale';
-import { EMS_ARTICLES } from './data/emsArticles';
+import { useAppNavigation } from './hooks/useAppNavigation';
 
 const PharmacyGameApp = lazy(() => import('./games/pharmacy/PharmacyGameApp'));
 const DispatchGameView = lazy(() => import('./components/DispatchGameView'));
-
-type ActiveView = 'handbook' | 'counter' | 'game' | 'dispatch';
-
-const resolveViewFromHash = (hash: string): ActiveView => {
-  if (hash === '#counter') return 'counter';
-  if (hash === '#play-game') return 'game';
-  if (hash === '#play-dispatch') return 'dispatch';
-  return 'handbook';
-};
-
-const parseEmsHash = (hash: string): string | null => {
-  if (!hash.startsWith('#ems=')) return null;
-  try {
-    const id = decodeURIComponent(hash.slice(5));
-    return EMS_ARTICLES.some((article) => article.id === id) ? id : null;
-  } catch {
-    return null;
-  }
-};
 
 const NAV_LINKS = [
   { href: '#timing', label: '用藥時間' },
@@ -89,129 +70,22 @@ const QUICK_TOPICS = [
 ];
 
 export default function App() {
-  const [activeView, setActiveView] = useState<ActiveView>(() =>
-    resolveViewFromHash(window.location.hash)
-  );
-  const returnViewRef = useRef<'handbook' | 'counter'>(
-    window.location.hash === '#counter' ? 'counter' : 'handbook'
-  );
   const [isQuizOpen, setIsQuizOpen] = useState(false);
-  const [openEmsArticleId, setOpenEmsArticleId] = useState<string | null>(() =>
-    parseEmsHash(window.location.hash)
-  );
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const { isLargeText, toggleFontScale } = useFontScale();
-
-  const selectEmsArticle = useCallback((id: string | null) => {
-    setOpenEmsArticleId(id);
-    const baseUrl = `${window.location.pathname}${window.location.search}`;
-    if (id) {
-      const nextHash = `#ems=${encodeURIComponent(id)}`;
-      if (window.location.hash !== nextHash) {
-        if (window.location.hash.startsWith('#ems=')) {
-          window.history.replaceState(null, '', nextHash);
-        } else {
-          window.history.pushState(null, '', nextHash);
-        }
-      }
-    } else if (window.location.hash.startsWith('#ems=')) {
-      window.history.replaceState(null, '', baseUrl);
-    }
-  }, []);
-
-  const openCounterView = useCallback(() => {
+  const {
+    activeView,
+    openEmsArticleId,
+    selectEmsArticle,
+    openCounterView,
+    openHandbookView,
+    openGameView,
+    openDispatchView,
+    exitGameSubView,
+  } = useAppNavigation(() => {
     setMobileMenuOpen(false);
     setIsQuizOpen(false);
-    setOpenEmsArticleId(null);
-    returnViewRef.current = 'counter';
-    setActiveView('counter');
-    if (window.location.hash !== '#counter') {
-      window.history.pushState(null, '', '#counter');
-    }
-    window.scrollTo(0, 0);
-  }, []);
-
-  const openHandbookView = useCallback(() => {
-    setMobileMenuOpen(false);
-    setIsQuizOpen(false);
-    returnViewRef.current = 'handbook';
-    setActiveView('handbook');
-    if (
-      window.location.hash === '#counter' ||
-      window.location.hash === '#play-game' ||
-      window.location.hash === '#play-dispatch'
-    ) {
-      window.history.replaceState(
-        null,
-        '',
-        `${window.location.pathname}${window.location.search}`
-      );
-    }
-    window.scrollTo(0, 0);
-  }, []);
-
-  const openGameView = useCallback((from: 'handbook' | 'counter' = 'handbook') => {
-    returnViewRef.current = from;
-    setMobileMenuOpen(false);
-    setIsQuizOpen(false);
-    setOpenEmsArticleId(null);
-    setActiveView('game');
-    if (window.location.hash !== '#play-game') {
-      window.history.pushState(null, '', '#play-game');
-    }
-    window.scrollTo(0, 0);
-  }, []);
-
-  const openDispatchView = useCallback(
-    (from: 'handbook' | 'counter' = 'handbook') => {
-      returnViewRef.current = from;
-      setMobileMenuOpen(false);
-      setIsQuizOpen(false);
-      setOpenEmsArticleId(null);
-      setActiveView('dispatch');
-      if (window.location.hash !== '#play-dispatch') {
-        window.history.pushState(null, '', '#play-dispatch');
-      }
-      window.scrollTo(0, 0);
-    },
-    []
-  );
-
-  const exitGameSubView = useCallback(() => {
-    const target = returnViewRef.current;
-    setActiveView(target);
-    if (target === 'counter') {
-      window.history.replaceState(null, '', '#counter');
-    } else if (
-      window.location.hash === '#play-game' ||
-      window.location.hash === '#play-dispatch'
-    ) {
-      window.history.replaceState(
-        null,
-        '',
-        `${window.location.pathname}${window.location.search}`
-      );
-    }
-    window.scrollTo(0, 0);
-  }, []);
-
-  useEffect(() => {
-    const handleHashOrPop = () => {
-      const hash = window.location.hash;
-      const resolved = resolveViewFromHash(hash);
-      if (resolved === 'counter' || resolved === 'handbook') {
-        returnViewRef.current = resolved;
-      }
-      setActiveView(resolved);
-      setOpenEmsArticleId(parseEmsHash(hash));
-    };
-    window.addEventListener('hashchange', handleHashOrPop);
-    window.addEventListener('popstate', handleHashOrPop);
-    return () => {
-      window.removeEventListener('hashchange', handleHashOrPop);
-      window.removeEventListener('popstate', handleHashOrPop);
-    };
-  }, []);
+  });
 
   if (activeView === 'game') {
     return (
@@ -280,7 +154,7 @@ export default function App() {
 
       {/* Top Bar Contract: Exact 3 Zones balanced for iPad 7 portrait (810px) & landscape (1080px) */}
       <header className="sticky top-0 z-40 bg-[#F8F7F4]/95 backdrop-blur-xs border-b border-[#E6E4DE]">
-        <div className="max-w-6xl mx-auto px-5 sm:px-8 h-16 flex items-center justify-between gap-4 lg:gap-8">
+        <div className="max-w-6xl mx-auto px-5 sm:px-8 min-h-16 py-2 flex items-center justify-between gap-4 lg:gap-8">
           {/* Zone 1: Single text wordmark */}
           <a
             href="#top"

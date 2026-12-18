@@ -23,26 +23,34 @@ html {
 
 html[data-font-scale="large"] body {
   font-size: 18px;
-  line-height: 1.72;
+  line-height: 1.78;
+  letter-spacing: 0.015em;
+  line-break: strict;
 }
 
 html[data-font-scale="large"] #start h1 {
-  font-size: 32px;
+  font-size: 30px;
+  line-height: 1.34;
 }
 
 html[data-font-scale="large"] #start p,
 html[data-font-scale="large"] .steps li,
 html[data-font-scale="large"] .story,
-html[data-font-scale="large"] .li {
+html[data-font-scale="large"] .li,
+html[data-font-scale="large"] .egg-detail {
   font-size: 17px;
-  line-height: 1.8;
+  line-height: 1.82;
 }
 
 html[data-font-scale="large"] .note,
 html[data-font-scale="large"] label.f,
-html[data-font-scale="large"] .steps .sub {
+html[data-font-scale="large"] .steps .sub,
+html[data-font-scale="large"] .banner,
+html[data-font-scale="large"] .warn,
+html[data-font-scale="large"] .crow .o,
+html[data-font-scale="large"] .egg-tip {
   font-size: 15px;
-  line-height: 1.65;
+  line-height: 1.68;
 }
 
 html[data-font-scale="large"] input.t,
@@ -54,7 +62,26 @@ html[data-font-scale="large"] textarea.t {
 
 html[data-font-scale="large"] .msg {
   font-size: 17.5px;
-  line-height: 1.72;
+  line-height: 1.74;
+}
+
+html[data-font-scale="large"] .msg.r,
+html[data-font-scale="large"] .msg.t,
+html[data-font-scale="large"] .msg.b {
+  font-size: 15px;
+  line-height: 1.65;
+}
+
+html[data-font-scale="large"] .msg small,
+html[data-font-scale="large"] .callbar,
+html[data-font-scale="large"] .parts span {
+  font-size: 13px;
+}
+
+html[data-font-scale="large"] .tabs button,
+html[data-font-scale="large"] .top .ttl,
+html[data-font-scale="large"] .als-label {
+  font-size: 16px;
 }
 
 html[data-font-scale="large"] .qa-btn {
@@ -63,17 +90,21 @@ html[data-font-scale="large"] .qa-btn {
   padding: 8px 14px;
 }
 
-html[data-font-scale="large"] .nick-chip {
-  font-size: 15px;
-  min-height: 44px;
+html[data-font-scale="large"] .nick-chip,
+html[data-font-scale="large"] .chip {
+  font-size: 14.5px;
+  min-height: 40px;
 }
 
-html[data-font-scale="large"] .vbtn {
-  font-size: 15.5px;
-  min-height: 54px;
+html[data-font-scale="large"] .veh .code {
+  font-size: 14px;
 }
 
-html[data-font-scale="large"] .vbtn .sub,
+html[data-font-scale="large"] .veh .st,
+html[data-font-scale="large"] .tool {
+  font-size: 12px;
+}
+
 html[data-font-scale="large"] .lb-meta {
   font-size: 14px;
 }
@@ -82,15 +113,14 @@ html[data-font-scale="large"] .lb-name {
   font-size: 17px;
 }
 
-html[data-font-scale="large"] .lb-clear-btn,
-html[data-font-scale="large"] .tool-btn {
+html[data-font-scale="large"] .lb-clear-btn {
   font-size: 14.5px;
-  min-height: 42px;
+  min-height: 44px;
 }
 
 html[data-font-scale="large"] button.btn-p,
 html[data-font-scale="large"] button.btn-s,
-html[data-font-scale="large"] button.btn-d {
+html[data-font-scale="large"] button.btn-r {
   min-height: 48px;
 }
 
