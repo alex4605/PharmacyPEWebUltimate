@@ -22,6 +22,13 @@ import { QuizModal } from './components/QuizModal';
 import { EMS_ARTICLES } from './data/emsArticles';
 
 const PharmacyGameApp = lazy(() => import('./game/PharmacyGameApp'));
+const DispatchGameView = lazy(() => import('./components/DispatchGameView'));
+
+const resolveViewFromHash = (hash: string): 'handbook' | 'game' | 'dispatch' => {
+  if (hash === '#play-game') return 'game';
+  if (hash === '#play-dispatch') return 'dispatch';
+  return 'handbook';
+};
 
 const parseEmsHash = (hash: string): string | null => {
   if (!hash.startsWith('#ems=')) return null;
@@ -73,8 +80,8 @@ const QUICK_TOPICS = [
 ];
 
 export default function App() {
-  const [activeView, setActiveView] = useState<'handbook' | 'game'>(() =>
-    window.location.hash === '#play-game' ? 'game' : 'handbook'
+  const [activeView, setActiveView] = useState<'handbook' | 'game' | 'dispatch'>(
+    () => resolveViewFromHash(window.location.hash)
   );
   const [isQuizOpen, setIsQuizOpen] = useState(false);
   const [openEmsArticleId, setOpenEmsArticleId] = useState<string | null>(() =>
@@ -110,9 +117,23 @@ export default function App() {
     window.scrollTo(0, 0);
   }, []);
 
-  const exitGameView = useCallback(() => {
+  const openDispatchView = useCallback(() => {
+    setMobileMenuOpen(false);
+    setIsQuizOpen(false);
+    setOpenEmsArticleId(null);
+    setActiveView('dispatch');
+    if (window.location.hash !== '#play-dispatch') {
+      window.history.pushState(null, '', '#play-dispatch');
+    }
+    window.scrollTo(0, 0);
+  }, []);
+
+  const exitSubView = useCallback(() => {
     setActiveView('handbook');
-    if (window.location.hash === '#play-game') {
+    if (
+      window.location.hash === '#play-game' ||
+      window.location.hash === '#play-dispatch'
+    ) {
       window.history.replaceState(
         null,
         '',
@@ -125,7 +146,7 @@ export default function App() {
   useEffect(() => {
     const handleHashOrPop = () => {
       const hash = window.location.hash;
-      setActiveView(hash === '#play-game' ? 'game' : 'handbook');
+      setActiveView(resolveViewFromHash(hash));
       setOpenEmsArticleId(parseEmsHash(hash));
     };
     window.addEventListener('hashchange', handleHashOrPop);
@@ -150,7 +171,26 @@ export default function App() {
           </div>
         }
       >
-        <PharmacyGameApp onExitToHandbook={exitGameView} />
+        <PharmacyGameApp onExitToHandbook={exitSubView} />
+      </Suspense>
+    );
+  }
+
+  if (activeView === 'dispatch') {
+    return (
+      <Suspense
+        fallback={
+          <div className="min-h-screen bg-[#0c1320] text-[#e8eef9] flex flex-col items-center justify-center px-6 text-center">
+            <p className="text-xs font-medium tracking-wider text-[#8fa0bd] mb-2">
+              載入互動體驗中
+            </p>
+            <p className="font-serif text-xl font-semibold text-[#ffb020]">
+              正在連線 119 值班派遣台⋯⋯
+            </p>
+          </div>
+        }
+      >
+        <DispatchGameView onExitToHandbook={exitSubView} />
       </Suspense>
     );
   }
@@ -324,7 +364,10 @@ export default function App() {
         </section>
 
         {/* Featured Interactive Game Showcase */}
-        <FeaturedGameShowcase onLaunchGame={openGameView} />
+        <FeaturedGameShowcase
+          onLaunchGame={openGameView}
+          onLaunchDispatch={openDispatchView}
+        />
 
         {/* Main Clinical Sections */}
         <TimingFinderSection onOpenQuiz={() => setIsQuizOpen(true)} />
@@ -336,6 +379,7 @@ export default function App() {
         <EmsJournalSection
           openArticleId={openEmsArticleId}
           onSelectArticle={selectEmsArticle}
+          onLaunchDispatch={openDispatchView}
         />
         <PortfolioAndArchiveSection />
       </main>
@@ -358,6 +402,14 @@ export default function App() {
               className="hover:text-[#161B19] transition-colors cursor-pointer"
             >
               體驗藥局遊戲
+            </button>
+            <span aria-hidden="true">·</span>
+            <button
+              type="button"
+              onClick={openDispatchView}
+              className="hover:text-[#161B19] transition-colors cursor-pointer"
+            >
+              119 派遣模擬器
             </button>
             <span aria-hidden="true">·</span>
             <a href="#top" className="hover:text-[#161B19] transition-colors">

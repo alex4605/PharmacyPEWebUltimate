@@ -577,7 +577,7 @@ function buildDispatchRadio(vehicleIds, caseData, isAls) {
     (sum, id) => sum + (VEHICLE_CREW_SIZE[id] || 2) + (isAls && (id === "91" || id === "92") ? 1 : 0),
     0
   );
-  return `利民 高醫分隊 出動${vehicleIds.length}車${personnelCount}人 由${caseData.squadLeader}帶隊出動`;
+  return `利民 安和分隊 出動${vehicleIds.length}車${personnelCount}人 由${caseData.squadLeader}帶隊出動`;
 }
 
 /**
@@ -672,7 +672,7 @@ function tickCallLoop() {
             "r",
             isAmbulanceOnly(firstWaveVehicles)
               ? `利民 ${firstWaveVehicles.map(getVehicleCode).join("、")} 到達救護現場`
-              : "利民 高醫人車抵達現場 下車察看"
+              : "利民 安和人車抵達現場 下車察看"
           );
           getEl("callNo").textContent = "現場人員已抵達";
           getEl("ff").classList.add("hide");
@@ -683,14 +683,14 @@ function tickCallLoop() {
           session.lostCrewStage = 1;
           appendMessage(
             "r",
-            `利民 ${isAmbulanceOnly(firstWaveVehicles) ? getVehicleCode(firstWaveVehicles[0]) : "高醫人車"} 到達現場查無案件 請再確認地址`
+            `利民 ${isAmbulanceOnly(firstWaveVehicles) ? getVehicleCode(firstWaveVehicles[0]) : "安和人車"} 到達現場查無案件 請再確認地址`
           );
         } else if (session.caseData.id === "c1" && session.entranceSearchStage === 0 && !session.askedKeys.has("entrance")) {
           session.entranceSearchStage = 1;
           session.entranceSearchAtSec = elapsedSec;
           appendMessage(
             "r",
-            `利民 ${isAmbulanceOnly(firstWaveVehicles) ? getVehicleCode(firstWaveVehicles[0]) : "高醫人車"}呼叫 請利民協助確認大廈入口位置 目前沿路搜尋中`
+            `利民 ${isAmbulanceOnly(firstWaveVehicles) ? getVehicleCode(firstWaveVehicles[0]) : "安和人車"}呼叫 請利民協助確認大廈入口位置 目前沿路搜尋中`
           );
           getEl("callNo").textContent = "🔎 尋找大樓入口中";
         } else if (session.entranceSearchStage === 1) {

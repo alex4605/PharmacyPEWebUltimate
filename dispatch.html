@@ -3,11 +3,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>119 派遣模擬器</title>
-<meta name="description" content="急救社上課用 119 派遣模擬器">
-<meta property="og:title" content="119 派遣模擬器">
-<meta property="og:description" content="急救社上課用 119 派遣模擬器">
-<link rel="stylesheet" href="/src/styles/main.css">
+<title>119 派遣模擬器 — 報案與線上衛教互動</title>
+<meta name="description" content="站在 119 電話另一端的互動衛教模擬器：體會派遣流程、地址定位與線上 CPR 引導。">
+<meta property="og:title" content="119 派遣模擬器 — 報案與線上衛教互動">
+<meta property="og:description" content="站在 119 電話另一端的互動衛教模擬器：體會派遣流程、地址定位與線上 CPR 引導。">
+<link rel="stylesheet" href="/src/dispatch/styles/main.css">
 </head>
 <body>
 <div id="app">
@@ -40,7 +40,7 @@
   <section id="console" class="hide">
     <div class="top">
       <span class="logo">119</span>
-      <span class="ttl" id="ttl">高醫分隊 派遣台</span>
+      <span class="ttl" id="ttl">安和分隊 派遣台</span>
       <span class="chip mono" id="prog"></span>
       <button class="btn-s snd-btn" id="snd" type="button" aria-label="鈴聲開關">🔔</button>
       <span class="clk mono" id="clk"></span>
@@ -119,6 +119,6 @@
   </section>
 
 </div>
-<script type="module" src="/src/js/main.js"></script>
+<script type="module" src="/src/dispatch/js/main.js"></script>
 </body>
 </html>

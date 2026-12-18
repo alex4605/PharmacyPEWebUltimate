@@ -351,7 +351,7 @@ export const GENERAL_EASTER_EGGS = [
       "我打的是 119 不是復仇者熱線！拜託派真車過來！"
     ],
     title: "呼叫超級英雄",
-    desc: "你試圖呼叫超人或魔法救災，可惜高醫分隊只有九台車。",
+    desc: "你試圖呼叫超人或魔法救災，可惜安和分隊只有九台車。",
     tip: "善用分隊對應車輛與急救先鋒志願者，才是最可靠的戰力。"
   },
   {
@@ -500,8 +500,8 @@ export function evaluateDispatchEasterEggs(session, waveVehicles, form, isFirstW
         arriveBg: "路人：哇靠！整個高雄的消防車都來了喔？！",
         headTag: "（附帶分隊唱空城計）",
         title: "抄家式總動員",
-        desc: "你把高醫分隊幾乎所有車全派出去，把現場周邊塞到水洩不通。",
-        story: "高醫分隊車庫幾乎傾巢而出，把巷口塞爆，隊部一度唱空城計。",
+        desc: "你把安和分隊幾乎所有車全派出去，把現場周邊塞到水洩不通。",
+        story: "安和分隊車庫幾乎傾巢而出，把巷口塞爆，隊部一度唱空城計。",
         outcome: "過度派遣耗盡分隊量能又堵住巷口，必須留戰力給下件急案。",
         tip: "消防資源有限，派遣應「足夠但不浪費」，保留待命戰力。"
       },
@@ -510,7 +510,7 @@ export function evaluateDispatchEasterEggs(session, waveVehicles, form, isFirstW
   }
 
   if (dispatched.has("B")) {
-    const radioText = form.type !== "water" ? "利民，非水域案派高醫艇，要陸上行舟嗎？" : null;
+    const radioText = form.type !== "water" ? "利民，非水域案派安和艇，要陸上行舟嗎？" : null;
     /** @type {Record<import("./types.js").CaseId, string>} */
     const boatCrewByCase = {
       c1: "喂，拖救生艇到大樓門口了，根本沒淹水啊！",
@@ -528,7 +528,7 @@ export function evaluateDispatchEasterEggs(session, waveVehicles, form, isFirstW
         desc: "你在乾燥的市區案件派出救生艇，讓車隊上演陸上行舟。",
         story: "拖曳式救生艇只能在柏油路旁吹風，成了全區最高回頭率焦點。",
         outcome: "救生艇專用於水域救援，派去陸地案件徒佔牽引車與人力。",
-        tip: "選車前可先點車輛看用途：高醫艇僅用於水域救援。"
+        tip: "選車前可先點車輛看用途：安和艇僅用於水域救援。"
       },
       radioText
     );
@@ -551,7 +551,7 @@ export function evaluateDispatchEasterEggs(session, waveVehicles, form, isFirstW
         desc: "在不需高空外部救援的案件派雲梯車，差點在巷弄卡關。",
         story: "雲梯車到場無處伸展，司機在路人圍觀下苦倒十分鐘才退出巷口。",
         outcome: "雲梯車體積龐大，專用於高樓外部救援，非必要出勤易塞巷道。",
-        tip: "高醫31 雲梯車僅用於高樓外部救生或高空火警。"
+        tip: "安和31 雲梯車僅用於高樓外部救生或高空火警。"
       },
       radioText
     );
@@ -568,7 +568,7 @@ export function evaluateDispatchEasterEggs(session, waveVehicles, form, isFirstW
         desc: "現場毫無火苗，你卻派了滿載十幾噸水的水庫車助陣。",
         story: "水庫車停在路邊毫無用武之地，只能閃燈提供心理安慰。",
         outcome: "水庫車專供大型火警大量水源，非火警出勤白佔重型戰力。",
-        tip: "高醫61 水庫車僅於需大量水源之火警或洗消任務派遣。"
+        tip: "安和61 水庫車僅於需大量水源之火警或洗消任務派遣。"
       },
       radioText
     );
@@ -584,7 +584,7 @@ export function evaluateDispatchEasterEggs(session, waveVehicles, form, isFirstW
         desc: "第一梯次只派載人警備車，隊員到場無擔架也無器材。",
         story: "警備車人員到場兩手空空，只能先口頭安撫、苦等主力支援。",
         outcome: "警備車僅作人力支援，無法取代救護車或消防救助車輛。",
-        tip: "高醫警僅為支援車，切勿單獨取代 91/92 或 12/16/71。"
+        tip: "安和警僅為支援車，切勿單獨取代 91/92 或 12/16/71。"
       },
       "利民，第一梯只派警備車？沒擔架也沒器材耶！"
     );
@@ -668,7 +668,7 @@ export function evaluateDispatchEasterEggs(session, waveVehicles, form, isFirstW
   if (
     address &&
     !isAddressMatch(session.caseData, address) &&
-    /火星|月球|太空|外星|地獄|天堂|陰間|我家|你家|不知道|隨便|^無$|沒有|總統府|白宮|霍格華茲|木葉|高醫操場|學校|測試|test|abc|^123|87|哈哈|笑死|救命/i.test(
+    /火星|月球|太空|外星|地獄|天堂|陰間|我家|你家|不知道|隨便|^無$|沒有|總統府|白宮|霍格華茲|木葉|學校操場|學校|測試|test|abc|^123|87|哈哈|笑死|救命/i.test(
       address
     )
   ) {
@@ -717,7 +717,7 @@ export function getEasterEggBadge(allEggs) {
   if (!allEggs.length) return null;
   /** @param {string} id */
   const has = (id) => allEggs.some((egg) => egg.id === id);
-  if (has("veh_all9")) return "🥚 隱藏稱號：高醫分隊抄家總指揮";
+  if (has("veh_all9")) return "🥚 隱藏稱號：安和分隊抄家總指揮";
   if (has("veh_boat")) return "🥚 隱藏稱號：三民區陸上行舟設計師";
   if (["c3_folk", "c3_shock", "c3_feed", "c2_pull_helmet", "c2_bone", "c1_pry", "c1_jump"].some(has)) {
     return "🥚 隱藏稱號：偏方與危險操作測試員";

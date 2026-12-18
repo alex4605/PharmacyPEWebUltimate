@@ -18,11 +18,13 @@ import {
 interface EmsJournalSectionProps {
   openArticleId: string | null;
   onSelectArticle: (id: string | null) => void;
+  onLaunchDispatch: () => void;
 }
 
 export function EmsJournalSection({
   openArticleId,
   onSelectArticle,
+  onLaunchDispatch,
 }: EmsJournalSectionProps) {
   const [filter, setFilter] = useState<'all' | EmsArticleKind>('all');
   const [copiedArticleId, setCopiedArticleId] = useState<string | null>(null);
@@ -214,6 +216,29 @@ export function EmsJournalSection({
               </div>
             </article>
           ))}
+        </div>
+
+        {/* Cross-link to Interactive 119 Dispatch Simulator */}
+        <div className="mt-8 bg-white border border-[#E6E4DE] rounded-xl p-6 sm:p-7 flex flex-col md:flex-row md:items-center justify-between gap-6">
+          <div className="max-w-2xl">
+            <p className="text-xs font-medium tracking-wider text-[#14533C] mb-1.5">
+              延伸閱讀體驗 · 從救護現場換位思考 119 派遣端
+            </p>
+            <h3 className="font-serif text-xl sm:text-2xl font-semibold text-[#161B19] mb-2">
+              想體會 119 報案電話另一端怎麼分秒必爭嗎？
+            </h3>
+            <p className="text-sm leading-[1.8] text-[#525C58]">
+              在《119 派遣模擬器》親手接聽電梯受困、機車車禍與內科 OHCA 三通報案電話，體會為什麼 119 總先追問地點與呼吸狀態，並實際操作手機定位、110 BPM 節拍器與急救先鋒調度。
+            </p>
+          </div>
+          <button
+            type="button"
+            onClick={onLaunchDispatch}
+            className="inline-flex items-center justify-center gap-2 px-5 py-3 text-sm font-semibold bg-[#14533C] text-white rounded-lg hover:bg-[#0F3F2D] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+          >
+            <Stethoscope className="w-4 h-4" aria-hidden="true" />
+            <span>啟動《119 派遣模擬器》</span>
+          </button>
         </div>
       </div>
 

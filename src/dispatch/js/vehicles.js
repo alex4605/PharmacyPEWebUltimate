@@ -3,15 +3,15 @@
 
 /** @type {readonly import("./types.js").VehicleSpec[]} */
 export const VEHICLES = [
-  { id: "12", code: "高醫12", name: "消防車", purpose: "通用消防勤務", iconKey: "engine" },
-  { id: "16", code: "高醫16", name: "小型消防車", purpose: "狹小巷弄通用消防勤務", iconKey: "small" },
-  { id: "31", code: "高醫31", name: "雲梯車", purpose: "高處救援", iconKey: "ladder" },
-  { id: "61", code: "高醫61", name: "水庫車", purpose: "大量水源支援", iconKey: "tank" },
-  { id: "71", code: "高醫71", name: "救助器材車", purpose: "救助與破壞勤務", iconKey: "rescue" },
-  { id: "91", code: "高醫91", name: "救護車", purpose: "傷病患救護", iconKey: "amb" },
-  { id: "92", code: "高醫92", name: "救護車", purpose: "傷病患救護", iconKey: "amb" },
-  { id: "P", code: "高醫警", name: "警備車", purpose: "人員支援", iconKey: "cmd" },
-  { id: "B", code: "高醫艇", name: "拖曳式救生艇", purpose: "水域救援", iconKey: "boat" }
+  { id: "12", code: "安和12", name: "消防車", purpose: "通用消防勤務", iconKey: "engine" },
+  { id: "16", code: "安和16", name: "小型消防車", purpose: "狹小巷弄通用消防勤務", iconKey: "small" },
+  { id: "31", code: "安和31", name: "雲梯車", purpose: "高處救援", iconKey: "ladder" },
+  { id: "61", code: "安和61", name: "水庫車", purpose: "大量水源支援", iconKey: "tank" },
+  { id: "71", code: "安和71", name: "救助器材車", purpose: "救助與破壞勤務", iconKey: "rescue" },
+  { id: "91", code: "安和91", name: "救護車", purpose: "傷病患救護", iconKey: "amb" },
+  { id: "92", code: "安和92", name: "救護車", purpose: "傷病患救護", iconKey: "amb" },
+  { id: "P", code: "安和警", name: "警備車", purpose: "人員支援", iconKey: "cmd" },
+  { id: "B", code: "安和艇", name: "拖曳式救生艇", purpose: "水域救援", iconKey: "boat" }
 ];
 
 /** @type {Readonly<Record<import("./types.js").VehicleId, number>>} */
@@ -41,7 +41,7 @@ export const INCIDENT_TYPES = {
 const VEHICLE_BY_ID = new Map(VEHICLES.map((vehicle) => [vehicle.id, vehicle]));
 
 /**
- * 依車輛代號取得顯示呼號（例如 "91" → "高醫91"）
+ * 依車輛代號取得顯示呼號（例如 "91" → "安和91"）
  * @param {string} id
  * @returns {string}
  */

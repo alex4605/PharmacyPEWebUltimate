@@ -1,8 +1,8 @@
 // @ts-check
 import assert from "node:assert/strict";
 import test from "node:test";
-import { CASES } from "../src/js/cases.js";
-import { buildScriptedReply, matchCaseTopics } from "../src/js/dialogue.js";
+import { CASES } from "../src/dispatch/js/cases.js";
+import { buildScriptedReply, matchCaseTopics } from "../src/dispatch/js/dialogue.js";
 import {
   CASE_EASTER_EGGS,
   evaluateDispatchEasterEggs,
@@ -10,21 +10,21 @@ import {
   getSortedEasterEggs,
   matchChatEasterEgg,
   VOLUNTEER_EGG_LINES
-} from "../src/js/easterEggs.js";
+} from "../src/dispatch/js/easterEggs.js";
 import {
   calculateShiftSummary,
   calculateTimeScore,
   gradeCall,
   gradeNoDispatch,
   isValidSavedShift
-} from "../src/js/grading.js";
-import { formatDuration, isAddressMatch, isAmbulanceOnly, toHalfWidthDigits } from "../src/js/utils.js";
+} from "../src/dispatch/js/grading.js";
+import { formatDuration, isAddressMatch, isAmbulanceOnly, toHalfWidthDigits } from "../src/dispatch/js/utils.js";
 
 /**
  * 建立測試用通話工作階段
- * @param {import("../src/js/types.js").CaseId} caseId
- * @param {Partial<import("../src/js/types.js").CallSession>} [overrides]
- * @returns {import("../src/js/types.js").CallSession}
+ * @param {import("../src/dispatch/js/types.js").CaseId} caseId
+ * @param {Partial<import("../src/dispatch/js/types.js").CallSession>} [overrides]
+ * @returns {import("../src/dispatch/js/types.js").CallSession}
  */
 function createMockSession(caseId, overrides = {}) {
   const caseData = CASES.find((item) => item.id === caseId);
@@ -149,7 +149,7 @@ test("彩蛋文案：手機閱讀長度上限與子句否定詞保護", () => {
 });
 
 test("寫實兩階段派遣彩蛋：出門僅對單面矛盾覆誦、到場才吐槽實況落差", () => {
-  /** @type {import("../src/js/types.js").VehicleId[]} */
+  /** @type {import("../src/dispatch/js/types.js").VehicleId[]} */
   const land8 = ["91", "92", "12", "16", "31", "61", "71", "P"];
 
   // 選火災＋8 台陸地車：出門不劇透，到場才吐槽沒起火且塞爆
@@ -213,7 +213,7 @@ test("寫實兩階段派遣彩蛋：出門僅對單面矛盾覆誦、到場才�
     false
   );
   assert.equal(dryBoatRadios.length, 1);
-  assert.match(dryBoatRadios[0], /高醫艇/);
+  assert.match(dryBoatRadios[0], /安和艇/);
 });
 
 test("計分引擎：滿分案例、OHCA 提前掛斷扣分、未派車秒掛與存檔驗證", () => {
