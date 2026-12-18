@@ -294,7 +294,7 @@ export function HpvSdmSection() {
                     <div className="aspect-video w-full rounded-lg overflow-hidden border border-[#E6E4DE] bg-[#161B19]">
                       <iframe
                         title="HPV 疫苗簡介影片"
-                        src="https://www.youtube.com/embed/0Nem75F1M_o?autoplay=1"
+                        src="https://www.youtube-nocookie.com/embed/0Nem75F1M_o?autoplay=1"
                         className="w-full h-full"
                         referrerPolicy="strict-origin-when-cross-origin"
                         allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"

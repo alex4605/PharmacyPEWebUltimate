@@ -32,6 +32,7 @@ export default function DispatchGameView({
       <iframe
         src={`${import.meta.env.BASE_URL}dispatch.html`}
         title="119 派遣模擬器互動體驗"
+        referrerPolicy="no-referrer"
         className="w-full flex-1 border-0 bg-[#0c1320]"
       />
     </div>
