@@ -23,11 +23,16 @@
       </div>
       <div class="start-cards">
         <div class="card">
-          <h3>值班簽到</h3>
-          <label class="f" for="nm">姓名或暱稱（會顯示在結算畫面上）</label>
-          <input class="t" id="nm" maxlength="20" placeholder="例如：王小明" autocomplete="off">
+          <h3>值班簽到（免填姓名可直接玩）</h3>
+          <label class="f" for="nm">值班代號或暱稱（選填，留空將自動使用預設代號）</label>
+          <input class="t" id="nm" maxlength="20" placeholder="留空將以「候藥值班員」直接開始" autocomplete="off">
+          <div class="nick-presets" role="group" aria-label="快速選取預設代號">
+            <button class="nick-chip" type="button" data-nick="候藥值班員">候藥值班員</button>
+            <button class="nick-chip" type="button" data-nick="熱心市民">熱心市民</button>
+            <button class="nick-chip" type="button" data-nick="社區守護者">社區守護者</button>
+          </div>
           <div class="spacer"></div>
-          <button class="btn-p" id="go" type="button">開始值班</button>
+          <button class="btn-p" id="go" type="button">直接開始值班</button>
         </div>
         <div class="card">
           <h3>操作說明</h3>
@@ -39,6 +44,7 @@
           </ol>
         </div>
       </div>
+      <div id="startLb"></div>
     </div>
   </section>
 

@@ -162,8 +162,8 @@ export const Act3Dispensing = memo(function Act3Dispensing({
 
   return (
     <div className="space-y-3.5 animate-stage-fade">
-      {/* 1. Compact Pinned Rx Strip (Mobile) */}
-      <section className="lg:hidden rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-paper)] px-3.5 py-2.5">
+      {/* 1. Compact Pinned Rx Strip (Mobile only — iPad 7 md+ shows sticky PrescriptionCard on left) */}
+      <section className="md:hidden rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-paper)] px-3.5 py-2.5">
         <div className="flex items-center justify-between gap-2 text-xs font-bold text-[var(--accent-primary)] mb-1.5">
           <span className="flex items-center gap-1.5">
             <FileText className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
@@ -296,7 +296,7 @@ export const Act3Dispensing = memo(function Act3Dispensing({
                   onClick={() => openDrawer(drug.id)}
                   className="min-w-0 flex-1 text-left py-1 hover:opacity-80"
                 >
-                  <span className="text-[17px] font-bold text-[var(--text-primary)]">
+                  <span className="text-base font-bold text-[var(--text-primary)]">
                     {drug.name}{' '}
                     <span className="font-mono-num text-[var(--accent-primary)]">
                       {drug.strength}
@@ -340,7 +340,7 @@ export const Act3Dispensing = memo(function Act3Dispensing({
           onClick={closeDrawerCancel}
         >
           <div
-            className="animate-sheet-up w-full sm:max-w-lg rounded-t-3xl sm:rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] overflow-hidden shadow-xl max-h-[92dvh] flex flex-col"
+            className="animate-sheet-up w-full sm:max-w-lg md:max-w-xl rounded-t-3xl sm:rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] overflow-hidden shadow-xl max-h-[92dvh] flex flex-col"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="sm:hidden pt-3 pb-1 flex justify-center shrink-0">
@@ -407,7 +407,7 @@ export const Act3Dispensing = memo(function Act3Dispensing({
                 {prescriptionItems.map((item) => (
                   <div
                     key={item.targetDrugId}
-                    className="inline-flex items-baseline gap-1.5 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-2.5 py-1 text-xs sm:text-[15px]"
+                    className="inline-flex items-baseline gap-1.5 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-2.5 py-1 text-xs sm:text-sm"
                   >
                     <span className="font-bold text-[var(--text-primary)]">
                       {item.displayName}{' '}

@@ -1,10 +1,14 @@
 import { ArrowLeft, ArrowRight, BookOpen, Flame, ShieldCheck } from 'lucide-react';
 import { ENDING_ORDER, GAME_ASSETS, INITIAL_STATS } from '../data/storyScript';
 import { GameMode, UnlockedAlmanac } from '../types/game';
+import { PharmacyLeaderboardEntry } from '../utils/leaderboard';
 import { IllustrationImage } from './IllustrationImage';
+import { LocalLeaderboardCard } from './LocalLeaderboardCard';
 
 interface TitleMenuProps {
   almanac: UnlockedAlmanac;
+  leaderboard: PharmacyLeaderboardEntry[];
+  onClearLeaderboard: () => void;
   onStartMode: (mode: GameMode) => void;
   onOpenAlmanac: () => void;
   onExitToHandbook?: () => void;
@@ -12,6 +16,8 @@ interface TitleMenuProps {
 
 export function TitleMenu({
   almanac,
+  leaderboard,
+  onClearLeaderboard,
   onStartMode,
   onOpenAlmanac,
   onExitToHandbook,
@@ -23,7 +29,7 @@ export function TitleMenu({
     <div className="min-h-[100dvh] bg-[var(--bg-canvas)] text-[var(--text-primary)] flex flex-col">
       {/* Subtle Pharmacy Top Bar */}
       <header className="w-full border-b border-[var(--border-subtle)] bg-[var(--bg-surface)]/85 backdrop-blur-sm">
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 min-h-[56px] py-1.5 flex items-center justify-between gap-4">
+        <div className="max-w-6xl mx-auto px-4 sm:px-6 min-h-[54px] py-1.5 flex items-center justify-between gap-4">
           <div className="flex items-center gap-3 min-w-0">
             {onExitToHandbook && (
               <button
@@ -54,7 +60,7 @@ export function TitleMenu({
           <button
             type="button"
             onClick={onOpenAlmanac}
-            className="min-h-[44px] px-3.5 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] hover:bg-[var(--bg-muted)] text-xs sm:text-sm font-medium text-[var(--text-primary)] transition-colors flex items-center gap-1.5 whitespace-nowrap shrink-0"
+            className="min-h-[44px] px-3.5 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] hover:bg-[var(--bg-muted)] text-xs sm:text-sm font-medium text-[var(--text-primary)] transition-colors flex items-center gap-1.5 whitespace-nowrap shrink-0 cursor-pointer"
           >
             <BookOpen className="w-4 h-4 text-[var(--accent-primary)] shrink-0" aria-hidden="true" />
             <span>
@@ -64,21 +70,22 @@ export function TitleMenu({
         </div>
       </header>
 
-      <main className="flex-1 w-full max-w-6xl mx-auto px-4 sm:px-6 py-4 sm:py-6 lg:py-6 xl:py-10 flex flex-col justify-center">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 lg:gap-7 items-stretch">
+      <main className="flex-1 w-full max-w-6xl mx-auto px-4 sm:px-6 py-4 sm:py-6 flex flex-col justify-center gap-5">
+        {/* iPad 7 Portrait (810px) & Landscape (1080px) Side-by-Side Split */}
+        <div className="grid grid-cols-1 md:grid-cols-12 gap-4 md:gap-5 lg:gap-7 items-stretch">
           {/* Left: Pharmacist-POV Interior Hero Illustration */}
-          <div className="lg:col-span-7 flex flex-col">
-            <div className="mb-2.5 space-y-0.5 lg:hidden">
+          <div className="md:col-span-6 lg:col-span-7 flex flex-col">
+            <div className="mb-2.5 space-y-0.5 md:hidden">
               <p className="text-xs font-medium text-[var(--accent-primary)]">
                 社區藥局體驗小遊戲 · 全程靜音 · 約 3 分鐘
               </p>
-              <h1 className="text-[26px] font-bold tracking-tight text-[var(--text-primary)] leading-tight">
+              <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-[var(--text-primary)] leading-tight">
                 到你手上之前
               </h1>
             </div>
 
             <figure className="relative flex-1 rounded-2xl overflow-hidden border border-[var(--border-subtle)] bg-[var(--bg-surface)] flex flex-col">
-              <div className="relative aspect-[16/9] lg:aspect-auto lg:flex-1 w-full overflow-hidden">
+              <div className="relative aspect-[16/9] md:aspect-auto md:flex-1 w-full overflow-hidden min-h-[220px]">
                 <IllustrationImage
                   src={GAME_ASSETS.pharmacyWarm}
                   alt="從社區藥局調劑櫃檯內往外看的早晨室內場景"
@@ -86,7 +93,6 @@ export function TitleMenu({
                   fallbackLabel="社區藥局早班調劑台"
                   priority={true}
                 />
-                {/* Measured contrast scrim for ambient scene caption */}
                 <div className="pointer-events-none absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-black/75 via-black/35 to-transparent" />
                 <figcaption className="absolute inset-x-0 bottom-0 px-4 py-3 text-white flex items-end justify-between gap-3">
                   <div>
@@ -106,26 +112,24 @@ export function TitleMenu({
             </figure>
           </div>
 
-          {/* Right: Mobile-First Primary Start Card + Editorial Story Brief */}
-          <div className="lg:col-span-5 flex flex-col justify-between gap-4 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-4 sm:p-7">
-            {/* Story & 3-Step Preview (below CTA on mobile for above-the-fold play, top on desktop) */}
-            <div className="order-2 lg:order-1 space-y-4 pt-4 border-t border-[var(--border-subtle)] lg:pt-0 lg:border-t-0">
-              <div className="hidden lg:block space-y-1.5">
+          {/* Right: Start Card + Editorial Story Brief */}
+          <div className="md:col-span-6 lg:col-span-5 flex flex-col justify-between gap-4 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-4 sm:p-6">
+            <div className="order-2 md:order-1 space-y-3.5 pt-4 border-t border-[var(--border-subtle)] md:pt-0 md:border-t-0">
+              <div className="hidden md:block space-y-1">
                 <p className="text-xs font-medium text-[var(--accent-primary)]">
                   第一人稱藥師體驗 · 全程靜音 · 約 3 分鐘
                 </p>
-                <h1 className="text-4xl font-bold tracking-tight text-[var(--text-primary)] leading-tight">
+                <h1 className="text-3xl lg:text-4xl font-bold tracking-tight text-[var(--text-primary)] leading-tight">
                   到你手上之前
                 </h1>
               </div>
 
-              <p className="text-[17px] text-[var(--text-secondary)] leading-relaxed">
+              <p className="text-sm sm:text-base text-[var(--text-secondary)] leading-relaxed">
                 走進台灣街角社區藥局的櫃檯後方當一天藥師，從開門叫貨、在長得很像的藥盒間細心數藥，到多問兩句替鄰居把關用藥安全。
               </p>
 
-              {/* Clean unboxed 3-step preview list */}
-              <div className="pt-3 border-t border-[var(--border-subtle)] space-y-2.5">
-                <div className="flex items-start gap-3 text-sm">
+              <div className="pt-3 border-t border-[var(--border-subtle)] space-y-2">
+                <div className="flex items-start gap-2.5 text-sm">
                   <span className="font-mono-num font-bold text-[var(--accent-primary)] shrink-0 mt-0.5">
                     01
                   </span>
@@ -133,7 +137,7 @@ export function TitleMenu({
                     <strong>決定備貨</strong>：現金有限，叫太少怕缺藥、囤太多怕沒錢周轉。
                   </p>
                 </div>
-                <div className="flex items-start gap-3 text-sm">
+                <div className="flex items-start gap-2.5 text-sm">
                   <span className="font-mono-num font-bold text-[var(--accent-primary)] shrink-0 mt-0.5">
                     02
                   </span>
@@ -141,7 +145,7 @@ export function TitleMenu({
                     <strong>親手數藥</strong>：看清劑量與每排顆數，在倒數計時內一顆不差配齊。
                   </p>
                 </div>
-                <div className="flex items-start gap-3 text-sm">
+                <div className="flex items-start gap-2.5 text-sm">
                   <span className="font-mono-num font-bold text-[var(--accent-primary)] shrink-0 mt-0.5">
                     03
                   </span>
@@ -152,8 +156,7 @@ export function TitleMenu({
               </div>
             </div>
 
-            {/* Primary Action Block (first on mobile so CTA sits in first viewport, bottom on desktop) */}
-            <div className="order-1 lg:order-2 space-y-2.5 lg:pt-3 lg:border-t lg:border-[var(--border-subtle)]">
+            <div className="order-1 md:order-2 space-y-2.5 md:pt-3 md:border-t md:border-[var(--border-subtle)]">
               <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1 text-xs sm:text-sm">
                 <span className="font-medium text-[var(--accent-primary)] flex items-center gap-1.5 whitespace-nowrap">
                   <ShieldCheck className="w-4 h-4 shrink-0" aria-hidden="true" />
@@ -162,14 +165,14 @@ export function TitleMenu({
                   </span>
                 </span>
                 <span className="text-xs text-[var(--text-secondary)] whitespace-nowrap">
-                  {hardUnlocked ? '藥局幕後篇 (困難版) 已解鎖' : '破關解鎖藥局幕後篇 (困難版)'}
+                  {hardUnlocked ? '困難版已解鎖' : '破關解鎖困難版'}
                 </span>
               </div>
 
               <button
                 type="button"
                 onClick={() => onStartMode('normal')}
-                className="w-full min-h-[52px] px-5 py-3.5 rounded-xl bg-[var(--accent-primary)] hover:bg-[var(--accent-primary-hover)] active:scale-[0.99] text-white text-base font-bold transition-all flex items-center justify-center gap-2 whitespace-nowrap shadow-sm"
+                className="w-full min-h-[52px] px-5 py-3.5 rounded-xl bg-[var(--accent-primary)] hover:bg-[var(--accent-primary-hover)] active:scale-[0.99] text-white text-base font-bold transition-all flex items-center justify-center gap-2 whitespace-nowrap shadow-sm cursor-pointer"
               >
                 <span>{hardUnlocked ? '開始上班（普通模式）' : '開始上班'}</span>
                 <ArrowRight className="w-4 h-4 shrink-0" aria-hidden="true" />
@@ -179,7 +182,7 @@ export function TitleMenu({
                 <button
                   type="button"
                   onClick={() => onStartMode('hard')}
-                  className="w-full min-h-[48px] px-5 py-3 rounded-xl border border-[#D8B4AE] bg-[#FAF6F5] hover:bg-[#F5EBE9] active:scale-[0.99] text-[#B44535] text-sm sm:text-base font-bold transition-all flex items-center justify-center gap-2 whitespace-nowrap"
+                  className="w-full min-h-[48px] px-5 py-3 rounded-xl border border-[#D8B4AE] bg-[#FAF6F5] hover:bg-[#F5EBE9] active:scale-[0.99] text-[#B44535] text-sm sm:text-base font-bold transition-all flex items-center justify-center gap-2 whitespace-nowrap cursor-pointer"
                 >
                   <Flame className="w-4 h-4 shrink-0" aria-hidden="true" />
                   <span>直接挑戰藥局幕後篇 (困難版)</span>
@@ -188,11 +191,18 @@ export function TitleMenu({
               )}
 
               <p className="text-xs text-[var(--text-secondary)]/90 leading-relaxed pt-0.5">
-                ※ 本遊戲內的藥品名稱、規格與交互作用情境皆為衛教模擬虛構，實際用藥與併用安全請諮詢您的醫師或藥師。
+                ※ 本遊戲內的藥品名稱、規格與交互作用情境皆為衛教模擬虛構，實際用藥安全請諮詢您的醫師或藥師。
               </p>
             </div>
           </div>
         </div>
+
+        {/* Local Device Leaderboard */}
+        <LocalLeaderboardCard
+          entries={leaderboard}
+          onClear={onClearLeaderboard}
+          compact={true}
+        />
       </main>
     </div>
   );

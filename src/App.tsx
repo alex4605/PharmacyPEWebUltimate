@@ -384,11 +384,11 @@ export default function App() {
                   <p className="text-xs font-medium tracking-wider text-[#14533C] mb-3.5">
                     藥局候藥櫃檯自助站 · 居家用藥速查與互動衛教
                   </p>
-                  <h1 className="font-serif text-4xl sm:text-[42px] xl:text-[46px] font-semibold tracking-tight text-[#161B19] leading-[1.2] mb-4">
+                  <h1 className="font-serif text-3xl sm:text-4xl xl:text-5xl font-semibold tracking-tight text-[#161B19] leading-[1.24] mb-4">
                     領藥空檔，先查清楚怎麼吃藥，也能玩 3 分鐘藥局遊戲
                   </h1>
                   <p className="text-base leading-[1.85] text-[#525C58] max-w-xl mb-6">
-                    專為社區藥局櫃檯平板與居家親友設計：快速查詢藥品早晚吃法、止痛藥安全劑量與無痛傷口照護，還能在候藥時親手體驗社區藥局調劑與 119 線上派遣模擬。
+                    專為社區藥局櫃檯平板與居家親友設計：快速查詢藥品早晚吃法、止痛藥安全劑量與居家傷口照護，還能在候藥時親手體驗社區藥局調劑與 119 線上派遣模擬。
                   </p>
                 </div>
 

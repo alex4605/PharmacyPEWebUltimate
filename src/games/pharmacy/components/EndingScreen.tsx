@@ -24,7 +24,9 @@ import {
   INITIAL_STATS,
 } from '../data/storyScript';
 import { CoreStats, EndingId, GameFlags, GameMode, UnlockedAlmanac } from '../types/game';
+import { PharmacyLeaderboardEntry } from '../utils/leaderboard';
 import { IllustrationImage } from './IllustrationImage';
+import { LocalLeaderboardCard } from './LocalLeaderboardCard';
 
 interface EndingScreenProps {
   mode: GameMode;
@@ -32,6 +34,10 @@ interface EndingScreenProps {
   stats: CoreStats;
   flags: GameFlags;
   almanac: UnlockedAlmanac;
+  leaderboard: PharmacyLeaderboardEntry[];
+  currentEntryId?: string | null;
+  currentRank?: number | null;
+  onClearLeaderboard: () => void;
   onReplaySameMode: () => void;
   onSwitchMode: (nextMode: GameMode) => void;
   onOpenAlmanac: () => void;
@@ -45,6 +51,10 @@ export function EndingScreen({
   stats,
   flags,
   almanac,
+  leaderboard,
+  currentEntryId,
+  currentRank,
+  onClearLeaderboard,
   onReplaySameMode,
   onSwitchMode,
   onOpenAlmanac,
@@ -173,7 +183,7 @@ export function EndingScreen({
                   )}
                 </div>
 
-                <p className="text-[17px] text-[var(--text-secondary)] leading-relaxed">
+                <p className="text-base text-[var(--text-secondary)] leading-relaxed">
                   {flags.endingReason ?? summary}
                 </p>
 
@@ -369,7 +379,7 @@ export function EndingScreen({
             <Info className="w-4 h-4 shrink-0" aria-hidden="true" />
             <h2 className="text-base sm:text-lg font-bold">{ending.knowledgeTitle}</h2>
           </div>
-          <p className="text-[17px] text-[var(--text-primary)]/90 leading-[1.75]">
+          <p className="text-base text-[var(--text-primary)]/90 leading-[1.75]">
             {ending.knowledgeBody}
           </p>
           <p className="text-xs text-[var(--text-secondary)] pt-2.5 receipt-divider">
@@ -377,10 +387,18 @@ export function EndingScreen({
           </p>
         </section>
 
+        {/* 4.5 Local Device Leaderboard */}
+        <LocalLeaderboardCard
+          entries={leaderboard}
+          currentEntryId={currentEntryId}
+          currentRank={currentRank}
+          onClear={onClearLeaderboard}
+        />
+
         {/* 5. Replay, Share & Navigation Actions */}
         <div
           className={`grid grid-cols-1 gap-2.5 ${
-            mode === 'hard' ? 'sm:grid-cols-2 lg:grid-cols-5' : 'sm:grid-cols-2 lg:grid-cols-4'
+            mode === 'hard' ? 'sm:grid-cols-2 md:grid-cols-5' : 'sm:grid-cols-2 md:grid-cols-4'
           }`}
         >
           <button

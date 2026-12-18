@@ -11,7 +11,7 @@ const SECTION_ANCHORS = [
   { href: '#top', label: '候藥首頁' },
   { href: '#pharmacy-game', label: '互動衛教模擬' },
   { href: '#timing', label: '01 用藥時間速查' },
-  { href: '#wound-care', label: '02 無痛傷口照護' },
+  { href: '#wound-care', label: '02 居家傷口照護' },
   { href: '#safety', label: '03 劑量與衛教單張' },
   { href: '#hpv-sdm', label: '04 HPV 共享決策' },
   { href: '#archive-hub', label: '05 救護筆記與作品' },

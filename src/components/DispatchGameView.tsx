@@ -9,12 +9,12 @@ export default function DispatchGameView({
 }: DispatchGameViewProps) {
   return (
     <div className="h-[100dvh] w-full flex flex-col bg-[#0c1320] text-[#e8eef9]">
-      <header className="min-h-[54px] px-4 sm:px-6 py-1.5 pt-[max(0.375rem,env(safe-area-inset-top))] bg-[#0a101b] border-b border-[#2a3854] flex items-center justify-between gap-4 shrink-0">
+      <header className="min-h-[48px] lg:min-h-[46px] px-4 sm:px-6 py-1 pt-[max(0.25rem,env(safe-area-inset-top))] bg-[#0a101b] border-b border-[#2a3854] flex items-center justify-between gap-4 shrink-0">
         <div className="flex items-center gap-3 min-w-0">
           <button
             type="button"
             onClick={onExitToHandbook}
-            className="min-h-[44px] inline-flex items-center gap-1.5 px-3.5 py-2 text-xs sm:text-sm font-medium text-[#e8eef9] bg-[#141d2e] border border-[#2a3854] rounded-lg hover:border-[#ffb020] hover:text-[#ffb020] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+            className="min-h-[40px] inline-flex items-center gap-1.5 px-3 py-1.5 text-xs sm:text-sm font-medium text-[#e8eef9] bg-[#141d2e] border border-[#2a3854] rounded-lg hover:border-[#ffb020] hover:text-[#ffb020] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
           >
             <ArrowLeft className="w-4 h-4" aria-hidden="true" />
             <span>回到藥學衛教手札</span>

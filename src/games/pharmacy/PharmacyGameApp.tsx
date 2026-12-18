@@ -16,6 +16,7 @@ import {
   DISPENSE_CAPITAL_COST,
   DISPENSING_TIME_LIMIT_BY_MODE,
   DRUG_CATALOG_BY_MODE,
+  ENDINGS,
   GAME_ASSETS,
   getDispenseIncomeByPlan,
   HARD_BULK_CASH_FLOOR,
@@ -57,6 +58,12 @@ import {
   saveAlmanac,
   validateTrayAgainstRx,
 } from './utils/pharmacy';
+import {
+  clearPharmacyLeaderboard,
+  loadPharmacyLeaderboard,
+  PharmacyLeaderboardEntry,
+  recordPharmacyRun,
+} from './utils/leaderboard';
 
 const IDLE_RETURN_MS = 120_000;
 
@@ -195,6 +202,9 @@ export default function PharmacyGameApp({ onExitToHandbook }: PharmacyGameAppPro
 
   const [almanac, setAlmanac] = useState<UnlockedAlmanac>(loadAlmanac);
   const [almanacOpen, setAlmanacOpen] = useState(false);
+  const [leaderboard, setLeaderboard] = useState<PharmacyLeaderboardEntry[]>(loadPharmacyLeaderboard);
+  const [latestRunId, setLatestRunId] = useState<string | null>(null);
+  const [latestRunRank, setLatestRunRank] = useState<number | null>(null);
 
   const deltaCounterRef = useRef(0);
   const statsRef = useRef(stats);
@@ -234,6 +244,7 @@ export default function PharmacyGameApp({ onExitToHandbook }: PharmacyGameAppPro
       setTimerActive(false);
       setIsPaused(false);
       setConfirmReturnOpen(false);
+      const resolvedStats = finalStatsOverride ?? statsRef.current;
       if (finalStatsOverride) {
         statsRef.current = finalStatsOverride;
         setStats(finalStatsOverride);
@@ -241,6 +252,13 @@ export default function PharmacyGameApp({ onExitToHandbook }: PharmacyGameAppPro
       if (extraFlags) {
         setFlags((prev) => ({ ...prev, ...extraFlags }));
       }
+      const endingMeta = ENDINGS[id];
+      const endingTitle =
+        currentMode === 'normal' ? endingMeta.titleNormal : endingMeta.titleHard;
+      const recorded = recordPharmacyRun(currentMode, id, endingTitle, resolvedStats);
+      setLeaderboard(recorded.entries);
+      setLatestRunId(recorded.entryId);
+      setLatestRunRank(recorded.rank);
       setEndingId(id);
       setScreen('ENDING');
       unlockEnding(id, currentMode);
@@ -248,6 +266,13 @@ export default function PharmacyGameApp({ onExitToHandbook }: PharmacyGameAppPro
     },
     [unlockEnding]
   );
+
+  const handleClearLeaderboard = useCallback(() => {
+    clearPharmacyLeaderboard();
+    setLeaderboard([]);
+    setLatestRunId(null);
+    setLatestRunRank(null);
+  }, []);
 
   // Auto-pause when patient locks phone, switches apps, or gets called to the counter
   useEffect(() => {
@@ -815,6 +840,8 @@ export default function PharmacyGameApp({ onExitToHandbook }: PharmacyGameAppPro
       {screen === 'MENU' && (
         <TitleMenu
           almanac={almanac}
+          leaderboard={leaderboard}
+          onClearLeaderboard={handleClearLeaderboard}
           onStartMode={(selected) => startGame(selected, false, selected === 'hard')}
           onOpenAlmanac={() => setAlmanacOpen(true)}
           onExitToHandbook={onExitToHandbook}
@@ -839,17 +866,17 @@ export default function PharmacyGameApp({ onExitToHandbook }: PharmacyGameAppPro
             onReturnMenu={handleRequestReturnMenu}
           />
 
-          <main className="flex-1 w-full max-w-6xl mx-auto px-3.5 sm:px-6 py-4 sm:py-5">
-            <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 lg:gap-6 items-start">
-              {/* Left Column: Pharmacist-POV Interior Card, Dialogue & Prescription */}
-              <div className="lg:col-span-5 space-y-3.5 lg:sticky lg:top-24 lg:max-h-[calc(100dvh-6.75rem)] lg:overflow-y-auto">
+          <main className="flex-1 w-full max-w-6xl mx-auto px-3.5 sm:px-5 lg:px-6 py-3.5 sm:py-4 lg:py-5">
+            <div className="grid grid-cols-1 md:grid-cols-12 gap-4 md:gap-5 lg:gap-6 items-start">
+              {/* Left Column: Pharmacist-POV Interior Card, Dialogue & Prescription (Sticky from iPad 7 Portrait 810px up) */}
+              <div className="md:col-span-5 space-y-3 md:sticky md:top-24 md:max-h-[calc(100dvh-6.75rem)] md:overflow-y-auto">
                 <section className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] overflow-hidden">
-                  {/* Show interior pharmacy illustration on desktop always, and on mobile during opening/intro stages */}
+                  {/* Show interior pharmacy illustration on tablet/desktop always, and on mobile during opening/intro stages */}
                   <div
                     className={`${
                       stage === 'PROCURE' || stage === 'TRAP'
-                        ? 'block aspect-[16/9]'
-                        : 'hidden lg:block lg:aspect-[21/9] xl:aspect-[16/9]'
+                        ? 'block aspect-[16/9] md:aspect-[21/9] xl:aspect-[16/9]'
+                        : 'hidden md:block md:aspect-[21/9] xl:aspect-[16/9]'
                     } relative w-full overflow-hidden border-b border-[var(--border-subtle)]`}
                   >
                     <IllustrationImage
@@ -891,7 +918,7 @@ export default function PharmacyGameApp({ onExitToHandbook }: PharmacyGameAppPro
                     </div>
 
                     <p
-                      className={`text-sm sm:text-[17px] text-[var(--text-primary)] leading-relaxed pt-3 receipt-divider ${
+                      className={`text-sm sm:text-base text-[var(--text-primary)] leading-relaxed pt-3 receipt-divider ${
                         stage === 'DISPENSE' ? 'hidden sm:block' : ''
                       }`}
                     >
@@ -912,7 +939,7 @@ export default function PharmacyGameApp({ onExitToHandbook }: PharmacyGameAppPro
                   />
                 )}
                 {stage === 'DISPENSE' && (
-                  <div className="hidden lg:block">
+                  <div className="hidden md:block">
                     <PrescriptionCard
                       patientName={activePatient.patientName}
                       patientMeta={activePatient.patientMeta}
@@ -927,7 +954,7 @@ export default function PharmacyGameApp({ onExitToHandbook }: PharmacyGameAppPro
               </div>
 
               {/* Right Column: Interactive Pharmacy Workbench */}
-              <div className="lg:col-span-7 pb-6">
+              <div className="md:col-span-7 pb-6">
                 {stage === 'PROCURE' && (
                   <Act1Procurement
                     mode={mode}
@@ -1084,6 +1111,10 @@ export default function PharmacyGameApp({ onExitToHandbook }: PharmacyGameAppPro
           stats={stats}
           flags={flags}
           almanac={almanac}
+          leaderboard={leaderboard}
+          currentEntryId={latestRunId}
+          currentRank={latestRunRank}
+          onClearLeaderboard={handleClearLeaderboard}
           onReplaySameMode={() => startGame(mode, false)}
           onSwitchMode={(nextMode) => startGame(nextMode, nextMode === 'hard')}
           onOpenAlmanac={() => setAlmanacOpen(true)}

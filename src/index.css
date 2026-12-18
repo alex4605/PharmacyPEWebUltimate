@@ -18,11 +18,22 @@
   }
 
   html[data-font-scale="large"] {
-    font-size: 118.75%;
+    font-size: 122%;
   }
 
   html[data-font-scale="large"] body {
     color: #111614;
+    line-height: 1.75;
+    letter-spacing: 0.015em;
+  }
+
+  html[data-font-scale="large"] p,
+  html[data-font-scale="large"] li {
+    line-height: 1.8;
+  }
+
+  html[data-font-scale="large"] .text-\[\#525C58\] {
+    color: #3A433F;
   }
 
   button,

@@ -4,7 +4,6 @@ import {
   ArrowRight,
   Bandage,
   BookOpen,
-  Clock,
   HelpCircle,
   PhoneCall,
   Play,
@@ -12,12 +11,11 @@ import {
   Type,
 } from 'lucide-react';
 import { useIdleReturn } from '../games/pharmacy/hooks/useIdleReturn';
-import { TimingFinderSection } from './TimingFinderSection';
 import { WoundCareSection } from './WoundCareSection';
 import { DosingAndHandoutsSection } from './DosingAndHandoutsSection';
 import { PWAInstallButton } from './PWAInstallButton';
 
-type KioskTool = 'home' | 'timing' | 'wound' | 'safety';
+type KioskTool = 'home' | 'wound' | 'safety';
 
 const KIOSK_IDLE_RESET_MS = 2 * 60 * 1000;
 
@@ -69,7 +67,7 @@ export function CounterKioskView({
               </button>
             ) : (
               <span className="font-serif text-lg sm:text-xl font-semibold text-[#161B19] whitespace-nowrap shrink-0">
-                藥學衛教手札 · 櫃檯候藥自助站
+                藥學衛教手札 · 櫃檯候藥站
               </span>
             )}
           </div>
@@ -102,16 +100,16 @@ export function CounterKioskView({
       </header>
 
       {activeTool === 'home' ? (
-        <main className="flex-1 max-w-6xl w-full mx-auto px-5 sm:px-8 py-8 sm:py-10 flex flex-col justify-between gap-8">
-          <div className="space-y-7">
+        <main className="flex-1 max-w-6xl w-full mx-auto px-5 sm:px-8 py-6 sm:py-9 flex flex-col justify-between gap-7">
+          <div className="space-y-6">
             {/* Warm Waiting-Room Greeting */}
             <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
-              <div>
-                <p className="text-xs font-medium tracking-wider text-[#14533C] mb-2">
-                  候藥空檔免費體驗 · 全程不留個人資料
+              <div className="space-y-2">
+                <p className="text-xs sm:text-sm font-medium tracking-wider text-[#14533C]">
+                  候藥空檔免費體驗 · 不留任何個人資料
                 </p>
-                <h1 className="font-serif text-3xl sm:text-4xl font-semibold tracking-tight text-[#161B19] leading-[1.25]">
-                  正在等領藥嗎？先玩 3 分鐘互動遊戲或查用藥重點
+                <h1 className="font-serif text-2xl sm:text-3xl lg:text-4xl font-semibold tracking-tight text-[#161B19] leading-[1.3]">
+                  正在等領藥嗎？先玩 3 分鐘互動遊戲，或做個用藥小測驗
                 </h1>
               </div>
               <div className="shrink-0">
@@ -128,20 +126,20 @@ export function CounterKioskView({
                 className="group text-left p-6 sm:p-7 rounded-2xl bg-[#14533C] text-white hover:bg-[#0F3F2D] transition-colors flex flex-col justify-between min-h-[210px] cursor-pointer"
               >
                 <div>
-                  <p className="text-xs font-medium text-white/80 mb-2">
-                    推薦首選 · 約 3 分鐘 · 全程靜音可暫停
+                  <p className="text-xs sm:text-sm font-medium text-white/85 mb-2">
+                    推薦首選 · 約 3 分鐘 · 靜音可隨時暫停
                   </p>
                   <h2 className="font-serif text-2xl sm:text-3xl font-semibold leading-snug mb-2.5">
                     到你手上之前｜社區藥局遊戲
                   </h2>
-                  <p className="text-sm sm:text-[15px] text-white/85 leading-relaxed">
-                    站到櫃檯後方親手數藥排、核對劑量與攔下交互作用，體驗一袋藥交到你手上前藥師都在忙什麼。
+                  <p className="text-sm sm:text-base text-white/90 leading-relaxed">
+                    換你站到櫃檯後方數藥排、核對劑量與提醒吃法，體驗一袋藥交到你手上前，藥師都在幫你把關什麼。
                   </p>
                 </div>
-                <div className="mt-6 pt-4 border-t border-white/15 flex items-center justify-between text-sm font-semibold">
+                <div className="mt-5 pt-4 border-t border-white/15 flex items-center justify-between text-sm sm:text-base font-semibold">
                   <span className="inline-flex items-center gap-2">
                     <Play className="w-4 h-4 fill-current" aria-hidden="true" />
-                    <span>直接開始體驗</span>
+                    <span>直接開始玩</span>
                   </span>
                   <ArrowRight
                     className="w-4 h-4 group-hover:translate-x-0.5 transition-transform"
@@ -157,17 +155,17 @@ export function CounterKioskView({
                 className="group text-left p-6 sm:p-7 rounded-2xl bg-white border border-[#E6E4DE] hover:border-[#14533C] transition-colors flex flex-col justify-between min-h-[210px] cursor-pointer"
               >
                 <div>
-                  <p className="text-xs font-medium text-[#525C58] mb-2">
-                    緊急報案互動 · 3 通情境 · 內建快捷提問免打字
+                  <p className="text-xs sm:text-sm font-medium text-[#525C58] mb-2">
+                    緊急報案互動 · 免打字快捷提問 · 免填姓名即可玩
                   </p>
                   <h2 className="font-serif text-2xl sm:text-3xl font-semibold text-[#161B19] leading-snug mb-2.5">
                     119 派遣模擬器｜站在電話另一端
                   </h2>
-                  <p className="text-sm sm:text-[15px] text-[#525C58] leading-relaxed">
-                    換你接聽電梯受困、路口車禍與 OHCA 報案電話，體會為什麼 119 總先追問地點與呼吸狀態。
+                  <p className="text-sm sm:text-base text-[#525C58] leading-relaxed">
+                    接聽電梯受困、路口車禍與心跳停止 3 通報案電話，體會 119 為什麼總先追問地址與呼吸狀況。
                   </p>
                 </div>
-                <div className="mt-6 pt-4 border-t border-[#E6E4DE] flex items-center justify-between text-sm font-semibold text-[#14533C]">
+                <div className="mt-5 pt-4 border-t border-[#E6E4DE] flex items-center justify-between text-sm sm:text-base font-semibold text-[#14533C]">
                   <span className="inline-flex items-center gap-2">
                     <PhoneCall className="w-4 h-4" aria-hidden="true" />
                     <span>進入 119 派遣台</span>
@@ -180,46 +178,27 @@ export function CounterKioskView({
               </button>
             </div>
 
-            {/* 4 Oversized Self-Service Health Lookup Tiles */}
+            {/* 3 Clean Self-Service Health Tools */}
             <div>
-              <p className="text-xs font-medium tracking-wider text-[#525C58] mb-3.5">
-                居家用藥與照護自助速查
+              <p className="text-xs sm:text-sm font-medium tracking-wider text-[#525C58] mb-3.5">
+                用藥小測驗與居家照護重點
               </p>
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-                <button
-                  type="button"
-                  onClick={() => openTool('timing')}
-                  className="group text-left p-5 rounded-xl bg-white border border-[#E6E4DE] hover:border-[#14533C] transition-colors flex flex-col justify-between min-h-[124px] cursor-pointer"
-                >
-                  <div className="flex items-center justify-between text-xs text-[#525C58] mb-3">
-                    <span className="font-mono tabular-nums">01</span>
-                    <Clock className="w-5 h-5 text-[#14533C]" aria-hidden="true" />
-                  </div>
-                  <div>
-                    <h3 className="font-serif text-lg font-semibold text-[#161B19] group-hover:text-[#14533C] transition-colors">
-                      藥品早晚服藥速查
-                    </h3>
-                    <p className="text-xs text-[#525C58] mt-1 leading-relaxed">
-                      查詢 14 類常見慢性病藥該早上、睡前還是餐前吃
-                    </p>
-                  </div>
-                </button>
-
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                 <button
                   type="button"
                   onClick={onOpenQuiz}
-                  className="group text-left p-5 rounded-xl bg-white border border-[#E6E4DE] hover:border-[#14533C] transition-colors flex flex-col justify-between min-h-[124px] cursor-pointer"
+                  className="group text-left p-5 sm:p-6 rounded-xl bg-white border border-[#E6E4DE] hover:border-[#14533C] transition-colors flex flex-col justify-between min-h-[136px] cursor-pointer"
                 >
                   <div className="flex items-center justify-between text-xs text-[#525C58] mb-3">
-                    <span className="font-mono tabular-nums">02</span>
+                    <span className="font-mono tabular-nums">01</span>
                     <HelpCircle className="w-5 h-5 text-[#14533C]" aria-hidden="true" />
                   </div>
                   <div>
-                    <h3 className="font-serif text-lg font-semibold text-[#161B19] group-hover:text-[#14533C] transition-colors">
+                    <h3 className="font-serif text-lg sm:text-xl font-semibold text-[#161B19] group-hover:text-[#14533C] transition-colors">
                       1 分鐘用藥小測驗
                     </h3>
-                    <p className="text-xs text-[#525C58] mt-1 leading-relaxed">
-                      6 題日常生活用藥觀念互動問答，立即看藥師解析
+                    <p className="text-xs sm:text-sm text-[#525C58] mt-1.5 leading-relaxed">
+                      6 題日常吃藥觀念互動問答，作答後立即看藥師解析
                     </p>
                   </div>
                 </button>
@@ -227,18 +206,18 @@ export function CounterKioskView({
                 <button
                   type="button"
                   onClick={() => openTool('safety')}
-                  className="group text-left p-5 rounded-xl bg-white border border-[#E6E4DE] hover:border-[#14533C] transition-colors flex flex-col justify-between min-h-[124px] cursor-pointer"
+                  className="group text-left p-5 sm:p-6 rounded-xl bg-white border border-[#E6E4DE] hover:border-[#14533C] transition-colors flex flex-col justify-between min-h-[136px] cursor-pointer"
                 >
                   <div className="flex items-center justify-between text-xs text-[#525C58] mb-3">
-                    <span className="font-mono tabular-nums">03</span>
+                    <span className="font-mono tabular-nums">02</span>
                     <ShieldCheck className="w-5 h-5 text-[#14533C]" aria-hidden="true" />
                   </div>
                   <div>
-                    <h3 className="font-serif text-lg font-semibold text-[#161B19] group-hover:text-[#14533C] transition-colors">
+                    <h3 className="font-serif text-lg sm:text-xl font-semibold text-[#161B19] group-hover:text-[#14533C] transition-colors">
                       止痛藥劑量與抗凝血
                     </h3>
-                    <p className="text-xs text-[#525C58] mt-1 leading-relaxed">
-                      普拿疼每日上限速算與 Warfarin 飲食、漏服對照
+                    <p className="text-xs sm:text-sm text-[#525C58] mt-1.5 leading-relaxed">
+                      普拿疼單日上限速算，以及 Warfarin 飲食與漏服重點
                     </p>
                   </div>
                 </button>
@@ -246,18 +225,18 @@ export function CounterKioskView({
                 <button
                   type="button"
                   onClick={() => openTool('wound')}
-                  className="group text-left p-5 rounded-xl bg-white border border-[#E6E4DE] hover:border-[#14533C] transition-colors flex flex-col justify-between min-h-[124px] cursor-pointer"
+                  className="group text-left p-5 sm:p-6 rounded-xl bg-white border border-[#E6E4DE] hover:border-[#14533C] transition-colors flex flex-col justify-between min-h-[136px] cursor-pointer"
                 >
                   <div className="flex items-center justify-between text-xs text-[#525C58] mb-3">
-                    <span className="font-mono tabular-nums">04</span>
+                    <span className="font-mono tabular-nums">03</span>
                     <Bandage className="w-5 h-5 text-[#14533C]" aria-hidden="true" />
                   </div>
                   <div>
-                    <h3 className="font-serif text-lg font-semibold text-[#161B19] group-hover:text-[#14533C] transition-colors">
-                      無痛傷口照護圖解
+                    <h3 className="font-serif text-lg sm:text-xl font-semibold text-[#161B19] group-hover:text-[#14533C] transition-colors">
+                      居家傷口照護圖解
                     </h3>
-                    <p className="text-xs text-[#525C58] mt-1 leading-relaxed">
-                      為什麼不一定要擦優碘？8 項耗材與 4 步驟示範
+                    <p className="text-xs sm:text-sm text-[#525C58] mt-1.5 leading-relaxed">
+                      換藥不一定要擦優碘，8 項耗材檢核與 4 步驟示範
                     </p>
                   </div>
                 </button>
@@ -265,25 +244,22 @@ export function CounterKioskView({
             </div>
           </div>
 
-          <footer className="pt-5 border-t border-[#E6E4DE] flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs text-[#525C58]">
+          <footer className="pt-5 border-t border-[#E6E4DE] flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs sm:text-sm text-[#525C58] leading-relaxed">
             <span>
               領藥叫號時隨時可放下平板，閒置 2 分鐘將自動回到本畫面。
             </span>
-            <span>若有個別用藥或保健食品併用疑問，請直接詢問櫃檯藥師。</span>
+            <span>若對吃法或保健食品併用有疑問，歡迎直接詢問櫃檯藥師。</span>
           </footer>
         </main>
       ) : (
         <main className="flex-1">
-          {activeTool === 'timing' && (
-            <TimingFinderSection onOpenQuiz={onOpenQuiz} />
-          )}
           {activeTool === 'wound' && <WoundCareSection />}
           {activeTool === 'safety' && <DosingAndHandoutsSection />}
           <div className="max-w-6xl mx-auto px-5 sm:px-8 pb-12">
             <button
               type="button"
               onClick={resetToHome}
-              className="min-h-[48px] inline-flex items-center gap-2 px-5 py-3 text-sm font-semibold bg-[#14533C] text-white rounded-lg hover:bg-[#0F3F2D] transition-colors cursor-pointer"
+              className="min-h-[48px] inline-flex items-center gap-2 px-5 py-3 text-sm sm:text-base font-semibold bg-[#14533C] text-white rounded-lg hover:bg-[#0F3F2D] transition-colors cursor-pointer"
             >
               <ArrowLeft className="w-4 h-4" aria-hidden="true" />
               <span>回到櫃檯候藥主畫面</span>

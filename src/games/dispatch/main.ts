@@ -9,7 +9,20 @@ import {
   registerEasterEgg,
   VOLUNTEER_EGG_LINES,
 } from './engine/easterEggs.ts';
-import { gradeCall, gradeNoDispatch, isValidSavedShift, renderDebriefView, renderFinalView } from './engine/grading.ts';
+import {
+  calculateShiftSummary,
+  gradeCall,
+  gradeNoDispatch,
+  isValidSavedShift,
+  renderDebriefView,
+  renderFinalView,
+} from './engine/grading.ts';
+import {
+  buildDispatchLeaderboardCard,
+  DEFAULT_DISPATCHER_NAME,
+  loadDispatchLeaderboard,
+  recordDispatchScore,
+} from './utils/leaderboard.ts';
 import type {
   CallEndReason,
   CallSession,
@@ -218,6 +231,8 @@ interface DispatchAppState {
   selectedVehicles: Set<VehicleId>;
   tickInterval: ReturnType<typeof setInterval> | null;
   nextCallTimeout: ReturnType<typeof setTimeout> | null;
+  lastRecordedEntryId: string | null;
+  lastRecordedRank: number | null;
 }
 
 const appState: DispatchAppState = {
@@ -228,6 +243,8 @@ const appState: DispatchAppState = {
   selectedVehicles: new Set(),
   tickInterval: null,
   nextCallTimeout: null,
+  lastRecordedEntryId: null,
+  lastRecordedRank: null,
 };
 
 let toastTimer: ReturnType<typeof setTimeout> | null = null;
@@ -923,6 +940,38 @@ function tickCallLoop(): void {
 
 /* ============ 案件進線、接聽、結算與重開流程 ============ */
 
+function renderStartLeaderboard(): void {
+  const container = document.getElementById('startLb');
+  if (!container) return;
+  container.textContent = '';
+  container.appendChild(
+    buildDispatchLeaderboardCard({
+      entries: loadDispatchLeaderboard(),
+      onClear: renderStartLeaderboard,
+    })
+  );
+}
+
+function renderFinalWithLeaderboard(): void {
+  renderFinalView({
+    dispatcherName: appState.dispatcherName,
+    results: appState.results,
+    onRestart: restartShift,
+    showView,
+    leaderboard: {
+      entries: loadDispatchLeaderboard(),
+      currentEntryId: appState.lastRecordedEntryId,
+      rank: appState.lastRecordedRank,
+      onClearLeaderboard: () => {
+        appState.lastRecordedEntryId = null;
+        appState.lastRecordedRank = null;
+        renderStartLeaderboard();
+        renderFinalWithLeaderboard();
+      },
+    },
+  });
+}
+
 function restartShift(): void {
   clearPendingLifecycle();
   storageSet('res119', '');
@@ -930,6 +979,9 @@ function restartShift(): void {
   appState.session = null;
   appState.results = {};
   appState.selectedVehicles = new Set();
+  appState.lastRecordedEntryId = null;
+  appState.lastRecordedRank = null;
+  renderStartLeaderboard();
   showScreen('start');
 }
 
@@ -942,12 +994,26 @@ function advanceToNextCall(): void {
 
   if (appState.callIndex >= CASES.length) {
     getEl('prog').textContent = '完成';
-    renderFinalView({
-      dispatcherName: appState.dispatcherName,
-      results: appState.results,
-      onRestart: restartShift,
-      showView,
-    });
+    storageSet('res119', '');
+    if (!appState.lastRecordedEntryId) {
+      const summary = calculateShiftSummary(appState.results);
+      const uniqueEggIds = new Set<string>();
+      for (const caseData of CASES) {
+        for (const egg of appState.results[caseData.id]?.eggs ?? []) {
+          uniqueEggIds.add(egg.id);
+        }
+      }
+      const recorded = recordDispatchScore(
+        appState.dispatcherName,
+        summary.averageScore,
+        appState.results,
+        uniqueEggIds.size
+      );
+      appState.lastRecordedEntryId = recorded.entryId;
+      appState.lastRecordedRank = recorded.rank;
+      renderStartLeaderboard();
+    }
+    renderFinalWithLeaderboard();
     return;
   }
 
@@ -999,15 +1065,16 @@ function finishCall(session: CallSession, endReason: CallEndReason): void {
 
 function startShift(): void {
   const nameInput = getInput('nm');
-  const name = nameInput.value.trim();
-  if (!name) {
-    nameInput.classList.add('err');
-    nameInput.focus();
-    return;
-  }
+  const typedName = nameInput.value.trim();
+  const name = typedName || DEFAULT_DISPATCHER_NAME;
+  nameInput.classList.remove('err');
   ensureAudio();
   appState.dispatcherName = name;
-  storageSet('nm119', name);
+  appState.lastRecordedEntryId = null;
+  appState.lastRecordedRank = null;
+  if (typedName) {
+    storageSet('nm119', typedName);
+  }
   appState.results = {};
   appState.callIndex = -1;
 
@@ -1045,7 +1112,15 @@ nameInputEl.addEventListener('keydown', (event) => {
     startShift();
   }
 });
+document.querySelectorAll<HTMLButtonElement>('.nick-chip').forEach((btn) => {
+  btn.onclick = () => {
+    const nick = btn.dataset.nick || DEFAULT_DISPATCHER_NAME;
+    nameInputEl.value = nick;
+    nameInputEl.classList.remove('err');
+  };
+});
 getButton('go').onclick = startShift;
+renderStartLeaderboard();
 
 getButton('snd').onclick = () => {
   toggleSound();

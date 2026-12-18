@@ -15,6 +15,10 @@ import type {
 } from '../types/dispatch.ts';
 import { createElement, formatDuration, getEl, isAddressMatch, toHalfWidthDigits } from '../utils/dispatch.ts';
 import {
+  buildDispatchLeaderboardCard,
+  type DispatchLeaderboardEntry,
+} from '../utils/leaderboard.ts';
+import {
   evaluateDispatchEasterEggs,
   getEasterEggBadge,
   getSortedEasterEggs,
@@ -548,6 +552,12 @@ export interface FinalViewParams {
   results: Record<string, CaseResult>;
   onRestart: () => void;
   showView: (viewId: string) => void;
+  leaderboard?: {
+    entries: DispatchLeaderboardEntry[];
+    currentEntryId: string | null;
+    rank: number | null;
+    onClearLeaderboard: () => void;
+  };
 }
 
 /** 渲染三通完成後的總結成績單 */
@@ -556,6 +566,7 @@ export function renderFinalView({
   results,
   onRestart,
   showView,
+  leaderboard,
 }: FinalViewParams): void {
   showView('vDeb');
   const container = getEl('vDeb');
@@ -643,6 +654,17 @@ export function renderFinalView({
         allEggs,
         '點標籤回顧叮嚀；彩蛋不額外加分'
       )
+    );
+  }
+
+  if (leaderboard) {
+    container.appendChild(
+      buildDispatchLeaderboardCard({
+        entries: leaderboard.entries,
+        currentEntryId: leaderboard.currentEntryId,
+        rank: leaderboard.rank,
+        onClear: leaderboard.onClearLeaderboard,
+      })
     );
   }
 
