@@ -2,9 +2,12 @@ import { useState } from 'react';
 import {
   Ban,
   Clock,
+  Ruler,
   Snowflake,
   SunMedium,
   ThermometerSun,
+  Timer,
+  Trash2,
 } from 'lucide-react';
 import {
   INJECTION_PEN_STORAGE_SPECS,
@@ -317,7 +320,7 @@ export function InsulinPenTab() {
                   </span>
                 </div>
                 <span
-                  className={`block font-mono text-xs font-semibold mt-2 ${
+                  className={`inline-flex items-center gap-1 font-mono text-xs font-semibold mt-2 ${
                     isSelected
                       ? 'text-white'
                       : pen.canRefrigerateAfterOpen
@@ -325,7 +328,12 @@ export function InsulinPenTab() {
                         : 'text-[#991B1B]'
                   }`}
                 >
-                  {pen.openedDurationShort}
+                  {pen.canRefrigerateAfterOpen ? (
+                    <Snowflake className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                  ) : (
+                    <ThermometerSun className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                  )}
+                  <span>{pen.openedDurationShort}</span>
                 </span>
               </button>
             );
@@ -424,13 +432,18 @@ export function InsulinPenTab() {
                     {pen.openedDurationShort}
                   </div>
                   <div
-                    className={`md:col-span-5 text-xs sm:text-sm ${
+                    className={`md:col-span-5 inline-flex items-center gap-1.5 text-xs sm:text-sm ${
                       pen.canRefrigerateAfterOpen
                         ? 'text-[#525C58]'
                         : 'font-semibold text-[#991B1B]'
                     }`}
                   >
-                    {pen.openedStorageHeadline}
+                    {pen.canRefrigerateAfterOpen ? (
+                      <Snowflake className="w-3.5 h-3.5 text-[#14533C] shrink-0" aria-hidden="true" />
+                    ) : (
+                      <Ban className="w-3.5 h-3.5 text-[#991B1B] shrink-0" aria-hidden="true" />
+                    )}
+                    <span>{pen.openedStorageHeadline}</span>
                   </div>
                 </button>
               );
@@ -504,21 +517,32 @@ export function InsulinPenTab() {
           </div>
         </div>
 
-        {/* 3 Golden Rotation & Needle Rules */}
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-5 pt-6 border-t border-[#E6E4DE]">
-          {INSULIN_ROTATION_RULES.map((rule, idx) => (
-            <div key={rule.title} className="space-y-1.5">
-              <p className="font-mono text-xs font-semibold text-[#14533C]">
-                守則 0{idx + 1}
-              </p>
-              <h4 className="font-serif text-base sm:text-lg font-semibold text-[#161B19]">
-                {rule.title}
-              </h4>
-              <p className="text-sm sm:text-base text-[#525C58] leading-[1.75]">
-                {rule.detail}
-              </p>
-            </div>
-          ))}
+        {/* 3 Golden Rotation & Needle Rules with Visual Icons */}
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-4 pt-6 border-t border-[#E6E4DE]">
+          {INSULIN_ROTATION_RULES.map((rule, idx) => {
+            const RuleIcon = [Ruler, Trash2, Timer][idx % 3];
+            return (
+              <div
+                key={rule.title}
+                className="p-4 rounded-xl bg-[#FAF9F6] border border-[#E6E4DE] space-y-2"
+              >
+                <div className="flex items-center justify-between">
+                  <span className="w-9 h-9 rounded-lg bg-[#EDF5F1] text-[#14533C] flex items-center justify-center">
+                    <RuleIcon className="w-4 h-4" aria-hidden="true" />
+                  </span>
+                  <span className="font-mono text-xs font-semibold text-[#14533C]">
+                    0{idx + 1}
+                  </span>
+                </div>
+                <h4 className="font-serif text-base sm:text-lg font-semibold text-[#161B19]">
+                  {rule.title}
+                </h4>
+                <p className="text-xs sm:text-sm text-[#525C58] leading-relaxed">
+                  {rule.detail}
+                </p>
+              </div>
+            );
+          })}
         </div>
       </div>
     </div>

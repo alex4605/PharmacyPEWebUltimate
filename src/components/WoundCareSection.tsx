@@ -1,9 +1,11 @@
 import { useEffect, useState } from 'react';
 import {
   Check,
+  Droplets,
   RotateCcw,
   ZoomIn,
   X,
+  XCircle,
   AlertTriangle,
 } from 'lucide-react';
 import { WOUND_SUPPLIES, WOUND_STEPS } from '../data/pharmacyContent';
@@ -61,46 +63,49 @@ export function WoundCareSection() {
           </div>
           <div className="lg:col-span-5">
             <p className="text-sm sm:text-base leading-[1.8] text-[#525C58]">
-              家中擦傷或小傷口換藥時，最常見的誤區就是把消毒藥水直接往傷口上倒。透過充分沖洗、單向清潔與溫和保濕不沾黏覆蓋，更能減少組織刺激與撕扯傷害。
+              一般小擦傷不必急著倒消毒水；掌握「充分沖洗、單向清潔、保濕不沾黏」更有助組織修復。
             </p>
           </div>
         </div>
 
-        {/* Myth Buster Band (Clean Hairline Framing, No Left Accent Bars) */}
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6 py-8 border-y border-[#E6E4DE] mb-14">
-          <div>
-            <p className="text-xs font-semibold text-[#92400E] mb-2">
-              常見迷思 · 優碘藥水
-            </p>
-            <h3 className="font-serif text-lg font-semibold text-[#161B19] mb-2">
+        {/* Myth Buster Band with Visual Status Icons */}
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-6 py-7 border-y border-[#E6E4DE] mb-12">
+          <div className="space-y-2">
+            <div className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#92400E]">
+              <XCircle className="w-4 h-4 shrink-0" aria-hidden="true" />
+              <span>迷思 · 優碘藥水</span>
+            </div>
+            <h3 className="font-serif text-lg font-semibold text-[#161B19]">
               容易刺激新生組織
             </h3>
-            <p className="text-sm leading-[1.75] text-[#525C58]">
-              優碘雖具殺菌力，但對修復中的新生細胞同樣具有刺激性，可能延緩癒合並暫時染色，一般乾淨小擦傷不建議常規反覆塗抹。
+            <p className="text-sm leading-relaxed text-[#525C58]">
+              對修復中的細胞具刺激性且易染色，一般乾淨小擦傷不建議常規反覆塗抹。
             </p>
           </div>
 
-          <div className="md:border-l md:border-[#E6E4DE] md:pl-6">
-            <p className="text-xs font-semibold text-[#92400E] mb-2">
-              常見迷思 · 白藥水
-            </p>
-            <h3 className="font-serif text-lg font-semibold text-[#161B19] mb-2">
+          <div className="md:border-l md:border-[#E6E4DE] md:pl-6 space-y-2">
+            <div className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#92400E]">
+              <XCircle className="w-4 h-4 shrink-0" aria-hidden="true" />
+              <span>迷思 · 白藥水</span>
+            </div>
+            <h3 className="font-serif text-lg font-semibold text-[#161B19]">
               收縮血管不利癒合
             </h3>
-            <p className="text-sm leading-[1.75] text-[#525C58]">
-              市售白藥水常含局部麻醉、血管收縮與界面殺菌成分，雖能短暫止痛止血，但收縮血管反而不利傷口修復，不建議大面積或反覆使用。
+            <p className="text-sm leading-relaxed text-[#525C58]">
+              含血管收縮與界面殺菌成分，雖短暫止痛但會影響修復，勿大面積反覆使用。
             </p>
           </div>
 
-          <div className="md:border-l md:border-[#E6E4DE] md:pl-6">
-            <p className="text-xs font-semibold text-[#14533C] mb-2">
-              實證主力 · 充分沖洗＋溫和保濕
-            </p>
-            <h3 className="font-serif text-lg font-semibold text-[#161B19] mb-2">
+          <div className="md:border-l md:border-[#E6E4DE] md:pl-6 space-y-2">
+            <div className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#14533C]">
+              <Droplets className="w-4 h-4 shrink-0" aria-hidden="true" />
+              <span>實證主力 · 沖洗＋保濕</span>
+            </div>
+            <h3 className="font-serif text-lg font-semibold text-[#161B19]">
               沖洗髒污＋濕潤癒合
             </h3>
-            <p className="text-sm leading-[1.75] text-[#525C58]">
-              一般乾淨小擦傷用無菌生理食鹽水或乾淨流動飲用水沖洗效果相當；清潔後可薄擦純凡士林或醫囑藥膏，再以不沾黏敷料保護（糖尿病足或深傷口請就醫）。
+            <p className="text-sm leading-relaxed text-[#525C58]">
+              以生理食鹽水或乾淨飲用水充分沖洗，薄擦純凡士林再以不沾黏敷料保護（糖尿病足或深傷口請就醫）。
             </p>
           </div>
         </div>

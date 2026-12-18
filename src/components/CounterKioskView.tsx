@@ -174,8 +174,9 @@ export function CounterKioskView({
             {/* Warm Waiting-Room Greeting */}
             <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
               <div className="space-y-2">
-                <p className="text-xs sm:text-sm font-medium tracking-wider text-[#14533C]">
-                  候藥空檔免費瀏覽 · 不留任何個人資料
+                <p className="inline-flex items-center gap-1.5 text-xs sm:text-sm font-medium tracking-wider text-[#14533C]">
+                  <ShieldCheck className="w-4 h-4 shrink-0" aria-hidden="true" />
+                  <span>免費瀏覽 · 免登入 · 不留個資</span>
                 </p>
                 <h1 className="font-serif text-2xl sm:text-3xl lg:text-4xl font-semibold tracking-tight text-[#161B19] leading-[1.3]">
                   候藥空檔，先看衛教或玩小遊戲
@@ -402,8 +403,14 @@ export function CounterKioskView({
           {/* Quiet Kiosk Footer with Subtle Staff Reset & Full Handbook Entry */}
           <footer className="pt-5 border-t border-[#E6E4DE] space-y-3 text-xs sm:text-sm text-[#525C58] leading-relaxed">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-              <span>叫號領藥隨時可放下，閒置 2 分鐘自動回首頁。</span>
-              <span>用藥疑問歡迎直接詢問櫃檯藥師。</span>
+              <span className="inline-flex items-center gap-1.5">
+                <Clock className="w-4 h-4 text-[#14533C] shrink-0" aria-hidden="true" />
+                <span>叫號隨時可放下，閒置 2 分鐘自動回首頁</span>
+              </span>
+              <span className="inline-flex items-center gap-1.5">
+                <MessageSquare className="w-4 h-4 text-[#14533C] shrink-0" aria-hidden="true" />
+                <span>用藥疑問歡迎直接詢問櫃檯藥師</span>
+              </span>
             </div>
 
             <div className="pt-2 border-t border-[#E6E4DE]/60 flex flex-wrap items-center justify-end gap-x-4 gap-y-2 text-xs text-[#707A75]">

@@ -1,10 +1,36 @@
 import { useEffect, useState } from 'react';
-import { Clock, X, ZoomIn } from 'lucide-react';
+import {
+  AlertCircle,
+  Ban,
+  Clock,
+  Coffee,
+  Droplets,
+  FlaskConical,
+  Moon,
+  Pill,
+  RotateCcw,
+  Stethoscope,
+  Sunrise,
+  X,
+  ZoomIn,
+} from 'lucide-react';
 import {
   THYROID_GUIDE_IMAGE,
   THYROID_INTERACTIONS,
+  type ThyroidInteractionItem,
 } from '../../data/endocrinologyContent';
 import { SafeImage } from '../SafeImage';
+
+function getCategoryIcon(item: ThyroidInteractionItem) {
+  if (item.severity === 'lab_alert') return FlaskConical;
+  if (item.category === '腸胃用藥' || item.category === '其他處方用藥') {
+    return Stethoscope;
+  }
+  if (item.category === '日常飲品' || item.category === '早餐食物') {
+    return Coffee;
+  }
+  return Pill;
+}
 
 export function ThyroidTab() {
   const [selectedInteractionId, setSelectedInteractionId] = useState<string>(
@@ -31,28 +57,58 @@ export function ThyroidTab() {
     THYROID_INTERACTIONS[0];
 
   return (
-    <div className="space-y-7 sm:space-y-8">
-      {/* Golden Rule + Illustrated Guide Card */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
-        <div className="lg:col-span-7 bg-white border border-[#E6E4DE] rounded-xl p-5 sm:p-7 flex flex-col justify-between gap-5">
-          <div className="space-y-3">
+    <div className="space-y-6 sm:space-y-7">
+      {/* Golden Rule Visual Schedule + Illustrated Guide Card */}
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
+        <div className="lg:col-span-7 bg-white border border-[#E6E4DE] rounded-xl p-5 sm:p-6 flex flex-col justify-between gap-4">
+          <div className="space-y-3.5">
             <p className="text-xs sm:text-sm font-semibold text-[#14533C]">
-              左旋甲狀腺素（Levothyroxine）正確服藥方式
+              左旋甲狀腺素（Levothyroxine）服藥重點
             </p>
             <h3 className="font-serif text-xl sm:text-2xl font-semibold text-[#161B19] leading-snug">
               早上空腹或睡前，配開水吃
             </h3>
-            <p className="text-sm sm:text-base text-[#525C58] leading-[1.8]">
-              建議<strong>早上早餐前 30–60 分鐘</strong>空腹配白開水單次服用，吸收最穩定；請勿與食物、牛奶、咖啡或其他藥物一起吞服。若早上容易忘記，
-              <strong>睡前（晚餐後至少 2–3 小時）</strong>
-              也是合理的替代方案，重點是每天維持固定作息，且切勿自行停藥。
-            </p>
+
+            {/* 2 Visual Timing Option Cards */}
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div className="p-3.5 rounded-xl bg-[#EDF5F1] border border-[#14533C]/25 space-y-1">
+                <div className="flex items-center gap-2 text-[#14533C] font-semibold text-sm sm:text-base">
+                  <Sunrise className="w-4 h-4 shrink-0" aria-hidden="true" />
+                  <span>首選：早上空腹</span>
+                </div>
+                <p className="text-xs sm:text-sm text-[#2D3532] leading-relaxed">
+                  早餐前 <strong>30–60 分鐘</strong>空腹服用
+                </p>
+              </div>
+              <div className="p-3.5 rounded-xl bg-[#FAF9F6] border border-[#E6E4DE] space-y-1">
+                <div className="flex items-center gap-2 text-[#161B19] font-semibold text-sm sm:text-base">
+                  <Moon className="w-4 h-4 text-[#14533C] shrink-0" aria-hidden="true" />
+                  <span>替代：睡前服用</span>
+                </div>
+                <p className="text-xs sm:text-sm text-[#525C58] leading-relaxed">
+                  晚餐後至少 <strong>2–3 小時</strong>空腹
+                </p>
+              </div>
+            </div>
+
+            {/* 2 Visual Beverage & Consistency Micro-Cues */}
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs sm:text-sm">
+              <div className="flex items-center gap-2 px-3 py-2 rounded-lg bg-[#FAF9F6] border border-[#E6E4DE] text-[#161B19] font-medium">
+                <Droplets className="w-4 h-4 text-[#14533C] shrink-0" aria-hidden="true" />
+                <span>一律配白開水單獨吞服</span>
+              </div>
+              <div className="flex items-center gap-2 px-3 py-2 rounded-lg bg-[#FEF2F2] border border-[#991B1B]/20 text-[#991B1B] font-medium">
+                <Ban className="w-4 h-4 shrink-0" aria-hidden="true" />
+                <span>勿配牛奶、咖啡，勿自行停藥</span>
+              </div>
+            </div>
           </div>
 
-          <div className="pt-4 border-t border-[#E6E4DE] space-y-1.5 text-sm sm:text-base text-[#525C58] leading-relaxed">
-            <p className="font-semibold text-[#161B19]">忘記吃怎麼辦？</p>
+          <div className="pt-3.5 border-t border-[#E6E4DE] flex items-start gap-2.5 text-xs sm:text-sm text-[#525C58] leading-relaxed">
+            <RotateCcw className="w-4 h-4 text-[#14533C] shrink-0 mt-0.5" aria-hidden="true" />
             <p>
-              當天想起來可補服（盡量與進食或鈣／鐵／胃藥錯開）；若隔天才想起，照常服用當天劑量即可，切勿自行加倍補吃（除非醫師特別指示）。
+              <strong className="text-[#161B19]">忘記吃：</strong>
+              當天想起可補服（錯開餐與鈣鐵）；隔天才想起照常吃當天量，<strong>勿自行加倍</strong>。
             </p>
           </div>
         </div>
@@ -61,52 +117,61 @@ export function ThyroidTab() {
           <button
             type="button"
             onClick={() => setIsZoomOpen(true)}
-            className="group relative flex-1 min-h-[260px] bg-[#FAF9F6] overflow-hidden cursor-pointer text-left"
+            className="group relative flex-1 min-h-[250px] bg-[#FAF9F6] overflow-hidden cursor-pointer text-left"
             aria-label="放大檢視左旋甲狀腺素服藥衛教圖解"
           >
             <SafeImage
               src={THYROID_GUIDE_IMAGE.src}
               alt={THYROID_GUIDE_IMAGE.alt}
-              className="w-full h-full max-h-[340px] object-contain p-3 group-hover:scale-[1.02] transition-transform duration-200"
+              className="w-full h-full max-h-[330px] object-contain p-3 group-hover:scale-[1.02] transition-transform duration-200"
             />
             <span className="absolute bottom-3 right-3 inline-flex items-center gap-1.5 px-3 py-1.5 text-xs sm:text-sm font-medium bg-[#161B19]/80 text-white rounded-lg">
               <ZoomIn className="w-4 h-4" aria-hidden="true" />
-              <span>點圖放大閱讀</span>
+              <span>點圖放大</span>
             </span>
           </button>
           <div className="px-4 py-3 border-t border-[#E6E4DE] bg-white">
             <p className="text-xs sm:text-sm font-medium text-[#525C58]">
-              左旋甲狀腺素服藥重點一圖看懂（點圖片可全螢幕放大）
+              左旋甲狀腺素服藥一圖看懂
             </p>
           </div>
         </div>
       </div>
 
       {/* Interactive Supplement & Beverage Spacing Checker */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
         <div className="lg:col-span-5 space-y-2.5">
           <p className="text-xs sm:text-sm font-medium text-[#525C58]">
-            點擊你平常有在吃或喝的項目，立即看建議間隔：
+            點選常吃的藥品或飲品，查建議間隔：
           </p>
           <div className="space-y-2">
             {THYROID_INTERACTIONS.map((item) => {
               const isSelected = item.id === selectedInteraction.id;
+              const CatIcon = getCategoryIcon(item);
               return (
                 <button
                   key={item.id}
                   type="button"
                   onClick={() => setSelectedInteractionId(item.id)}
-                  className={`w-full min-h-[54px] text-left px-4 py-3 rounded-xl border transition-colors flex items-center justify-between gap-3 cursor-pointer ${
+                  className={`w-full min-h-[52px] text-left px-3.5 py-2.5 rounded-xl border transition-colors flex items-center justify-between gap-2.5 cursor-pointer ${
                     isSelected
                       ? 'bg-[#EDF5F1] border-[#14533C] text-[#14533C] font-semibold'
                       : 'bg-white border-[#E6E4DE] text-[#161B19] hover:border-[#14533C]/50'
                   }`}
                 >
-                  <span className="text-sm sm:text-base leading-snug">
-                    {item.name}
+                  <span className="flex items-center gap-2.5 min-w-0">
+                    <CatIcon
+                      className={`w-4 h-4 shrink-0 ${
+                        isSelected ? 'text-[#14533C]' : 'text-[#707A75]'
+                      }`}
+                      aria-hidden="true"
+                    />
+                    <span className="text-sm sm:text-base leading-snug">
+                      {item.name}
+                    </span>
                   </span>
                   <span
-                    className={`text-xs font-mono shrink-0 ${
+                    className={`inline-flex items-center gap-1 text-xs font-mono shrink-0 ${
                       item.severity === 'lab_alert'
                         ? 'text-[#991B1B]'
                         : item.severity === 'must_space'
@@ -114,11 +179,14 @@ export function ThyroidTab() {
                           : 'text-[#525C58]'
                     }`}
                   >
-                    {item.severity === 'lab_alert'
-                      ? '抽血前停'
-                      : item.severity === 'must_space'
-                        ? '隔 4 小時'
-                        : '錯開吃'}
+                    <Clock className="w-3.5 h-3.5" aria-hidden="true" />
+                    <span>
+                      {item.severity === 'lab_alert'
+                        ? '抽血前停'
+                        : item.severity === 'must_space'
+                          ? '隔 4h'
+                          : '30-60分'}
+                    </span>
                   </span>
                 </button>
               );
@@ -126,8 +194,8 @@ export function ThyroidTab() {
           </div>
         </div>
 
-        <div className="lg:col-span-7 bg-white border border-[#E6E4DE] rounded-xl p-5 sm:p-8 space-y-5">
-          <div className="space-y-1.5 pb-5 border-b border-[#E6E4DE]">
+        <div className="lg:col-span-7 bg-white border border-[#E6E4DE] rounded-xl p-5 sm:p-7 space-y-5">
+          <div className="space-y-1.5 pb-4 border-b border-[#E6E4DE]">
             <p className="text-xs sm:text-sm font-medium text-[#525C58]">
               {selectedInteraction.category}
             </p>
@@ -144,27 +212,39 @@ export function ThyroidTab() {
               }`}
             >
               <Clock className="w-5 h-5 shrink-0" aria-hidden="true" />
-              <span>建議作法：{selectedInteraction.intervalLabel}</span>
+              <span>{selectedInteraction.intervalLabel}</span>
             </div>
           </div>
 
           <div className="space-y-4">
-            <div>
-              <p className="text-xs sm:text-sm font-semibold text-[#525C58] mb-1">
-                為什麼要注意？
-              </p>
-              <p className="text-sm sm:text-base text-[#2D3532] leading-[1.8]">
-                {selectedInteraction.mechanism}
-              </p>
+            <div className="flex items-start gap-2.5">
+              <AlertCircle
+                className="w-4 h-4 text-[#525C58] shrink-0 mt-1"
+                aria-hidden="true"
+              />
+              <div>
+                <p className="text-xs sm:text-sm font-semibold text-[#525C58] mb-0.5">
+                  影響原因
+                </p>
+                <p className="text-sm sm:text-base text-[#2D3532] leading-[1.75]">
+                  {selectedInteraction.mechanism}
+                </p>
+              </div>
             </div>
 
-            <div className="p-4 rounded-lg bg-[#FAF9F6] border border-[#E6E4DE]">
-              <p className="text-xs sm:text-sm font-semibold text-[#14533C] mb-1">
-                藥師實用安排建議
-              </p>
-              <p className="text-sm sm:text-base text-[#161B19] leading-[1.8]">
-                {selectedInteraction.actionTip}
-              </p>
+            <div className="p-4 rounded-lg bg-[#FAF9F6] border border-[#E6E4DE] flex items-start gap-2.5">
+              <Pill
+                className="w-4 h-4 text-[#14533C] shrink-0 mt-1"
+                aria-hidden="true"
+              />
+              <div>
+                <p className="text-xs sm:text-sm font-semibold text-[#14533C] mb-0.5">
+                  藥師建議安排
+                </p>
+                <p className="text-sm sm:text-base text-[#161B19] leading-[1.75]">
+                  {selectedInteraction.actionTip}
+                </p>
+              </div>
             </div>
           </div>
         </div>

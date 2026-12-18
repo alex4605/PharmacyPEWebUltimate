@@ -1,6 +1,10 @@
 import { useState } from 'react';
 import {
+  Baby,
+  Ban,
+  Clock,
   Minus,
+  Pill,
   Plus,
   FileText,
   ArrowUpRight,
@@ -103,12 +107,25 @@ export function DosingAndHandoutsSection({
               <p className="text-xs font-medium text-[#525C58] mb-2">
                 Acetaminophen（乙醯胺酚／市售普拿疼常見 500 mg／錠）
               </p>
-              <h3 className="font-serif text-2xl font-semibold text-[#161B19] mb-3">
+              <h3 className="font-serif text-2xl font-semibold text-[#161B19] mb-4">
                 成人單日安全上限速算器
               </h3>
-              <p className="text-sm text-[#525C58] leading-[1.8] mb-6">
-                打疫苗發燒、偏頭痛或感冒吃止痛藥時，別忘了把所有「退燒藥＋複方感冒藥」裡的乙醯胺酚加總計算。一般健康成人（體重 50 公斤以上）單次建議 1–2 錠、間隔 4–6 小時，24 小時內不可超過 <strong className="font-mono font-semibold text-[#161B19] tabular-nums">4,000 mg</strong>（8 錠；日常自我服藥建議保守控制在 3,000 mg 以內，服藥期間不可飲酒）。
-              </p>
+
+              {/* 3 Visual Micro-Rules Replacing Long Paragraph */}
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 mb-5 text-xs sm:text-sm">
+                <div className="flex items-center gap-2 px-3 py-2.5 rounded-lg bg-[#FAF9F6] border border-[#E6E4DE] text-[#161B19] font-medium">
+                  <Pill className="w-4 h-4 text-[#14533C] shrink-0" aria-hidden="true" />
+                  <span>單次 1–2 錠 · 隔 4–6h</span>
+                </div>
+                <div className="flex items-center gap-2 px-3 py-2.5 rounded-lg bg-[#FAF9F6] border border-[#E6E4DE] text-[#161B19] font-medium">
+                  <Clock className="w-4 h-4 text-[#14533C] shrink-0" aria-hidden="true" />
+                  <span>24h 上限 4,000 mg（8 錠）</span>
+                </div>
+                <div className="flex items-center gap-2 px-3 py-2.5 rounded-lg bg-[#FEF2F2] border border-[#991B1B]/20 text-[#991B1B] font-medium">
+                  <Ban className="w-4 h-4 shrink-0" aria-hidden="true" />
+                  <span>勿飲酒 · 留意複方感冒藥</span>
+                </div>
+              </div>
 
               {/* Interactive Tablet Stepper */}
               <div className="p-5 bg-[#F8F7F4] border border-[#E6E4DE] rounded-lg">
@@ -205,19 +222,25 @@ export function DosingAndHandoutsSection({
               </div>
             </div>
 
-            {/* Emergency & Pediatric Footnote */}
-            <div className="mt-6 pt-5 border-t border-[#E6E4DE] grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs leading-relaxed text-[#525C58]">
-              <div>
-                <span className="font-semibold text-[#161B19] block mb-1">
-                  孩童用藥提醒
+            {/* Emergency & Pediatric Footnote with Icons */}
+            <div className="mt-6 pt-5 border-t border-[#E6E4DE] grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs sm:text-sm leading-relaxed text-[#525C58]">
+              <div className="p-3.5 rounded-lg bg-[#FAF9F6] border border-[#E6E4DE] space-y-1">
+                <span className="inline-flex items-center gap-1.5 font-semibold text-[#161B19]">
+                  <Baby className="w-4 h-4 text-[#14533C] shrink-0" aria-hidden="true" />
+                  <span>孩童依體重計量</span>
                 </span>
-                兒童須依體重精算劑量（單次約 10–15 mg/kg、間隔 4–6 小時，每日不超過 5 次且總量不超過 75 mg/kg，切勿自行分切成人錠劑），請嚴格遵照兒科醫師與藥袋標示給藥。
+                <p>
+                  單次 10–15 mg/kg、隔 4–6h（單日 ≤ 5 次且 ≤ 75 mg/kg），勿自行分切成人錠。
+                </p>
               </div>
-              <div>
-                <span className="font-semibold text-[#991B1B] block mb-1">
-                  若不慎服用過量，即使沒不舒服也請立刻做 3 件事
+              <div className="p-3.5 rounded-lg bg-[#FEF2F2] border border-[#991B1B]/20 space-y-1">
+                <span className="inline-flex items-center gap-1.5 font-semibold text-[#991B1B]">
+                  <AlertOctagon className="w-4 h-4 shrink-0" aria-hidden="true" />
+                  <span>過量立刻做 3 件事</span>
                 </span>
-                1. 攜帶原藥瓶與藥品包裝　2. 記錄實際服藥時間與總量　3. 立即前往急診評估（過量初期常無明顯症狀，越早使用解毒劑越能保護肝臟）。
+                <p className="text-[#2D3532]">
+                  1. 帶原包裝　2. 記時間與總量　3. 立刻赴急診（初期常無症狀）。
+                </p>
               </div>
             </div>
           </div>
