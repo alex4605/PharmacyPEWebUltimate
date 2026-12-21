@@ -9,8 +9,8 @@ export type EndocrinologyTabId =
   | 'oral-dm';
 
 export const THYROID_GUIDE_IMAGE = {
-  src: publicPath('assets/aistudio/_____________________7109624a.png'),
-  alt: '左旋甲狀腺素（Levothyroxine）正確服用時間與需間隔 4 小時之藥物與補充品圖解',
+  src: publicPath('assets/aistudio/_____________9071563e.png'),
+  alt: '左旋甲狀腺素（Levothyroxine）正確服用方式、空腹與睡前時機，以及與胃藥、鈣鐵補充品等間隔 4 小時插畫圖解',
   caption:
     '左旋甲狀腺素（Levothyroxine）正確服用方式與需間隔至少 4 小時之藥物、補充品總覽',
 } as const;

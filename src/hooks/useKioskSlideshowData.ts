@@ -1,0 +1,185 @@
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { BUILTIN_KIOSK_SLIDES } from '../data/kioskDefaultSlides';
+import type {
+  KioskSlideshowSettings,
+  ResolvedKioskSlide,
+  StoredCustomSlideRecord,
+} from '../types/kioskMedia';
+import {
+  KIOSK_MEDIA_UPDATED_EVENT,
+  listCustomSlides,
+  loadSlideshowSettings,
+  saveSlideshowSettings,
+} from '../utils/kioskMediaStore';
+
+export interface UseKioskSlideshowDataResult {
+  isLoading: boolean;
+  settings: KioskSlideshowSettings;
+  customSlides: ResolvedKioskSlide[];
+  builtinSlides: ResolvedKioskSlide[];
+  activeSlides: ResolvedKioskSlide[];
+  totalCustomBytes: number;
+  refresh: () => Promise<void>;
+  updateSettings: (patch: Partial<KioskSlideshowSettings>) => void;
+  toggleBuiltinSlide: (builtinId: string) => void;
+}
+
+/**
+ * 統一載入並管理自訂媒體（IndexedDB Blob 轉換 Object URL）與內建門診衛教圖卡，
+ * 並在重新整理或卸載時妥善釋放 Object URL，避免 iPad 7 記憶體累積。
+ */
+export function useKioskSlideshowData(): UseKioskSlideshowDataResult {
+  const [isLoading, setIsLoading] = useState(true);
+  const [settings, setSettings] = useState<KioskSlideshowSettings>(() =>
+    loadSlideshowSettings()
+  );
+  const [rawCustomRecords, setRawCustomRecords] = useState<
+    StoredCustomSlideRecord[]
+  >([]);
+  const [customSlides, setCustomSlides] = useState<ResolvedKioskSlide[]>([]);
+  const activeUrlsRef = useRef<string[]>([]);
+
+  const revokeAllocatedUrls = useCallback(() => {
+    for (const url of activeUrlsRef.current) {
+      URL.revokeObjectURL(url);
+    }
+    activeUrlsRef.current = [];
+  }, []);
+
+  const rebuildCustomSlides = useCallback(
+    (records: StoredCustomSlideRecord[]) => {
+      const nextUrls: string[] = [];
+      const resolved: ResolvedKioskSlide[] = records.map((record) => {
+        let mediaSrc = record.url;
+        if (record.sourceType === 'file' && record.blob) {
+          mediaSrc = URL.createObjectURL(record.blob);
+          nextUrls.push(mediaSrc);
+        }
+        return {
+          id: record.id,
+          title: record.title,
+          subtitle: record.subtitle,
+          categoryLabel: record.kind === 'video' ? '診所衛教短片' : '診所衛教圖卡',
+          kind: record.kind,
+          isBuiltin: false,
+          sourceType: record.sourceType,
+          mediaSrc,
+          mediaAlt: record.title,
+          fit: record.fit,
+          durationSec: record.durationSec,
+          enabled: record.enabled,
+          fileSize: record.fileSize,
+        };
+      });
+
+      const oldUrls = activeUrlsRef.current;
+      activeUrlsRef.current = nextUrls;
+      setCustomSlides(resolved);
+
+      // Delay revoking old URLs slightly so active <img>/<video> nodes finish swapping cleanly
+      if (oldUrls.length > 0) {
+        window.setTimeout(() => {
+          for (const url of oldUrls) {
+            URL.revokeObjectURL(url);
+          }
+        }, 250);
+      }
+    },
+    []
+  );
+
+  const refresh = useCallback(async () => {
+    setSettings(loadSlideshowSettings());
+    const records = await listCustomSlides();
+    setRawCustomRecords(records);
+    rebuildCustomSlides(records);
+    setIsLoading(false);
+  }, [rebuildCustomSlides]);
+
+  useEffect(() => {
+    void refresh();
+    const handleUpdated = () => {
+      void refresh();
+    };
+    window.addEventListener(KIOSK_MEDIA_UPDATED_EVENT, handleUpdated);
+    return () => {
+      window.removeEventListener(KIOSK_MEDIA_UPDATED_EVENT, handleUpdated);
+      revokeAllocatedUrls();
+    };
+  }, [refresh, revokeAllocatedUrls]);
+
+  const updateSettings = useCallback(
+    (patch: Partial<KioskSlideshowSettings>) => {
+      const current = loadSlideshowSettings();
+      const next: KioskSlideshowSettings = {
+        ...current,
+        ...patch,
+      };
+      saveSlideshowSettings(next);
+      setSettings(next);
+    },
+    []
+  );
+
+  const toggleBuiltinSlide = useCallback((builtinId: string) => {
+    const current = loadSlideshowSettings();
+    const hiddenSet = new Set(current.hiddenBuiltinIds);
+    if (hiddenSet.has(builtinId)) {
+      hiddenSet.delete(builtinId);
+    } else {
+      hiddenSet.add(builtinId);
+    }
+    const next: KioskSlideshowSettings = {
+      ...current,
+      hiddenBuiltinIds: Array.from(hiddenSet),
+    };
+    saveSlideshowSettings(next);
+    setSettings(next);
+  }, []);
+
+  const builtinSlides = useMemo<ResolvedKioskSlide[]>(() => {
+    const hiddenSet = new Set(settings.hiddenBuiltinIds);
+    return BUILTIN_KIOSK_SLIDES.map((item) => ({
+      id: item.id,
+      title: item.title,
+      subtitle: item.subtitle,
+      categoryLabel: item.categoryLabel,
+      kind: item.kind,
+      isBuiltin: true,
+      sourceType: 'builtin',
+      mediaSrc: item.mediaSrc,
+      mediaAlt: item.mediaAlt,
+      cardVariant: item.cardVariant,
+      fit: item.fit,
+      durationSec: item.durationSec,
+      enabled: settings.showBuiltinSlides && !hiddenSet.has(item.id),
+      fileSize: 0,
+      actionLabel: item.actionLabel,
+      actionTarget: item.actionTarget,
+    }));
+  }, [settings.hiddenBuiltinIds, settings.showBuiltinSlides]);
+
+  const activeSlides = useMemo<ResolvedKioskSlide[]>(() => {
+    // Place clinic's own uploaded media first so newly imported posters/videos show immediately!
+    const enabledCustom = customSlides.filter((slide) => slide.enabled);
+    const enabledBuiltin = builtinSlides.filter((slide) => slide.enabled);
+    return [...enabledCustom, ...enabledBuiltin];
+  }, [customSlides, builtinSlides]);
+
+  const totalCustomBytes = useMemo(
+    () => rawCustomRecords.reduce((sum, item) => sum + (item.fileSize || 0), 0),
+    [rawCustomRecords]
+  );
+
+  return {
+    isLoading,
+    settings,
+    customSlides,
+    builtinSlides,
+    activeSlides,
+    totalCustomBytes,
+    refresh,
+    updateSettings,
+    toggleBuiltinSlide,
+  };
+}

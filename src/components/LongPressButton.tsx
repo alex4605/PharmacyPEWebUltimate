@@ -3,6 +3,7 @@ import { useEffect, useRef, useState, type ReactNode } from 'react';
 interface LongPressButtonProps {
   onTrigger: () => void;
   durationMs?: number;
+  hintText?: string;
   className?: string;
   children: ReactNode;
   ariaLabel?: string;
@@ -11,6 +12,7 @@ interface LongPressButtonProps {
 export function LongPressButton({
   onTrigger,
   durationMs = 1500,
+  hintText = '長按 1.5 秒開啟',
   className = '',
   children,
   ariaLabel,
@@ -131,9 +133,9 @@ export function LongPressButton({
       {showHint && (
         <span
           role="status"
-          className="pointer-events-none absolute -top-9 right-0 whitespace-nowrap rounded-md bg-[#161B19] px-2.5 py-1 text-xs font-medium text-white shadow-sm"
+          className="pointer-events-none absolute -top-9 right-0 whitespace-nowrap rounded-md bg-[#161B19] px-2.5 py-1 text-xs font-medium text-white shadow-sm z-20"
         >
-          長按 1.5 秒開啟
+          {hintText}
         </span>
       )}
     </span>

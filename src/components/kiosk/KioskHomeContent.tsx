@@ -11,6 +11,7 @@ import {
   Droplets,
   Eye,
   FlaskConical,
+  FolderPlus,
   HeartPulse,
   HelpCircle,
   ListChecks,
@@ -36,6 +37,11 @@ import {
   ENDOCRINOLOGY_TABS,
   type EndocrinologyTabId,
 } from '../../data/endocrinologyContent';
+import type {
+  KioskSlideActionTarget,
+  KioskSlideshowSettings,
+  ResolvedKioskSlide,
+} from '../../types/kioskMedia';
 import { PWAInstallButton } from '../PWAInstallButton';
 import { LongPressButton } from '../LongPressButton';
 import {
@@ -43,6 +49,7 @@ import {
   EndoTopicPictogram,
   PharmacyGamePictogram,
 } from '../KioskPictograms';
+import { KioskMediaSlideshow } from './KioskMediaSlideshow';
 
 interface TopicVisualCue {
   icon: typeof Clock;
@@ -84,6 +91,11 @@ function getCueToneClass(tone?: TopicVisualCue['tone']): string {
 }
 
 interface KioskHomeContentProps {
+  slides: ResolvedKioskSlide[];
+  slideshowSettings: KioskSlideshowSettings;
+  isSlideshowPaused: boolean;
+  onSlideAction: (target: KioskSlideActionTarget) => void;
+  onOpenMediaManager: () => void;
   onLaunchPharmacyGame: () => void;
   onLaunchDispatchGame: () => void;
   onOpenEndocrinology: (tab: EndocrinologyTabId) => void;
@@ -95,6 +107,11 @@ interface KioskHomeContentProps {
 }
 
 export function KioskHomeContent({
+  slides,
+  slideshowSettings,
+  isSlideshowPaused,
+  onSlideAction,
+  onOpenMediaManager,
   onLaunchPharmacyGame,
   onLaunchDispatchGame,
   onOpenEndocrinology,
@@ -105,8 +122,17 @@ export function KioskHomeContent({
   onExitToHandbook,
 }: KioskHomeContentProps) {
   return (
-    <main className="flex-1 max-w-6xl w-full mx-auto px-5 sm:px-8 py-6 sm:py-8 flex flex-col justify-between gap-7">
+    <main className="flex-1 max-w-6xl w-full mx-auto px-5 sm:px-8 py-5 sm:py-7 flex flex-col justify-between gap-7">
       <div className="space-y-7">
+        {/* Top Auto-Rotating Health Education Slideshow (Images & Short Videos) */}
+        <KioskMediaSlideshow
+          slides={slides}
+          settings={slideshowSettings}
+          isPausedByOverlay={isSlideshowPaused}
+          onSlideAction={onSlideAction}
+          onOpenMediaManager={onOpenMediaManager}
+        />
+
         {/* Warm Waiting-Room Greeting with Visual Trust Cues */}
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
           <div className="space-y-2 min-w-0">
@@ -410,6 +436,17 @@ export function KioskHomeContent({
           <span className="inline-flex items-center gap-1 text-xs text-[#707A75]">
             <Lock className="w-3 h-3 shrink-0" aria-hidden="true" />
             <span>櫃檯管理（長按 1.5 秒）</span>
+          </span>
+          <LongPressButton
+            onTrigger={onOpenMediaManager}
+            ariaLabel="長按 1.5 秒開啟平板輪播媒體匯入與管理"
+            className="min-h-[40px] px-2.5 rounded-lg inline-flex items-center gap-1.5 hover:text-[#161B19] hover:bg-[#EFECE6]/70 transition-colors cursor-pointer"
+          >
+            <FolderPlus className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+            <span>輪播媒體管理</span>
+          </LongPressButton>
+          <span aria-hidden="true" className="text-[#C8C5BC]">
+            ·
           </span>
           <LongPressButton
             onTrigger={onOpenStaffReset}

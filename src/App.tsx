@@ -10,6 +10,7 @@ import {
   Tablet,
   Type,
   HelpCircle,
+  FolderPlus,
 } from 'lucide-react';
 import heroApothecaryImg from './assets/images/hero-apothecary.webp';
 import { SafeImage } from './components/SafeImage';
@@ -20,12 +21,14 @@ import { DosingAndHandoutsSection } from './components/DosingAndHandoutsSection'
 import { HpvSdmSection } from './components/HpvSdmSection';
 import { ArchiveHubSection } from './components/ArchiveHubSection';
 import { CounterKioskView } from './components/CounterKioskView';
+import { KioskMediaManagerModal } from './components/kiosk/KioskMediaManagerModal';
 import { QuickSectionNav } from './components/QuickSectionNav';
 import { OfflineIndicator } from './components/OfflineIndicator';
 import { PWAInstallButton } from './components/PWAInstallButton';
 import { QuizModal } from './components/QuizModal';
 import { useFontScale } from './hooks/useFontScale';
 import { useAppNavigation } from './hooks/useAppNavigation';
+import { useKioskSlideshowData } from './hooks/useKioskSlideshowData';
 
 const PharmacyGameApp = lazy(() => import('./games/pharmacy/PharmacyGameApp'));
 const DispatchGameView = lazy(() => import('./components/DispatchGameView'));
@@ -71,8 +74,10 @@ const QUICK_TOPICS = [
 
 export default function App() {
   const [isQuizOpen, setIsQuizOpen] = useState(false);
+  const [isHandbookMediaManagerOpen, setIsHandbookMediaManagerOpen] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const { isLargeText, toggleFontScale } = useFontScale();
+  const slideshowData = useKioskSlideshowData();
   const {
     activeView,
     openEmsArticleId,
@@ -85,6 +90,7 @@ export default function App() {
   } = useAppNavigation(() => {
     setMobileMenuOpen(false);
     setIsQuizOpen(false);
+    setIsHandbookMediaManagerOpen(false);
   });
 
   if (activeView === 'game') {
@@ -137,6 +143,8 @@ export default function App() {
         <OfflineIndicator />
         <CounterKioskView
           isLargeText={isLargeText}
+          isQuizOpen={isQuizOpen}
+          slideshowData={slideshowData}
           onToggleFontScale={toggleFontScale}
           onLaunchPharmacyGame={() => openGameView('counter')}
           onLaunchDispatchGame={() => openDispatchView('counter')}
@@ -319,6 +327,18 @@ export default function App() {
                       <span>1 分鐘用藥小測驗</span>
                     </button>
 
+                    <button
+                      type="button"
+                      onClick={() => setIsHandbookMediaManagerOpen(true)}
+                      className="min-h-[44px] inline-flex items-center gap-1.5 px-3.5 py-2 text-xs sm:text-sm font-medium text-[#161B19] bg-white border border-[#E6E4DE] rounded-lg hover:border-[#14533C] transition-colors whitespace-nowrap cursor-pointer"
+                    >
+                      <FolderPlus
+                        className="w-4 h-4 text-[#14533C] shrink-0"
+                        aria-hidden="true"
+                      />
+                      <span>管理平板輪播媒體</span>
+                    </button>
+
                     <PWAInstallButton />
                   </div>
                 </div>
@@ -445,6 +465,18 @@ export default function App() {
 
       {/* Interactive Quiz Modal */}
       <QuizModal isOpen={isQuizOpen} onClose={() => setIsQuizOpen(false)} />
+
+      {/* Direct Staff Media Manager Entry from Handbook Side */}
+      <KioskMediaManagerModal
+        isOpen={isHandbookMediaManagerOpen}
+        onClose={() => setIsHandbookMediaManagerOpen(false)}
+        settings={slideshowData.settings}
+        customSlides={slideshowData.customSlides}
+        builtinSlides={slideshowData.builtinSlides}
+        totalCustomBytes={slideshowData.totalCustomBytes}
+        onUpdateSettings={slideshowData.updateSettings}
+        onToggleBuiltinSlide={slideshowData.toggleBuiltinSlide}
+      />
     </div>
   );
 }

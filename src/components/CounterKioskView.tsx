@@ -10,11 +10,14 @@ import {
   loadDispatchLeaderboard,
 } from '../games/dispatch/utils/leaderboard';
 import type { EndocrinologyTabId } from '../data/endocrinologyContent';
+import type { KioskSlideActionTarget } from '../types/kioskMedia';
+import type { UseKioskSlideshowDataResult } from '../hooks/useKioskSlideshowData';
 import { EndocrinologyCareSection } from './EndocrinologyCareSection';
 import { WoundCareSection } from './WoundCareSection';
 import { DosingAndHandoutsSection } from './DosingAndHandoutsSection';
 import { StaffLeaderboardResetModal } from './StaffLeaderboardResetModal';
 import { KioskHomeContent } from './kiosk/KioskHomeContent';
+import { KioskMediaManagerModal } from './kiosk/KioskMediaManagerModal';
 
 type KioskTool = 'home' | 'endocrinology' | 'wound' | 'safety';
 
@@ -22,6 +25,8 @@ const KIOSK_IDLE_RESET_MS = 2 * 60 * 1000;
 
 interface CounterKioskViewProps {
   isLargeText: boolean;
+  isQuizOpen: boolean;
+  slideshowData: UseKioskSlideshowDataResult;
   onToggleFontScale: () => void;
   onLaunchPharmacyGame: () => void;
   onLaunchDispatchGame: () => void;
@@ -31,6 +36,8 @@ interface CounterKioskViewProps {
 
 export function CounterKioskView({
   isLargeText,
+  isQuizOpen,
+  slideshowData,
   onToggleFontScale,
   onLaunchPharmacyGame,
   onLaunchDispatchGame,
@@ -40,9 +47,20 @@ export function CounterKioskView({
   const [activeTool, setActiveTool] = useState<KioskTool>('home');
   const [endoTab, setEndoTab] = useState<EndocrinologyTabId>('hypoglycemia');
   const [isStaffResetOpen, setIsStaffResetOpen] = useState(false);
+  const [isMediaManagerOpen, setIsMediaManagerOpen] = useState(false);
   const [pharmacyCount, setPharmacyCount] = useState(0);
   const [dispatchCount, setDispatchCount] = useState(0);
   const [resetNotice, setResetNotice] = useState<string | null>(null);
+
+  const {
+    settings: slideshowSettings,
+    customSlides,
+    builtinSlides,
+    activeSlides,
+    totalCustomBytes,
+    updateSettings,
+    toggleBuiltinSlide,
+  } = slideshowData;
 
   const refreshLeaderboardCounts = useCallback(() => {
     setPharmacyCount(loadPharmacyLeaderboard().length);
@@ -52,11 +70,12 @@ export function CounterKioskView({
   const resetToHome = useCallback(() => {
     setActiveTool('home');
     setIsStaffResetOpen(false);
+    setIsMediaManagerOpen(false);
     window.scrollTo(0, 0);
   }, []);
 
   useIdleReturn(
-    activeTool !== 'home' || isStaffResetOpen,
+    activeTool !== 'home' || isStaffResetOpen || isMediaManagerOpen,
     KIOSK_IDLE_RESET_MS,
     resetToHome
   );
@@ -70,6 +89,20 @@ export function CounterKioskView({
     setEndoTab(tab);
     setActiveTool('endocrinology');
     window.scrollTo(0, 0);
+  };
+
+  const handleSlideAction = (target: KioskSlideActionTarget) => {
+    if (target.type === 'endocrinology') {
+      openEndocrinology(target.tab);
+    } else if (target.type === 'wound') {
+      openTool('wound');
+    } else if (target.type === 'safety') {
+      openTool('safety');
+    } else if (target.type === 'quiz') {
+      onOpenQuiz();
+    } else if (target.type === 'dispatch') {
+      onLaunchDispatchGame();
+    }
   };
 
   const openStaffResetModal = () => {
@@ -139,6 +172,11 @@ export function CounterKioskView({
 
       {activeTool === 'home' ? (
         <KioskHomeContent
+          slides={activeSlides}
+          slideshowSettings={slideshowSettings}
+          isSlideshowPaused={isStaffResetOpen || isMediaManagerOpen || isQuizOpen}
+          onSlideAction={handleSlideAction}
+          onOpenMediaManager={() => setIsMediaManagerOpen(true)}
           onLaunchPharmacyGame={onLaunchPharmacyGame}
           onLaunchDispatchGame={onLaunchDispatchGame}
           onOpenEndocrinology={openEndocrinology}
@@ -178,6 +216,18 @@ export function CounterKioskView({
         onClearAll={handleClearAllLeaderboards}
         onClose={() => setIsStaffResetOpen(false)}
       />
+
+      <KioskMediaManagerModal
+        isOpen={isMediaManagerOpen}
+        onClose={() => setIsMediaManagerOpen(false)}
+        settings={slideshowSettings}
+        customSlides={customSlides}
+        builtinSlides={builtinSlides}
+        totalCustomBytes={totalCustomBytes}
+        onUpdateSettings={updateSettings}
+        onToggleBuiltinSlide={toggleBuiltinSlide}
+      />
     </div>
   );
 }
+
