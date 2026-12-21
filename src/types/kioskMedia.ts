@@ -74,4 +74,5 @@ export interface KioskSlideshowSettings {
   showBuiltinSlides: boolean;
   hiddenBuiltinIds: string[];
   mutedByDefault: boolean;
+  autoFullPageOnIdle: boolean;
 }

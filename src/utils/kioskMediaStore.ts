@@ -20,6 +20,7 @@ export const DEFAULT_SLIDESHOW_SETTINGS: KioskSlideshowSettings = {
   showBuiltinSlides: true,
   hiddenBuiltinIds: [],
   mutedByDefault: true,
+  autoFullPageOnIdle: false,
 };
 
 function notifyMediaUpdated(): void {
@@ -56,6 +57,10 @@ export function loadSlideshowSettings(): KioskSlideshowSettings {
         typeof parsed.mutedByDefault === 'boolean'
           ? parsed.mutedByDefault
           : DEFAULT_SLIDESHOW_SETTINGS.mutedByDefault,
+      autoFullPageOnIdle:
+        typeof parsed.autoFullPageOnIdle === 'boolean'
+          ? parsed.autoFullPageOnIdle
+          : DEFAULT_SLIDESHOW_SETTINGS.autoFullPageOnIdle,
     };
   } catch {
     return { ...DEFAULT_SLIDESHOW_SETTINGS };

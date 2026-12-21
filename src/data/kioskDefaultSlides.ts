@@ -21,7 +21,7 @@ export const BUILTIN_KIOSK_SLIDES: readonly BuiltinSlideDefinition[] = [
     subtitle: '桌上備有示範品歡迎練習操作，急救疑問也歡迎詢問具中級救護員資格的藥師',
     categoryLabel: '櫃檯急救示範',
     kind: 'image',
-    mediaSrc: publicPath('assets/aistudio/________________1de352bd.png'),
+    mediaSrc: publicPath('assets/aistudio/_____________a9b2395e.png'),
     mediaAlt: '以色列繃帶（急救繃帶）與旋壓式止血帶（戰術止血帶）特色比較，以及櫃檯示範品練習說明圖解',
     fit: 'contain',
     durationSec: 12,

@@ -413,7 +413,7 @@ export function KioskMediaManagerModal({
             <h3 className="font-serif text-base sm:text-lg font-semibold text-[#161B19]">
               輪播播放設定
             </h3>
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <button
                 type="button"
                 aria-pressed={settings.autoPlay}
@@ -424,9 +424,31 @@ export function KioskMediaManagerModal({
                     : 'bg-[#FAF9F6] border-[#E6E4DE] text-[#525C58]'
                 }`}
               >
-                <span className="text-xs sm:text-sm font-semibold">閒置自動輪播</span>
+                <span className="text-xs sm:text-sm font-semibold">自動輪播</span>
                 <span className="text-xs font-mono font-semibold">
                   {settings.autoPlay ? '開啟' : '暫停'}
+                </span>
+              </button>
+
+              <button
+                type="button"
+                aria-pressed={settings.autoFullPageOnIdle}
+                onClick={() =>
+                  onUpdateSettings({
+                    autoFullPageOnIdle: !settings.autoFullPageOnIdle,
+                  })
+                }
+                className={`min-h-[48px] px-3.5 py-2.5 rounded-lg border text-left flex items-center justify-between gap-2 transition-colors cursor-pointer ${
+                  settings.autoFullPageOnIdle
+                    ? 'bg-[#EDF5F1] border-[#14533C]/45 text-[#14533C]'
+                    : 'bg-[#FAF9F6] border-[#E6E4DE] text-[#525C58]'
+                }`}
+              >
+                <span className="text-xs sm:text-sm font-semibold">
+                  閒置 45 秒自動全螢幕
+                </span>
+                <span className="text-xs font-mono font-semibold">
+                  {settings.autoFullPageOnIdle ? '開啟' : '關閉'}
                 </span>
               </button>
 
