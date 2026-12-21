@@ -16,7 +16,7 @@ export const MAX_VIDEO_FILE_BYTES = 120 * 1024 * 1024; // 120 MB
 
 export const DEFAULT_SLIDESHOW_SETTINGS: KioskSlideshowSettings = {
   autoPlay: true,
-  defaultDurationSec: 8,
+  defaultDurationSec: 20,
   showBuiltinSlides: true,
   hiddenBuiltinIds: [],
   mutedByDefault: true,
@@ -36,8 +36,8 @@ export function loadSlideshowSettings(): KioskSlideshowSettings {
     const parsed = JSON.parse(raw) as Partial<KioskSlideshowSettings>;
     const duration =
       typeof parsed.defaultDurationSec === 'number' &&
-      parsed.defaultDurationSec >= 3 &&
-      parsed.defaultDurationSec <= 60
+      parsed.defaultDurationSec >= 5 &&
+      parsed.defaultDurationSec <= 90
         ? Math.round(parsed.defaultDurationSec)
         : DEFAULT_SLIDESHOW_SETTINGS.defaultDurationSec;
     return {

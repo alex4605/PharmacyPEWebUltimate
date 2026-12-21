@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import {
   Activity,
   AlertCircle,
@@ -13,17 +14,50 @@ import {
   ShieldAlert,
   Timer,
   Utensils,
+  X,
+  ZoomIn,
 } from 'lucide-react';
 import {
   FAST_CARB_ITEMS,
+  HYPOGLYCEMIA_GUIDE_IMAGE,
   HYPOGLYCEMIA_SYMPTOMS,
 } from '../../data/endocrinologyContent';
+import { SafeImage } from '../SafeImage';
+import { useModalOverlay } from '../../hooks/useModalOverlay';
 
 const SYMPTOM_ICONS = [HeartPulse, Utensils, Eye, AlertCircle] as const;
 
 export function HypoglycemiaTab() {
+  const [isZoomOpen, setIsZoomOpen] = useState(false);
+
+  useModalOverlay(isZoomOpen, () => setIsZoomOpen(false));
+
   return (
     <div className="space-y-6 sm:space-y-7">
+      {/* Illustrated One-Glance Poster Card */}
+      <div className="bg-white border border-[#E6E4DE] rounded-xl overflow-hidden">
+        <button
+          type="button"
+          onClick={() => setIsZoomOpen(true)}
+          className="group relative w-full bg-[#FAF9F6] overflow-hidden cursor-pointer text-left block"
+          aria-label="放大檢視低血糖衛教 15-15 原則圖解"
+        >
+          <SafeImage
+            src={HYPOGLYCEMIA_GUIDE_IMAGE.src}
+            alt={HYPOGLYCEMIA_GUIDE_IMAGE.alt}
+            className="w-full max-h-[420px] object-contain p-3 sm:p-4 mx-auto group-hover:scale-[1.01] transition-transform duration-200"
+          />
+          <span className="absolute bottom-3 right-3 inline-flex items-center gap-1.5 px-3 py-1.5 text-xs sm:text-sm font-medium bg-[#161B19]/80 text-white rounded-lg">
+            <ZoomIn className="w-4 h-4" aria-hidden="true" />
+            <span>點圖放大</span>
+          </span>
+        </button>
+        <div className="px-4 sm:px-5 py-3 border-t border-[#E6E4DE] bg-white">
+          <p className="text-xs sm:text-sm font-medium text-[#525C58]">
+            {HYPOGLYCEMIA_GUIDE_IMAGE.caption}
+          </p>
+        </div>
+      </div>
       {/* Threshold + Visual Symptom Icon Tiles */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 bg-white border border-[#E6E4DE] rounded-xl p-5 sm:p-6">
         <div className="lg:col-span-5 lg:border-r lg:border-[#E6E4DE] lg:pr-6 space-y-2.5">
@@ -225,6 +259,42 @@ export function HypoglycemiaTab() {
           </p>
         </div>
       </div>
+
+      {/* Fullscreen Lightbox for Hypoglycemia Illustrated Guide */}
+      {isZoomOpen && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6 bg-[#161B19]/80 backdrop-blur-[2px]"
+          role="dialog"
+          aria-modal="true"
+          aria-label="低血糖衛教 15-15 原則圖解放大檢視"
+          onClick={(e) => {
+            if (e.target === e.currentTarget) setIsZoomOpen(false);
+          }}
+        >
+          <div className="relative w-full max-w-4xl bg-white rounded-xl overflow-hidden border border-[#E6E4DE] max-h-[92dvh] flex flex-col">
+            <div className="flex items-center justify-between px-5 py-3 border-b border-[#E6E4DE]">
+              <p className="text-xs sm:text-sm font-medium text-[#525C58] truncate pr-4">
+                {HYPOGLYCEMIA_GUIDE_IMAGE.caption}
+              </p>
+              <button
+                type="button"
+                onClick={() => setIsZoomOpen(false)}
+                aria-label="關閉圖解檢視"
+                className="min-h-[44px] min-w-[44px] flex items-center justify-center text-[#525C58] hover:text-[#161B19] hover:bg-[#F3F2EE] rounded-lg transition-colors cursor-pointer shrink-0"
+              >
+                <X className="w-5 h-5" aria-hidden="true" />
+              </button>
+            </div>
+            <div className="bg-[#FAF9F6] p-3 sm:p-5 overflow-y-auto flex justify-center">
+              <SafeImage
+                src={HYPOGLYCEMIA_GUIDE_IMAGE.src}
+                alt={HYPOGLYCEMIA_GUIDE_IMAGE.alt}
+                className="w-full max-w-[820px] h-auto object-contain rounded-lg"
+              />
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

@@ -39,7 +39,7 @@ interface KioskMediaManagerModalProps {
   onToggleBuiltinSlide: (builtinId: string) => void;
 }
 
-const DURATION_OPTIONS = [5, 8, 12, 15, 20] as const;
+const DURATION_OPTIONS = [8, 12, 15, 20, 25, 30, 45] as const;
 
 export function KioskMediaManagerModal({
   isOpen,

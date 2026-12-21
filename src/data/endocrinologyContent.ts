@@ -15,6 +15,13 @@ export const THYROID_GUIDE_IMAGE = {
     '左旋甲狀腺素（Levothyroxine）正確服用方式與需間隔至少 4 小時之藥物、補充品總覽',
 } as const;
 
+export const HYPOGLYCEMIA_GUIDE_IMAGE = {
+  src: publicPath('assets/aistudio/_____15-15______6ce256e3.png'),
+  alt: '低血糖衛教 15-15 原則插畫圖解：常見症狀、補充 15 克糖與等待 15 分鐘再測、Acarbose 族群提醒與立即就醫警訊',
+  caption:
+    '低血糖衛教一圖看懂：常見症狀、15-15 急救原則、不建議食物與 119 就醫警訊',
+} as const;
+
 export interface EndocrinologyTabMeta {
   id: EndocrinologyTabId;
   number: string;
