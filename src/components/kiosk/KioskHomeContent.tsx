@@ -16,6 +16,7 @@ import {
   HelpCircle,
   ListChecks,
   Lock,
+  Maximize2,
   MessageSquare,
   PhoneCall,
   Pill,
@@ -37,6 +38,10 @@ import {
   ENDOCRINOLOGY_TABS,
   type EndocrinologyTabId,
 } from '../../data/endocrinologyContent';
+import {
+  COUNTER_CONSULT_POSTERS,
+  type CounterConsultPoster,
+} from '../../data/kioskConsultPosters';
 import type {
   KioskSlideActionTarget,
   KioskSlideshowSettings,
@@ -102,6 +107,7 @@ interface KioskHomeContentProps {
   onOpenQuiz: () => void;
   onOpenSafety: () => void;
   onOpenWound: () => void;
+  onOpenConsultPoster: (poster: CounterConsultPoster) => void;
   onOpenStaffReset: () => void;
   onExitToHandbook: () => void;
 }
@@ -118,6 +124,7 @@ export function KioskHomeContent({
   onOpenQuiz,
   onOpenSafety,
   onOpenWound,
+  onOpenConsultPoster,
   onOpenStaffReset,
   onExitToHandbook,
 }: KioskHomeContentProps) {
@@ -415,6 +422,48 @@ export function KioskHomeContent({
               </div>
               <ArrowRight className="w-4 h-4 text-[#707A75] group-hover:text-[#14533C] shrink-0" aria-hidden="true" />
             </button>
+          </div>
+        </div>
+
+        {/* On-Demand Counter Product Explanation Posters (Opened When Customer Inquires) */}
+        <div>
+          <p className="text-xs sm:text-sm font-medium tracking-wider text-[#525C58] mb-3.5">
+            櫃檯購買說明圖卡 · 點開講解
+          </p>
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            {COUNTER_CONSULT_POSTERS.map((poster) => (
+              <button
+                key={poster.id}
+                type="button"
+                onClick={() => onOpenConsultPoster(poster)}
+                className="group text-left p-3.5 sm:p-4 rounded-2xl bg-white border border-[#E6E4DE] hover:border-[#14533C] transition-colors flex items-center gap-4 min-h-[96px] cursor-pointer"
+              >
+                <div className="w-24 sm:w-28 aspect-[4/3] rounded-xl overflow-hidden bg-[#F3F6F8] border border-[#E6E4DE] shrink-0">
+                  <img
+                    src={poster.imageSrc}
+                    alt={poster.imageAlt}
+                    referrerPolicy="no-referrer"
+                    className="w-full h-full object-cover group-hover:scale-[1.03] transition-transform duration-200"
+                  />
+                </div>
+                <div className="min-w-0 flex-1 space-y-1.5">
+                  <h3 className="font-serif text-lg sm:text-xl font-semibold text-[#161B19] group-hover:text-[#14533C] transition-colors leading-snug">
+                    {poster.title}
+                  </h3>
+                  <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-xs sm:text-sm text-[#525C58]">
+                    <span className="whitespace-nowrap">{poster.cues[0]}</span>
+                    <span aria-hidden="true" className="text-[#C8C5BC]">
+                      ·
+                    </span>
+                    <span className="whitespace-nowrap">{poster.cues[1]}</span>
+                  </div>
+                </div>
+                <span className="inline-flex items-center gap-1 text-xs sm:text-sm font-semibold text-[#14533C] whitespace-nowrap shrink-0">
+                  <Maximize2 className="w-4 h-4 shrink-0" aria-hidden="true" />
+                  <span className="hidden sm:inline">展開</span>
+                </span>
+              </button>
+            ))}
           </div>
         </div>
       </div>

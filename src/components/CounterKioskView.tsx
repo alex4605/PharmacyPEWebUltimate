@@ -10,6 +10,7 @@ import {
   loadDispatchLeaderboard,
 } from '../games/dispatch/utils/leaderboard';
 import type { EndocrinologyTabId } from '../data/endocrinologyContent';
+import type { CounterConsultPoster } from '../data/kioskConsultPosters';
 import type { KioskSlideActionTarget } from '../types/kioskMedia';
 import type { UseKioskSlideshowDataResult } from '../hooks/useKioskSlideshowData';
 import { EndocrinologyCareSection } from './EndocrinologyCareSection';
@@ -18,6 +19,7 @@ import { DosingAndHandoutsSection } from './DosingAndHandoutsSection';
 import { StaffLeaderboardResetModal } from './StaffLeaderboardResetModal';
 import { KioskHomeContent } from './kiosk/KioskHomeContent';
 import { KioskMediaManagerModal } from './kiosk/KioskMediaManagerModal';
+import { ConsultPosterModal } from './kiosk/ConsultPosterModal';
 
 type KioskTool = 'home' | 'endocrinology' | 'wound' | 'safety';
 
@@ -48,6 +50,8 @@ export function CounterKioskView({
   const [endoTab, setEndoTab] = useState<EndocrinologyTabId>('hypoglycemia');
   const [isStaffResetOpen, setIsStaffResetOpen] = useState(false);
   const [isMediaManagerOpen, setIsMediaManagerOpen] = useState(false);
+  const [activeConsultPoster, setActiveConsultPoster] =
+    useState<CounterConsultPoster | null>(null);
   const [pharmacyCount, setPharmacyCount] = useState(0);
   const [dispatchCount, setDispatchCount] = useState(0);
   const [resetNotice, setResetNotice] = useState<string | null>(null);
@@ -71,11 +75,15 @@ export function CounterKioskView({
     setActiveTool('home');
     setIsStaffResetOpen(false);
     setIsMediaManagerOpen(false);
+    setActiveConsultPoster(null);
     window.scrollTo(0, 0);
   }, []);
 
   useIdleReturn(
-    activeTool !== 'home' || isStaffResetOpen || isMediaManagerOpen,
+    activeTool !== 'home' ||
+      isStaffResetOpen ||
+      isMediaManagerOpen ||
+      Boolean(activeConsultPoster),
     KIOSK_IDLE_RESET_MS,
     resetToHome
   );
@@ -174,7 +182,12 @@ export function CounterKioskView({
         <KioskHomeContent
           slides={activeSlides}
           slideshowSettings={slideshowSettings}
-          isSlideshowPaused={isStaffResetOpen || isMediaManagerOpen || isQuizOpen}
+          isSlideshowPaused={
+            isStaffResetOpen ||
+            isMediaManagerOpen ||
+            isQuizOpen ||
+            Boolean(activeConsultPoster)
+          }
           onSlideAction={handleSlideAction}
           onOpenMediaManager={() => setIsMediaManagerOpen(true)}
           onLaunchPharmacyGame={onLaunchPharmacyGame}
@@ -183,6 +196,7 @@ export function CounterKioskView({
           onOpenQuiz={onOpenQuiz}
           onOpenSafety={() => openTool('safety')}
           onOpenWound={() => openTool('wound')}
+          onOpenConsultPoster={setActiveConsultPoster}
           onOpenStaffReset={openStaffResetModal}
           onExitToHandbook={onExitToHandbook}
         />
@@ -226,6 +240,11 @@ export function CounterKioskView({
         totalCustomBytes={totalCustomBytes}
         onUpdateSettings={updateSettings}
         onToggleBuiltinSlide={toggleBuiltinSlide}
+      />
+
+      <ConsultPosterModal
+        poster={activeConsultPoster}
+        onClose={() => setActiveConsultPoster(null)}
       />
     </div>
   );
