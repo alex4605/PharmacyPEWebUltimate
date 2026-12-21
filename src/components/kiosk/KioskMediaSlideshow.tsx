@@ -8,12 +8,7 @@ import {
   Film,
   FolderPlus,
   Image as ImageIcon,
-  Maximize2,
   Minimize2,
-  Pause,
-  Play,
-  Volume2,
-  VolumeX,
 } from 'lucide-react';
 import type {
   KioskSlideActionTarget,
@@ -22,8 +17,8 @@ import type {
 } from '../../types/kioskMedia';
 import { useModalOverlay } from '../../hooks/useModalOverlay';
 import { useIdleReturn } from '../../games/pharmacy/hooks/useIdleReturn';
-import { LongPressButton } from '../LongPressButton';
 import { KioskBuiltinSlideCard } from './KioskBuiltinSlideCard';
+import { KioskSlideshowControls } from './KioskSlideshowControls';
 
 interface KioskMediaSlideshowProps {
   slides: ResolvedKioskSlide[];
@@ -63,7 +58,6 @@ export function KioskMediaSlideshow({
     setIsMuted(settings.mutedByDefault);
   }, [settings.mutedByDefault]);
 
-  // Clamp index whenever playlist length changes (e.g., after importing or deleting slides)
   useEffect(() => {
     setCurrentIndex((prev) => {
       if (slides.length === 0) return 0;
@@ -100,7 +94,6 @@ export function KioskMediaSlideshow({
     setIsCleanSignage(false);
   }, []);
 
-  // Optional auto-enter full-page signage mode when counter tablet is idle on home screen
   useIdleReturn(
     settings.autoFullPageOnIdle &&
       !isFullPage &&
@@ -112,7 +105,6 @@ export function KioskMediaSlideshow({
 
   useModalOverlay(isFullPage, exitFullPage);
 
-  // Close full-page mode automatically if an overlay modal (Media Manager / Quiz) is triggered
   useEffect(() => {
     if (isPausedByOverlay && isFullPage) {
       setIsFullPage(false);
@@ -120,7 +112,6 @@ export function KioskMediaSlideshow({
     }
   }, [isPausedByOverlay, isFullPage]);
 
-  // Keyboard shortcuts while in full-page slideshow mode
   useEffect(() => {
     if (!isFullPage) return;
     const handleKey = (e: KeyboardEvent) => {
@@ -142,7 +133,6 @@ export function KioskMediaSlideshow({
   const isEffectivelyPaused =
     !isPlaying || isPausedByOverlay || slides.length <= 1;
 
-  // Auto-advance timer for image & built-in card slides (continues seamlessly in full-page mode!)
   useEffect(() => {
     if (!currentSlide || isEffectivelyPaused) return;
     if (currentSlide.kind === 'video' && !failedMediaIds[currentSlide.id]) {
@@ -157,7 +147,6 @@ export function KioskMediaSlideshow({
     return () => window.clearTimeout(timer);
   }, [currentSlide, isEffectivelyPaused, failedMediaIds, goNext, progressCycleKey]);
 
-  // Sync HTML5 video play/pause & mute state cleanly across inline and full-page modes
   useEffect(() => {
     const videoEl = videoRef.current;
     if (!videoEl || !currentSlide || currentSlide.kind !== 'video') return;
@@ -170,7 +159,6 @@ export function KioskMediaSlideshow({
       const playPromise = videoEl.play();
       if (playPromise && typeof playPromise.catch === 'function') {
         playPromise.catch(() => {
-          // If unmuted autoplay is blocked by iPad browser policy, retry muted
           if (!videoEl.muted) {
             videoEl.muted = true;
             setIsMuted(true);
@@ -215,7 +203,6 @@ export function KioskMediaSlideshow({
     onSlideAction(target);
   };
 
-  // Empty state if pharmacist hid all built-in slides and has no custom uploads yet
   if (!currentSlide) {
     return (
       <section
@@ -271,7 +258,7 @@ export function KioskMediaSlideshow({
       aria-modal={isFullPage ? true : undefined}
       className={containerClass}
     >
-      {/* Full-Page Top Bar (Hidden when Clean Signage mode is active) */}
+      {/* Full-Page Top Bar */}
       {isFullPage && !isCleanSignage && (
         <div className="px-4 sm:px-6 py-3 bg-[#141A18] border-b border-white/10 text-white flex items-center justify-between gap-3 shrink-0">
           <div className="min-w-0">
@@ -305,7 +292,7 @@ export function KioskMediaSlideshow({
         </div>
       )}
 
-      {/* Main Visual Stage (Single Shared Stage for Seamless Inline ↔ Full-Page Promotion) */}
+      {/* Main Visual Stage */}
       <div
         onTouchStart={handleTouchStart}
         onTouchEnd={handleTouchEnd}
@@ -362,7 +349,7 @@ export function KioskMediaSlideshow({
           />
         )}
 
-        {/* Measured Contrast Scrim & Editorial Caption (Inline Only; Full-Page Keeps Posters 100% Unobstructed!) */}
+        {/* Inline Contrast Scrim & Editorial Caption */}
         {!isFullPage && currentSlide.kind !== 'builtin-card' && (
           <div className="pointer-events-none absolute inset-x-0 bottom-0 bg-gradient-to-t from-[#111614]/88 via-[#111614]/50 to-transparent px-4 sm:px-6 pt-12 pb-3.5 sm:pb-4">
             <div className="flex flex-wrap items-end justify-between gap-3">
@@ -395,7 +382,7 @@ export function KioskMediaSlideshow({
           </div>
         )}
 
-        {/* Side Prev / Next Touch Controls (Hidden in Clean Signage Mode) */}
+        {/* Side Prev / Next Touch Controls */}
         {slides.length > 1 && !(isFullPage && isCleanSignage) && (
           <>
             <button
@@ -417,7 +404,7 @@ export function KioskMediaSlideshow({
           </>
         )}
 
-        {/* Unobtrusive Floating Exit / Restore Controls when Clean Signage Mode is Active */}
+        {/* Floating Restore / Exit Buttons when Clean Signage Mode is Active */}
         {isFullPage && isCleanSignage && (
           <div className="absolute bottom-4 right-4 flex items-center gap-2">
             <button
@@ -469,207 +456,26 @@ export function KioskMediaSlideshow({
         )}
       </div>
 
-      {/* Bottom Control Bar (Adapts cleanly between Inline White Bar & Full-Page Dark Dock) */}
+      {/* Bottom Control Bar */}
       {!(isFullPage && isCleanSignage) && (
-        <div
-          className={`px-4 sm:px-5 py-2.5 flex flex-wrap items-center justify-between gap-2.5 shrink-0 ${
-            isFullPage
-              ? 'bg-[#141A18] border-t border-white/10 text-white'
-              : 'bg-white text-[#161B19]'
-          }`}
-        >
-          {/* Left: Playback Navigation + Slide Stepper */}
-          <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
-            {slides.length > 1 && (
-              <>
-                <button
-                  type="button"
-                  onClick={goPrev}
-                  aria-label="上一張"
-                  className={`min-h-[44px] min-w-[44px] inline-flex items-center justify-center rounded-lg border transition-colors cursor-pointer ${
-                    isFullPage
-                      ? 'border-white/20 text-white hover:bg-white/15'
-                      : 'border-[#E6E4DE] text-[#161B19] hover:border-[#14533C] hover:text-[#14533C]'
-                  }`}
-                >
-                  <ChevronLeft className="w-4 h-4" aria-hidden="true" />
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setIsPlaying((prev) => !prev)}
-                  aria-pressed={!isPlaying}
-                  className={`min-h-[44px] inline-flex items-center gap-1.5 px-3 py-2 text-xs sm:text-sm font-medium rounded-lg border transition-colors whitespace-nowrap cursor-pointer ${
-                    isFullPage
-                      ? 'border-white/20 text-white hover:bg-white/15'
-                      : 'border-[#E6E4DE] text-[#161B19] hover:border-[#14533C]'
-                  }`}
-                >
-                  {isPlaying ? (
-                    <>
-                      <Pause
-                        className={`w-3.5 h-3.5 shrink-0 ${
-                          isFullPage ? 'text-[#4ADE80]' : 'text-[#14533C]'
-                        }`}
-                        aria-hidden="true"
-                      />
-                      <span>輪播中</span>
-                    </>
-                  ) : (
-                    <>
-                      <Play
-                        className={`w-3.5 h-3.5 shrink-0 ${
-                          isFullPage ? 'text-[#4ADE80]' : 'text-[#14533C]'
-                        }`}
-                        aria-hidden="true"
-                      />
-                      <span>已暫停</span>
-                    </>
-                  )}
-                </button>
-                <button
-                  type="button"
-                  onClick={goNext}
-                  aria-label="下一張"
-                  className={`min-h-[44px] min-w-[44px] inline-flex items-center justify-center rounded-lg border transition-colors cursor-pointer ${
-                    isFullPage
-                      ? 'border-white/20 text-white hover:bg-white/15'
-                      : 'border-[#E6E4DE] text-[#161B19] hover:border-[#14533C] hover:text-[#14533C]'
-                  }`}
-                >
-                  <ChevronRight className="w-4 h-4" aria-hidden="true" />
-                </button>
-              </>
-            )}
-
-            <span
-              className={`font-mono text-xs sm:text-sm font-medium tabular-nums px-1.5 whitespace-nowrap ${
-                isFullPage ? 'text-white/80' : 'text-[#525C58]'
-              }`}
-            >
-              {formattedIndex} / {formattedTotal}
-            </span>
-
-            {slides.length > 1 && slides.length <= 10 && (
-              <div
-                className="hidden md:flex items-center gap-1 pl-1"
-                role="tablist"
-                aria-label="切換幻燈片"
-              >
-                {slides.map((slide, idx) => {
-                  const isActive = idx === currentIndex;
-                  return (
-                    <button
-                      key={slide.id}
-                      type="button"
-                      role="tab"
-                      aria-selected={isActive}
-                      aria-label={`第 ${idx + 1} 張：${slide.title}`}
-                      onClick={() => goToIndex(idx)}
-                      className="min-h-[36px] px-1 flex items-center justify-center cursor-pointer"
-                    >
-                      <span
-                        className={`block h-2 rounded-full transition-all duration-200 ${
-                          isActive
-                            ? isFullPage
-                              ? 'w-6 bg-[#4ADE80]'
-                              : 'w-6 bg-[#14533C]'
-                            : isFullPage
-                              ? 'w-2 bg-white/30 hover:bg-white/55'
-                              : 'w-2 bg-[#D3D0C8] hover:bg-[#9BA39F]'
-                        }`}
-                      />
-                    </button>
-                  );
-                })}
-              </div>
-            )}
-          </div>
-
-          {/* Right: Video Audio Toggle, Contextual Action (in Full-Page), Full-Page Toggle & Staff Media Manager */}
-          <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
-            {isCurrentVideo && !hasMediaError && (
-              <button
-                type="button"
-                onClick={() => setIsMuted((prev) => !prev)}
-                aria-pressed={!isMuted}
-                className={`min-h-[44px] inline-flex items-center gap-1.5 px-3 py-2 text-xs sm:text-sm font-medium rounded-lg border transition-colors whitespace-nowrap cursor-pointer ${
-                  isFullPage
-                    ? 'border-white/20 text-white hover:bg-white/15'
-                    : 'border-[#E6E4DE] text-[#161B19] hover:border-[#14533C]'
-                }`}
-              >
-                {isMuted ? (
-                  <>
-                    <VolumeX
-                      className={`w-4 h-4 shrink-0 ${
-                        isFullPage ? 'text-white/75' : 'text-[#525C58]'
-                      }`}
-                      aria-hidden="true"
-                    />
-                    <span>開啟聲音</span>
-                  </>
-                ) : (
-                  <>
-                    <Volume2
-                      className={`w-4 h-4 shrink-0 ${
-                        isFullPage ? 'text-[#4ADE80]' : 'text-[#14533C]'
-                      }`}
-                      aria-hidden="true"
-                    />
-                    <span>聲音開</span>
-                  </>
-                )}
-              </button>
-            )}
-
-            {isFullPage &&
-              currentSlide.kind !== 'builtin-card' &&
-              currentSlide.actionLabel &&
-              currentSlide.actionTarget && (
-                <button
-                  type="button"
-                  onClick={() => handleTriggerSlideAction(currentSlide.actionTarget!)}
-                  className="min-h-[44px] inline-flex items-center gap-1.5 px-3.5 py-2 text-xs sm:text-sm font-semibold bg-[#14533C] text-white hover:bg-[#1B6B4E] rounded-lg transition-colors whitespace-nowrap cursor-pointer"
-                >
-                  <span>{currentSlide.actionLabel}</span>
-                  <ArrowRight className="w-4 h-4 shrink-0" aria-hidden="true" />
-                </button>
-              )}
-
-            {isFullPage ? (
-              <button
-                type="button"
-                onClick={exitFullPage}
-                className="min-h-[44px] inline-flex items-center gap-1.5 px-3.5 py-2 text-xs sm:text-sm font-semibold bg-white text-[#14533C] hover:bg-[#EDF5F1] rounded-lg transition-colors whitespace-nowrap cursor-pointer"
-              >
-                <Minimize2 className="w-4 h-4 shrink-0" aria-hidden="true" />
-                <span>縮小</span>
-              </button>
-            ) : (
-              <>
-                <button
-                  type="button"
-                  onClick={enterFullPage}
-                  className="min-h-[44px] inline-flex items-center gap-1.5 px-3.5 py-2 text-xs sm:text-sm font-semibold rounded-lg bg-[#EDF5F1] text-[#14533C] border border-[#14533C]/30 hover:bg-[#14533C] hover:text-white transition-colors whitespace-nowrap cursor-pointer"
-                >
-                  <Maximize2 className="w-4 h-4 shrink-0" aria-hidden="true" />
-                  <span>全螢幕輪播</span>
-                </button>
-
-                <LongPressButton
-                  onTrigger={onOpenMediaManager}
-                  durationMs={1000}
-                  hintText="長按 1 秒匯入媒體"
-                  ariaLabel="長按 1 秒開啟輪播媒體匯入與管理"
-                  className="min-h-[44px] inline-flex items-center gap-1.5 px-3 py-2 text-xs sm:text-sm font-medium rounded-lg border border-[#E6E4DE] text-[#525C58] hover:text-[#14533C] hover:border-[#14533C]/50 transition-colors whitespace-nowrap cursor-pointer"
-                >
-                  <FolderPlus className="w-4 h-4 shrink-0" aria-hidden="true" />
-                  <span>匯入媒體</span>
-                </LongPressButton>
-              </>
-            )}
-          </div>
-        </div>
+        <KioskSlideshowControls
+          slides={slides}
+          currentSlide={currentSlide}
+          currentIndex={currentIndex}
+          isFullPage={isFullPage}
+          isPlaying={isPlaying}
+          isMuted={isMuted}
+          hasMediaError={hasMediaError}
+          onPrev={goPrev}
+          onNext={goNext}
+          onSelectIndex={goToIndex}
+          onTogglePlay={() => setIsPlaying((prev) => !prev)}
+          onToggleMute={() => setIsMuted((prev) => !prev)}
+          onEnterFullPage={enterFullPage}
+          onExitFullPage={exitFullPage}
+          onTriggerAction={handleTriggerSlideAction}
+          onOpenMediaManager={onOpenMediaManager}
+        />
       )}
     </section>
   );

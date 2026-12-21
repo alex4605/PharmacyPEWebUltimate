@@ -11,7 +11,7 @@ export type KioskSlideActionTarget =
   | { type: 'quiz' }
   | { type: 'dispatch' };
 
-export type BuiltinCardVariant = 'hypoglycemia' | 'injection-pen';
+export type BuiltinCardVariant = 'injection-pen';
 
 /** IndexedDB 儲存的自訂媒體幻燈片紀錄 */
 export interface StoredCustomSlideRecord {

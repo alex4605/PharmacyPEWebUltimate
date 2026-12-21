@@ -11,16 +11,13 @@ import {
   RotateCcw,
   Stethoscope,
   Sunrise,
-  X,
-  ZoomIn,
 } from 'lucide-react';
 import {
   THYROID_GUIDE_IMAGE,
   THYROID_INTERACTIONS,
   type ThyroidInteractionItem,
 } from '../../data/endocrinologyContent';
-import { SafeImage } from '../SafeImage';
-import { useModalOverlay } from '../../hooks/useModalOverlay';
+import { ZoomableGuideCard } from '../ZoomableGuideCard';
 
 function getCategoryIcon(item: ThyroidInteractionItem) {
   if (item.severity === 'lab_alert') return FlaskConical;
@@ -37,9 +34,6 @@ export function ThyroidTab() {
   const [selectedInteractionId, setSelectedInteractionId] = useState<string>(
     THYROID_INTERACTIONS[0].id
   );
-  const [isZoomOpen, setIsZoomOpen] = useState(false);
-
-  useModalOverlay(isZoomOpen, () => setIsZoomOpen(false));
 
   const selectedInteraction =
     THYROID_INTERACTIONS.find((item) => item.id === selectedInteractionId) ??
@@ -102,29 +96,15 @@ export function ThyroidTab() {
           </div>
         </div>
 
-        <div className="lg:col-span-5 bg-white border border-[#E6E4DE] rounded-xl overflow-hidden flex flex-col">
-          <button
-            type="button"
-            onClick={() => setIsZoomOpen(true)}
-            className="group relative flex-1 min-h-[250px] bg-[#FAF9F6] overflow-hidden cursor-pointer text-left"
-            aria-label="放大檢視左旋甲狀腺素服藥衛教圖解"
-          >
-            <SafeImage
-              src={THYROID_GUIDE_IMAGE.src}
-              alt={THYROID_GUIDE_IMAGE.alt}
-              className="w-full h-full max-h-[330px] object-contain p-3 group-hover:scale-[1.02] transition-transform duration-200"
-            />
-            <span className="absolute bottom-3 right-3 inline-flex items-center gap-1.5 px-3 py-1.5 text-xs sm:text-sm font-medium bg-[#161B19]/80 text-white rounded-lg">
-              <ZoomIn className="w-4 h-4" aria-hidden="true" />
-              <span>點圖放大</span>
-            </span>
-          </button>
-          <div className="px-4 py-3 border-t border-[#E6E4DE] bg-white">
-            <p className="text-xs sm:text-sm font-medium text-[#525C58]">
-              左旋甲狀腺素服藥一圖看懂
-            </p>
-          </div>
-        </div>
+        <ZoomableGuideCard
+          src={THYROID_GUIDE_IMAGE.src}
+          alt={THYROID_GUIDE_IMAGE.alt}
+          caption={THYROID_GUIDE_IMAGE.caption}
+          cardFooterText="左旋甲狀腺素服藥一圖看懂"
+          imageMaxHeightClass="max-h-[330px]"
+          lightboxMaxWidthClass="max-w-[640px]"
+          className="lg:col-span-5"
+        />
       </div>
 
       {/* Interactive Supplement & Beverage Spacing Checker */}
@@ -238,42 +218,6 @@ export function ThyroidTab() {
           </div>
         </div>
       </div>
-
-      {/* Fullscreen Lightbox for Levothyroxine Illustrated Guide */}
-      {isZoomOpen && (
-        <div
-          className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6 bg-[#161B19]/80 backdrop-blur-[2px]"
-          role="dialog"
-          aria-modal="true"
-          aria-label="左旋甲狀腺素服藥衛教圖解放大檢視"
-          onClick={(e) => {
-            if (e.target === e.currentTarget) setIsZoomOpen(false);
-          }}
-        >
-          <div className="relative w-full max-w-3xl bg-white rounded-xl overflow-hidden border border-[#E6E4DE] max-h-[92dvh] flex flex-col">
-            <div className="flex items-center justify-between px-5 py-3 border-b border-[#E6E4DE]">
-              <p className="text-xs sm:text-sm font-medium text-[#525C58] truncate pr-4">
-                {THYROID_GUIDE_IMAGE.caption}
-              </p>
-              <button
-                type="button"
-                onClick={() => setIsZoomOpen(false)}
-                aria-label="關閉圖解檢視"
-                className="min-h-[44px] min-w-[44px] flex items-center justify-center text-[#525C58] hover:text-[#161B19] hover:bg-[#F3F2EE] rounded-lg transition-colors cursor-pointer shrink-0"
-              >
-                <X className="w-5 h-5" aria-hidden="true" />
-              </button>
-            </div>
-            <div className="bg-[#FAF9F6] p-3 sm:p-5 overflow-y-auto flex justify-center">
-              <SafeImage
-                src={THYROID_GUIDE_IMAGE.src}
-                alt={THYROID_GUIDE_IMAGE.alt}
-                className="w-full max-w-[640px] h-auto object-contain rounded-lg"
-              />
-            </div>
-          </div>
-        </div>
-      )}
     </div>
   );
 }

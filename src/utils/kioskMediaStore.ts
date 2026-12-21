@@ -14,9 +14,19 @@ export const KIOSK_MEDIA_UPDATED_EVENT = 'pharmacy-kiosk-media-updated';
 export const MAX_IMAGE_FILE_BYTES = 20 * 1024 * 1024; // 20 MB
 export const MAX_VIDEO_FILE_BYTES = 120 * 1024 * 1024; // 120 MB
 
+export const SLIDE_DURATION_MIN_SEC = 5;
+export const SLIDE_DURATION_MAX_SEC = 300;
+
+export function clampSlideDurationSec(seconds: number): number {
+  return Math.min(
+    SLIDE_DURATION_MAX_SEC,
+    Math.max(SLIDE_DURATION_MIN_SEC, Math.round(seconds))
+  );
+}
+
 export const DEFAULT_SLIDESHOW_SETTINGS: KioskSlideshowSettings = {
   autoPlay: true,
-  defaultDurationSec: 20,
+  defaultDurationSec: 60,
   showBuiltinSlides: true,
   hiddenBuiltinIds: [],
   mutedByDefault: true,
@@ -36,8 +46,8 @@ export function loadSlideshowSettings(): KioskSlideshowSettings {
     const parsed = JSON.parse(raw) as Partial<KioskSlideshowSettings>;
     const duration =
       typeof parsed.defaultDurationSec === 'number' &&
-      parsed.defaultDurationSec >= 5 &&
-      parsed.defaultDurationSec <= 90
+      parsed.defaultDurationSec >= SLIDE_DURATION_MIN_SEC &&
+      parsed.defaultDurationSec <= SLIDE_DURATION_MAX_SEC
         ? Math.round(parsed.defaultDurationSec)
         : DEFAULT_SLIDESHOW_SETTINGS.defaultDurationSec;
     return {
@@ -196,7 +206,7 @@ export async function importMediaFiles(
       blob: file,
       mimeType: file.type || (kind === 'video' ? 'video/mp4' : 'image/jpeg'),
       fileSize: file.size,
-      durationSec: defaultDurationSec,
+      durationSec: clampSlideDurationSec(defaultDurationSec),
       fit: 'contain',
       enabled: true,
       order: nextOrder++,
@@ -262,7 +272,7 @@ export async function addMediaUrlSlide(
     url: safeUrl,
     mimeType: input.kind === 'video' ? 'video/mp4' : 'image/*',
     fileSize: 0,
-    durationSec: Math.min(60, Math.max(3, Math.round(input.durationSec))),
+    durationSec: clampSlideDurationSec(input.durationSec),
     fit: input.fit ?? 'contain',
     enabled: true,
     order: nextOrder,
@@ -298,7 +308,7 @@ export async function updateCustomSlide(
     ...patch,
     durationSec:
       patch.durationSec !== undefined
-        ? Math.min(60, Math.max(3, Math.round(patch.durationSec)))
+        ? clampSlideDurationSec(patch.durationSec)
         : existing.durationSec,
   };
 
