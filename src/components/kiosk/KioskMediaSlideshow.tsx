@@ -517,9 +517,9 @@ export function KioskMediaSlideshow({
               {renderSlideMedia()}
             </div>
 
-            {/* Whisper-Thin Progress Indicator Overlaid at Bottom Edge (Takes 0px Layout Height) */}
+            {/* Whisper-Thin Progress Indicator Overlaid at Top Edge (Takes 0px Layout Height) */}
             <div
-              className="pointer-events-none absolute inset-x-0 bottom-0 z-10 h-[3px] bg-white/10 overflow-hidden"
+              className="pointer-events-none absolute inset-x-0 top-0 z-30 h-[3px] bg-white/10 overflow-hidden"
               aria-hidden="true"
             >
               {renderProgressFill(true)}
@@ -645,6 +645,14 @@ export function KioskMediaSlideshow({
         aria-roledescription="carousel"
         className="rounded-2xl bg-white border border-[#E6E4DE] overflow-hidden"
       >
+        {/* Slim Auto-Advance Indicator Bar at Top */}
+        <div
+          className="h-1 w-full overflow-hidden shrink-0 bg-[#EFECE6]"
+          aria-hidden="true"
+        >
+          {renderProgressFill(false)}
+        </div>
+
         {/* Inline Visual Stage — Clean Unobstructed Image (Zero Overlaid Scrim) */}
         <div
           onTouchStart={handleTouchStart}
@@ -683,14 +691,6 @@ export function KioskMediaSlideshow({
               </button>
             </>
           )}
-        </div>
-
-        {/* Slim Auto-Advance Indicator Bar */}
-        <div
-          className="h-1 w-full overflow-hidden shrink-0 bg-[#EFECE6]"
-          aria-hidden="true"
-        >
-          {renderProgressFill(false)}
         </div>
 
         {/* Clean Below-Image Caption & Action Row (Never Covers Poster Text) */}
