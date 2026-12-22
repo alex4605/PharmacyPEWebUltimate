@@ -11,7 +11,7 @@ export type KioskSlideActionTarget =
   | { type: 'quiz' }
   | { type: 'dispatch' };
 
-export type BuiltinCardVariant = 'injection-pen' | 'quiz-hook';
+export type BuiltinCardVariant = 'quiz-hook';
 
 export interface KioskQuizHookOption {
   id: string;

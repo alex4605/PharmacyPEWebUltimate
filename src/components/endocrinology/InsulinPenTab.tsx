@@ -10,11 +10,13 @@ import {
   Trash2,
 } from 'lucide-react';
 import {
+  INJECTION_PEN_GUIDE_IMAGE,
   INJECTION_PEN_STORAGE_SPECS,
   INJECTION_SITES,
   INSULIN_ROTATION_RULES,
   type InjectionSiteId,
 } from '../../data/endocrinologyContent';
+import { ZoomableGuideCard } from '../ZoomableGuideCard';
 import { InjectionRotationDiagram } from './InjectionRotationDiagram';
 
 export function InsulinPenTab() {
@@ -33,6 +35,12 @@ export function InsulinPenTab() {
 
   return (
     <div className="space-y-7 sm:space-y-8">
+      <ZoomableGuideCard
+        src={INJECTION_PEN_GUIDE_IMAGE.src}
+        alt={INJECTION_PEN_GUIDE_IMAGE.alt}
+        caption={INJECTION_PEN_GUIDE_IMAGE.caption}
+      />
+
       {/* Per-Product Pen Storage Selector */}
       <div className="bg-white border border-[#E6E4DE] rounded-xl p-5 sm:p-7 space-y-6">
         <div className="space-y-3">

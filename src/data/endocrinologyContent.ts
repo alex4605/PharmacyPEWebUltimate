@@ -9,10 +9,10 @@ export type EndocrinologyTabId =
   | 'oral-dm';
 
 export const THYROID_GUIDE_IMAGE = {
-  src: publicPath('assets/aistudio/_____________9071563e.png'),
-  alt: '左旋甲狀腺素（Levothyroxine）正確服用方式、空腹與睡前時機，以及與胃藥、鈣鐵補充品等間隔 4 小時插畫圖解',
+  src: publicPath('assets/aistudio/_____________dafdc6d8.png'),
+  alt: '左旋甲狀腺素（Levothyroxine）正確服用方式、餐前或睡前時機、忘記服藥補服原則，以及與胃藥、鈣鐵補充品等間隔 4 小時插畫圖解',
   caption:
-    '左旋甲狀腺素（Levothyroxine）正確服用方式與需間隔至少 4 小時之藥物、補充品總覽',
+    '左旋甲狀腺素（Levothyroxine）正確服用方式、忘記服藥處理與需間隔至少 4 小時之藥物、補充品總覽',
 } as const;
 
 export const HYPOGLYCEMIA_GUIDE_IMAGE = {
@@ -20,6 +20,13 @@ export const HYPOGLYCEMIA_GUIDE_IMAGE = {
   alt: '低血糖衛教 15-15 原則插畫圖解：常見症狀、補充 15 克糖與等待 15 分鐘再測、Acarbose 族群提醒與立即就醫警訊',
   caption:
     '低血糖衛教一圖看懂：常見症狀、15-15 急救原則、不建議食物與 119 就醫警訊',
+} as const;
+
+export const INJECTION_PEN_GUIDE_IMAGE = {
+  src: publicPath('assets/aistudio/______________ff6b1041.png'),
+  alt: '注射筆保存重點插畫圖解：冷藏 2～8°C、避光儲存記得蓋回筆蓋，使用糖得仕（Toujeo）則開封後不可冷藏',
+  caption:
+    '注射筆保存重點一圖看懂：冷藏 2～8°C、蓋回筆蓋避光儲存，並留意糖得仕（Toujeo）開封後不可冷藏',
 } as const;
 
 export interface EndocrinologyTabMeta {
