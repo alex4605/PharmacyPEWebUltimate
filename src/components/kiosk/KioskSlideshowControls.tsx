@@ -7,6 +7,7 @@ import {
   Minimize2,
   Pause,
   Play,
+  Shuffle,
   Volume2,
   VolumeX,
 } from 'lucide-react';
@@ -22,12 +23,14 @@ interface KioskSlideshowControlsProps {
   currentIndex: number;
   isFullPage: boolean;
   isPlaying: boolean;
+  isShuffled: boolean;
   isMuted: boolean;
   hasMediaError: boolean;
   onPrev: () => void;
   onNext: () => void;
   onSelectIndex: (index: number) => void;
   onTogglePlay: () => void;
+  onToggleShuffle: () => void;
   onToggleMute: () => void;
   onEnterFullPage: () => void;
   onExitFullPage: () => void;
@@ -44,12 +47,14 @@ export function KioskSlideshowControls({
   currentIndex,
   isFullPage,
   isPlaying,
+  isShuffled,
   isMuted,
   hasMediaError,
   onPrev,
   onNext,
   onSelectIndex,
   onTogglePlay,
+  onToggleShuffle,
   onToggleMute,
   onEnterFullPage,
   onExitFullPage,
@@ -125,6 +130,35 @@ export function KioskSlideshowControls({
               }`}
             >
               <ChevronRight className="w-4 h-4" aria-hidden="true" />
+            </button>
+            <button
+              type="button"
+              onClick={onToggleShuffle}
+              aria-pressed={isShuffled}
+              aria-label={isShuffled ? '隨機輪播中，點擊改為順序輪播' : '順序輪播中，點擊開啟隨機輪播'}
+              className={`min-h-[44px] inline-flex items-center gap-1.5 px-3 py-2 text-xs sm:text-sm font-medium rounded-lg border transition-colors whitespace-nowrap cursor-pointer ${
+                isFullPage
+                  ? isShuffled
+                    ? 'bg-white/15 border-[#4ADE80]/60 text-white'
+                    : 'border-white/20 text-white/75 hover:bg-white/15'
+                  : isShuffled
+                    ? 'bg-[#EDF5F1] border-[#14533C]/40 text-[#14533C]'
+                    : 'border-[#E6E4DE] text-[#525C58] hover:border-[#14533C] hover:text-[#14533C]'
+              }`}
+            >
+              <Shuffle
+                className={`w-3.5 h-3.5 shrink-0 ${
+                  isFullPage
+                    ? isShuffled
+                      ? 'text-[#4ADE80]'
+                      : 'text-white/70'
+                    : isShuffled
+                      ? 'text-[#14533C]'
+                      : 'text-[#707A75]'
+                }`}
+                aria-hidden="true"
+              />
+              <span>{isShuffled ? '隨機' : '順序'}</span>
             </button>
           </>
         )}

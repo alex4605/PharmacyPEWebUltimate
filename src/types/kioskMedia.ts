@@ -95,4 +95,5 @@ export interface KioskSlideshowSettings {
   hiddenBuiltinIds: string[];
   mutedByDefault: boolean;
   autoFullPageOnIdle: boolean;
+  shuffleSlides: boolean;
 }

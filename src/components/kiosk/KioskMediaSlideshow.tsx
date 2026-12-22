@@ -22,6 +22,7 @@ interface KioskMediaSlideshowProps {
   isPausedByOverlay: boolean;
   onSlideAction: (target: KioskSlideActionTarget) => void;
   onCycleComplete?: () => void;
+  onToggleShuffle: () => void;
   onOpenMediaManager: () => void;
 }
 
@@ -31,6 +32,7 @@ export function KioskMediaSlideshow({
   isPausedByOverlay,
   onSlideAction,
   onCycleComplete,
+  onToggleShuffle,
   onOpenMediaManager,
 }: KioskMediaSlideshowProps) {
   const {
@@ -283,12 +285,17 @@ export function KioskMediaSlideshow({
           currentIndex={currentIndex}
           isFullPage={false}
           isPlaying={isPlaying}
+          isShuffled={settings.shuffleSlides}
           isMuted={isMuted}
           hasMediaError={hasMediaError}
           onPrev={goPrev}
           onNext={goNext}
           onSelectIndex={goToIndex}
           onTogglePlay={togglePlay}
+          onToggleShuffle={() => {
+            onToggleShuffle();
+            goToIndex(0);
+          }}
           onToggleMute={toggleMute}
           onEnterFullPage={enterFullPage}
           onExitFullPage={exitFullPage}
@@ -303,6 +310,7 @@ export function KioskMediaSlideshow({
           currentSlide={currentSlide}
           currentIndex={currentIndex}
           isPlaying={isPlaying}
+          isShuffled={settings.shuffleSlides}
           isMuted={isMuted}
           hasMediaError={hasMediaError}
           showControls={showFullPageControls}
@@ -318,6 +326,10 @@ export function KioskMediaSlideshow({
           onNext={goNext}
           onSelectIndex={goToIndex}
           onTogglePlay={togglePlay}
+          onToggleShuffle={() => {
+            onToggleShuffle();
+            goToIndex(0);
+          }}
           onToggleMute={toggleMute}
           onEnterFullPage={enterFullPage}
           onExitFullPage={exitFullPage}

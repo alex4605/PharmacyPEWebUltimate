@@ -12,6 +12,7 @@ interface KioskFullPageSlideshowProps {
   currentSlide: ResolvedKioskSlide;
   currentIndex: number;
   isPlaying: boolean;
+  isShuffled: boolean;
   isMuted: boolean;
   hasMediaError: boolean;
   showControls: boolean;
@@ -27,6 +28,7 @@ interface KioskFullPageSlideshowProps {
   onNext: () => void;
   onSelectIndex: (index: number) => void;
   onTogglePlay: () => void;
+  onToggleShuffle: () => void;
   onToggleMute: () => void;
   onEnterFullPage: () => void;
   onExitFullPage: () => void;
@@ -43,6 +45,7 @@ export function KioskFullPageSlideshow({
   currentSlide,
   currentIndex,
   isPlaying,
+  isShuffled,
   isMuted,
   hasMediaError,
   showControls,
@@ -58,6 +61,7 @@ export function KioskFullPageSlideshow({
   onNext,
   onSelectIndex,
   onTogglePlay,
+  onToggleShuffle,
   onToggleMute,
   onEnterFullPage,
   onExitFullPage,
@@ -190,12 +194,14 @@ export function KioskFullPageSlideshow({
               currentIndex={currentIndex}
               isFullPage
               isPlaying={isPlaying}
+              isShuffled={isShuffled}
               isMuted={isMuted}
               hasMediaError={hasMediaError}
               onPrev={onPrev}
               onNext={onNext}
               onSelectIndex={onSelectIndex}
               onTogglePlay={onTogglePlay}
+              onToggleShuffle={onToggleShuffle}
               onToggleMute={onToggleMute}
               onEnterFullPage={onEnterFullPage}
               onExitFullPage={onExitFullPage}

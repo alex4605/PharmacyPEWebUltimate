@@ -100,6 +100,7 @@ interface KioskHomeContentProps {
   isSlideshowPaused: boolean;
   onSlideAction: (target: KioskSlideActionTarget) => void;
   onSlideshowCycleComplete: () => void;
+  onToggleShuffle: () => void;
   onSelectFirstAidTopic: (slide: ResolvedKioskSlide) => void;
   onOpenMediaManager: () => void;
   onLaunchPharmacyGame: () => void;
@@ -121,6 +122,7 @@ export function KioskHomeContent({
   isSlideshowPaused,
   onSlideAction,
   onSlideshowCycleComplete,
+  onToggleShuffle,
   onSelectFirstAidTopic,
   onOpenMediaManager,
   onLaunchPharmacyGame,
@@ -143,6 +145,7 @@ export function KioskHomeContent({
           isPausedByOverlay={isSlideshowPaused}
           onSlideAction={onSlideAction}
           onCycleComplete={onSlideshowCycleComplete}
+          onToggleShuffle={onToggleShuffle}
           onOpenMediaManager={onOpenMediaManager}
         />
 

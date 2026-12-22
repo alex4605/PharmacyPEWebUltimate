@@ -29,9 +29,54 @@ export interface UseKioskSlideshowDataResult {
 }
 
 /**
+ * 將相鄰的「互動快問快答 + 對應衛教海報」綁成同一個原子主題組，
+ * 讓隨機洗牌後每題快問快答仍精準銜接對應的衛教圖解海報。
+ */
+function buildTopicUnits(slides: ResolvedKioskSlide[]): ResolvedKioskSlide[][] {
+  const units: ResolvedKioskSlide[][] = [];
+  let i = 0;
+  while (i < slides.length) {
+    const current = slides[i];
+    const next = slides[i + 1];
+    if (
+      current.kind === 'builtin-card' &&
+      current.quizHook &&
+      next &&
+      next.kind === 'image' &&
+      next.isBuiltin
+    ) {
+      units.push([current, next]);
+      i += 2;
+    } else {
+      units.push([current]);
+      i += 1;
+    }
+  }
+  return units;
+}
+
+function shuffleTopicUnits(
+  units: ResolvedKioskSlide[][],
+  avoidFirstSlideId: string | null
+): ResolvedKioskSlide[] {
+  if (units.length <= 1) return units.flat();
+  const copy = [...units];
+  for (let i = copy.length - 1; i > 0; i -= 1) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [copy[i], copy[j]] = [copy[j], copy[i]];
+  }
+  if (avoidFirstSlideId && copy[0][0].id === avoidFirstSlideId && copy.length > 1) {
+    const swapIdx = 1 + Math.floor(Math.random() * (copy.length - 1));
+    [copy[0], copy[swapIdx]] = [copy[swapIdx], copy[0]];
+  }
+  return copy.flat();
+}
+
+/**
  * 統一載入並管理自訂媒體（IndexedDB Blob 轉換 Object URL）與內建門診衛教圖卡：
  * - 藥學主題（pharmacy）固定常駐於輪播，確保民眾絕大多數時間看到藥品衛教資訊。
  * - 急救專題（first-aid）每輪僅穿插 1 則，並於整輪播畢時自動輪流切換下一則急救專題。
+ * - 啟用隨機輪播（shuffleSlides）時，以主題組為單位進行 Fisher–Yates 洗牌並於每輪重新打散。
  */
 export function useKioskSlideshowData(): UseKioskSlideshowDataResult {
   const [isLoading, setIsLoading] = useState(true);
@@ -43,7 +88,9 @@ export function useKioskSlideshowData(): UseKioskSlideshowDataResult {
   >([]);
   const [customSlides, setCustomSlides] = useState<ResolvedKioskSlide[]>([]);
   const [firstAidRotationIndex, setFirstAidRotationIndex] = useState(0);
+  const [shuffleSeed, setShuffleSeed] = useState(0);
   const activeUrlsRef = useRef<string[]>([]);
+  const lastDeckTailIdRef = useRef<string | null>(null);
 
   const revokeAllocatedUrls = useCallback(() => {
     for (const url of activeUrlsRef.current) {
@@ -123,6 +170,9 @@ export function useKioskSlideshowData(): UseKioskSlideshowDataResult {
       };
       saveSlideshowSettings(next);
       setSettings(next);
+      if (patch.shuffleSlides === true) {
+        setShuffleSeed((prev) => prev + 1);
+      }
     },
     []
   );
@@ -193,6 +243,7 @@ export function useKioskSlideshowData(): UseKioskSlideshowDataResult {
         ? (prev + 1) % enabledFirstAidSlides.length
         : 0
     );
+    setShuffleSeed((prev) => prev + 1);
   }, [enabledFirstAidSlides.length]);
 
   const selectFirstAidSpotlight = useCallback(
@@ -206,16 +257,36 @@ export function useKioskSlideshowData(): UseKioskSlideshowDataResult {
   );
 
   const activeSlides = useMemo<ResolvedKioskSlide[]>(() => {
+    // Reference shuffleSeed explicitly so each completed cycle generates a fresh order
+    void shuffleSeed;
     const enabledCustom = customSlides.filter((slide) => slide.enabled);
     const enabledPharmacyBuiltin = builtinSlides.filter(
       (slide) => slide.enabled && slide.topicGroup !== 'first-aid'
     );
-    return [
+    const orderedSlides = [
       ...enabledCustom,
       ...enabledPharmacyBuiltin,
       ...(activeFirstAidSlide ? [activeFirstAidSlide] : []),
     ];
-  }, [customSlides, builtinSlides, activeFirstAidSlide]);
+
+    if (!settings.shuffleSlides || orderedSlides.length <= 1) {
+      return orderedSlides;
+    }
+
+    const units = buildTopicUnits(orderedSlides);
+    return shuffleTopicUnits(units, lastDeckTailIdRef.current);
+  }, [
+    customSlides,
+    builtinSlides,
+    activeFirstAidSlide,
+    settings.shuffleSlides,
+    shuffleSeed,
+  ]);
+
+  useEffect(() => {
+    lastDeckTailIdRef.current =
+      activeSlides.length > 0 ? activeSlides[activeSlides.length - 1].id : null;
+  }, [activeSlides]);
 
   const totalCustomBytes = useMemo(
     () => rawCustomRecords.reduce((sum, item) => sum + (item.fileSize || 0), 0),

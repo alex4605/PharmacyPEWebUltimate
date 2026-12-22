@@ -226,6 +226,9 @@ export function CounterKioskView({
           }
           onSlideAction={handleSlideAction}
           onSlideshowCycleComplete={advanceFirstAidRotation}
+          onToggleShuffle={() =>
+            updateSettings({ shuffleSlides: !slideshowSettings.shuffleSlides })
+          }
           onSelectFirstAidTopic={handleOpenFirstAidTopic}
           onOpenMediaManager={() => setIsMediaManagerOpen(true)}
           onLaunchPharmacyGame={onLaunchPharmacyGame}
