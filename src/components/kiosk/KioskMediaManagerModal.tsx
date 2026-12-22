@@ -20,6 +20,7 @@ interface KioskMediaManagerModalProps {
   settings: KioskSlideshowSettings;
   customSlides: ResolvedKioskSlide[];
   builtinSlides: ResolvedKioskSlide[];
+  activeFirstAidSlideId?: string | null;
   totalCustomBytes: number;
   onUpdateSettings: (patch: Partial<KioskSlideshowSettings>) => void;
   onToggleBuiltinSlide: (builtinId: string) => void;
@@ -33,6 +34,7 @@ export function KioskMediaManagerModal({
   settings,
   customSlides,
   builtinSlides,
+  activeFirstAidSlideId = null,
   totalCustomBytes,
   onUpdateSettings,
   onToggleBuiltinSlide,
@@ -285,8 +287,8 @@ export function KioskMediaManagerModal({
             )}
           </section>
 
-          {/* 4. Built-in Default Clinic Slides */}
-          <section className="space-y-3">
+          {/* 4. Built-in Default Clinic Slides (Pharmacy Permanent + First-Aid Rotating Pool) */}
+          <section className="space-y-4">
             <div className="flex items-center justify-between gap-2">
               <h3 className="font-serif text-base sm:text-lg font-semibold text-[#161B19]">
                 內建門診衛教圖卡（{builtinSlides.length}）
@@ -298,50 +300,82 @@ export function KioskMediaManagerModal({
               )}
             </div>
 
-            <div className="divide-y divide-[#E6E4DE] bg-white border border-[#E6E4DE] rounded-xl overflow-hidden">
-              {builtinSlides.map((slide) => {
-                const isIndividuallyHidden = settings.hiddenBuiltinIds.includes(
-                  slide.id
-                );
-                return (
-                  <div
-                    key={slide.id}
-                    className="px-4 py-3 flex items-center justify-between gap-3"
-                  >
-                    <div className="min-w-0">
-                      <p className="text-sm font-semibold text-[#161B19] truncate">
-                        {slide.title}
-                      </p>
-                      <p className="text-xs text-[#525C58] truncate">
-                        {slide.categoryLabel} · {slide.durationSec} 秒
-                      </p>
-                    </div>
-                    <button
-                      type="button"
-                      disabled={!settings.showBuiltinSlides}
-                      onClick={() => onToggleBuiltinSlide(slide.id)}
-                      className={`min-h-[40px] inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-lg border transition-colors whitespace-nowrap shrink-0 cursor-pointer disabled:opacity-40 ${
-                        !isIndividuallyHidden && settings.showBuiltinSlides
-                          ? 'bg-[#EDF5F1] border-[#14533C]/40 text-[#14533C]'
-                          : 'bg-[#FAF9F6] border-[#E6E4DE] text-[#525C58]'
-                      }`}
-                    >
-                      {!isIndividuallyHidden ? (
-                        <>
-                          <Eye className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
-                          <span>輪播中</span>
-                        </>
-                      ) : (
-                        <>
-                          <EyeOff className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
-                          <span>已隱藏</span>
-                        </>
-                      )}
-                    </button>
-                  </div>
-                );
-              })}
-            </div>
+            {(
+              [
+                {
+                  key: 'pharmacy',
+                  heading: '藥學常駐輪播',
+                  note: '每輪固定播放，讓民眾多數時間聚焦藥品與門診衛教',
+                  items: builtinSlides.filter((s) => s.topicGroup !== 'first-aid'),
+                },
+                {
+                  key: 'first-aid',
+                  heading: '急救專題輪播庫',
+                  note: '每輪自動輪流穿插 1 則上看板，並全數列於候藥「急救專題」區',
+                  items: builtinSlides.filter((s) => s.topicGroup === 'first-aid'),
+                },
+              ] as const
+            ).map((group) => (
+              <div key={group.key} className="space-y-2">
+                <div className="flex flex-wrap items-baseline justify-between gap-1">
+                  <p className="text-xs sm:text-sm font-semibold text-[#14533C]">
+                    {group.heading}（{group.items.length}）
+                  </p>
+                  <p className="text-xs text-[#707A75]">{group.note}</p>
+                </div>
+
+                <div className="divide-y divide-[#E6E4DE] bg-white border border-[#E6E4DE] rounded-xl overflow-hidden">
+                  {group.items.map((slide) => {
+                    const isIndividuallyHidden = settings.hiddenBuiltinIds.includes(
+                      slide.id
+                    );
+                    const isCurrentSpotlight =
+                      group.key === 'first-aid' &&
+                      slide.id === activeFirstAidSlideId &&
+                      settings.showBuiltinSlides &&
+                      !isIndividuallyHidden;
+                    return (
+                      <div
+                        key={slide.id}
+                        className="px-4 py-3 flex items-center justify-between gap-3"
+                      >
+                        <div className="min-w-0">
+                          <p className="text-sm font-semibold text-[#161B19] truncate">
+                            {slide.title}
+                          </p>
+                          <p className="text-xs text-[#525C58] truncate">
+                            {slide.categoryLabel} · {slide.durationSec} 秒
+                            {isCurrentSpotlight ? ' · 本輪輪播中' : ''}
+                          </p>
+                        </div>
+                        <button
+                          type="button"
+                          disabled={!settings.showBuiltinSlides}
+                          onClick={() => onToggleBuiltinSlide(slide.id)}
+                          className={`min-h-[40px] inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-lg border transition-colors whitespace-nowrap shrink-0 cursor-pointer disabled:opacity-40 ${
+                            !isIndividuallyHidden && settings.showBuiltinSlides
+                              ? 'bg-[#EDF5F1] border-[#14533C]/40 text-[#14533C]'
+                              : 'bg-[#FAF9F6] border-[#E6E4DE] text-[#525C58]'
+                          }`}
+                        >
+                          {!isIndividuallyHidden ? (
+                            <>
+                              <Eye className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                              <span>{group.key === 'first-aid' ? '納入輪替' : '輪播中'}</span>
+                            </>
+                          ) : (
+                            <>
+                              <EyeOff className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                              <span>已隱藏</span>
+                            </>
+                          )}
+                        </button>
+                      </div>
+                    );
+                  })}
+                </div>
+              </div>
+            ))}
           </section>
         </div>
 

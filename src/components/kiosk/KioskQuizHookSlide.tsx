@@ -6,6 +6,7 @@ import {
   HelpCircle,
   Info,
   RotateCcw,
+  Sparkles,
 } from 'lucide-react';
 import type { KioskQuizHookData } from '../../types/kioskMedia';
 
@@ -13,25 +14,33 @@ interface KioskQuizHookSlideProps {
   slideId: string;
   categoryLabel: string;
   quizHook: KioskQuizHookData;
+  quizPosition?: { current: number; total: number };
   actionLabel?: string;
   isFullPage?: boolean;
+  idleDurationSec?: number;
+  autoAdvanceSec?: number;
   onAction?: () => void;
   onNextSlide?: () => void;
+  onNextQuizSlide?: () => void;
   onAnswerStateChange?: (isAnswered: boolean) => void;
 }
 
 /**
  * 輪播中的「大字互動鉤子卡」：以一句臨床迷思二選一吸引候藥民眾伸手點擊，
- * 作答後立即揭曉正確觀念，並引導看下一張對應海報或完整圖解。
+ * 作答後立即揭曉正確觀念，支援直看下一張對應海報或連續挑戰下一題快問快答。
  */
 export function KioskQuizHookSlide({
   slideId,
   categoryLabel,
   quizHook,
+  quizPosition,
   actionLabel,
   isFullPage = false,
+  idleDurationSec,
+  autoAdvanceSec,
   onAction,
   onNextSlide,
+  onNextQuizSlide,
   onAnswerStateChange,
 }: KioskQuizHookSlideProps) {
   const [selectedId, setSelectedId] = useState<string | null>(null);
@@ -43,6 +52,8 @@ export function KioskQuizHookSlide({
 
   const selectedOption =
     quizHook.options.find((opt) => opt.id === selectedId) ?? null;
+  const correctOption =
+    quizHook.options.find((opt) => opt.isCorrect) ?? null;
 
   const handleSelect = (optionId: string) => {
     setSelectedId(optionId);
@@ -59,7 +70,7 @@ export function KioskQuizHookSlide({
     : 'w-full h-full p-5 sm:p-7 lg:p-8 flex items-center justify-center overflow-y-auto';
 
   const innerClass = isFullPage
-    ? 'w-full max-w-4xl space-y-8 sm:space-y-10'
+    ? 'w-full max-w-4xl space-y-7 sm:space-y-9'
     : 'w-full max-w-4xl space-y-4 sm:space-y-5';
 
   const questionClass = isFullPage
@@ -71,15 +82,38 @@ export function KioskQuizHookSlide({
       <div className={innerClass}>
         {/* Clean Unboxed Kicker + Big Balanced Question */}
         <div className="space-y-2.5 sm:space-y-3">
-          <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-xs sm:text-sm font-semibold text-[#14533C]">
-            <span className="inline-flex items-center gap-1.5">
-              <HelpCircle className="w-4 h-4 shrink-0" aria-hidden="true" />
-              <span>{categoryLabel}</span>
-            </span>
-            <span aria-hidden="true" className="text-[#B8C4BC]">
-              ·
-            </span>
-            <span className="text-[#525C58] font-medium">{quizHook.promptLabel}</span>
+          <div className="flex flex-wrap items-center justify-between gap-2 text-xs sm:text-sm font-semibold text-[#14533C]">
+            <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1">
+              <span className="inline-flex items-center gap-1.5">
+                <HelpCircle className="w-4 h-4 shrink-0" aria-hidden="true" />
+                <span>{categoryLabel}</span>
+              </span>
+              {quizPosition && quizPosition.total > 1 && (
+                <>
+                  <span aria-hidden="true" className="text-[#B8C4BC]">
+                    ·
+                  </span>
+                  <span className="font-mono tabular-nums text-[#14533C]">
+                    第 {quizPosition.current} / {quizPosition.total} 題
+                  </span>
+                </>
+              )}
+              <span aria-hidden="true" className="text-[#B8C4BC]">
+                ·
+              </span>
+              <span className="text-[#525C58] font-medium">{quizHook.promptLabel}</span>
+            </div>
+
+            {!selectedOption && onNextQuizSlide && (
+              <button
+                type="button"
+                onClick={onNextQuizSlide}
+                className="min-h-[36px] inline-flex items-center gap-1 px-2.5 py-1 text-xs font-semibold text-[#14533C] hover:bg-[#E7F2EC] rounded-lg transition-colors whitespace-nowrap cursor-pointer"
+              >
+                <span>換下一題</span>
+                <ChevronRight className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+              </button>
+            )}
           </div>
           <h2 className={questionClass}>{quizHook.question}</h2>
         </div>
@@ -96,8 +130,8 @@ export function KioskQuizHookSlide({
                   onClick={() => handleSelect(opt.id)}
                   className={`group text-left rounded-2xl bg-white border-2 border-[#D7E2DA] hover:border-[#14533C] hover:bg-[#FAFDFB] active:scale-[0.99] transition-all cursor-pointer flex items-center gap-4 ${
                     isFullPage
-                      ? 'p-5 sm:p-7 min-h-[110px] sm:min-h-[128px]'
-                      : 'p-4 sm:p-5 min-h-[76px] sm:min-h-[88px]'
+                      ? 'p-5 sm:p-7 min-h-[112px] sm:min-h-[132px]'
+                      : 'p-4 sm:p-5 min-h-[78px] sm:min-h-[92px]'
                   }`}
                 >
                   <span
@@ -134,15 +168,20 @@ export function KioskQuizHookSlide({
                 </button>
               );
             })}
+            {idleDurationSec && (
+              <p className="sm:col-span-2 text-xs text-[#707A75] text-right tabular-nums">
+                未點選將於 {idleDurationSec} 秒後自動顯示對應海報
+              </p>
+            )}
           </div>
         ) : (
           <div
             role="status"
             aria-live="polite"
-            className={`rounded-2xl border bg-white ${
+            className={`rounded-2xl border-2 bg-white ${
               selectedOption.isCorrect
-                ? 'border-[#14533C]/35'
-                : 'border-[#B45309]/35'
+                ? 'border-[#14533C]/40'
+                : 'border-[#B45309]/40'
             } ${isFullPage ? 'p-6 sm:p-8 space-y-5' : 'p-4 sm:p-5 space-y-3.5'}`}
           >
             <div className="flex items-start gap-3">
@@ -161,7 +200,7 @@ export function KioskQuizHookSlide({
                   aria-hidden="true"
                 />
               )}
-              <div className="min-w-0 space-y-1.5">
+              <div className="min-w-0 flex-1 space-y-2">
                 <p
                   className={`font-serif font-semibold leading-snug ${
                     selectedOption.isCorrect ? 'text-[#14533C]' : 'text-[#92400E]'
@@ -171,6 +210,17 @@ export function KioskQuizHookSlide({
                     ? quizHook.correctHeadline
                     : quizHook.wrongHeadline}
                 </p>
+
+                {!selectedOption.isCorrect && correctOption && (
+                  <p
+                    className={`font-semibold text-[#14533C] bg-[#EDF5F1] px-3 py-1.5 rounded-lg inline-block ${
+                      isFullPage ? 'text-sm sm:text-base' : 'text-xs sm:text-sm'
+                    }`}
+                  >
+                    正確答案：{correctOption.label}
+                  </p>
+                )}
+
                 <p
                   className={`text-[#2D3532] leading-relaxed ${
                     isFullPage ? 'text-base sm:text-lg' : 'text-xs sm:text-sm'
@@ -181,7 +231,7 @@ export function KioskQuizHookSlide({
               </div>
             </div>
 
-            <div className="pt-2 border-t border-[#E6E4DE] flex flex-wrap items-center justify-between gap-2.5">
+            <div className="pt-2.5 border-t border-[#E6E4DE] flex flex-wrap items-center justify-between gap-2.5">
               <div className="flex flex-wrap items-center gap-2">
                 {onNextSlide && (
                   <button
@@ -193,26 +243,43 @@ export function KioskQuizHookSlide({
                     <ArrowRight className="w-4 h-4 shrink-0" aria-hidden="true" />
                   </button>
                 )}
+                {onNextQuizSlide && (
+                  <button
+                    type="button"
+                    onClick={onNextQuizSlide}
+                    className="min-h-[44px] inline-flex items-center gap-1.5 px-3.5 py-2 text-xs sm:text-sm font-semibold bg-[#EDF5F1] text-[#14533C] hover:bg-[#DCECE4] rounded-lg transition-colors whitespace-nowrap cursor-pointer"
+                  >
+                    <Sparkles className="w-4 h-4 shrink-0" aria-hidden="true" />
+                    <span>下一題快問快答</span>
+                  </button>
+                )}
                 {actionLabel && onAction && (
                   <button
                     type="button"
                     onClick={onAction}
-                    className="min-h-[44px] inline-flex items-center gap-1.5 px-3.5 py-2 text-xs sm:text-sm font-semibold bg-[#EDF5F1] text-[#14533C] hover:bg-[#DCECE4] rounded-lg transition-colors whitespace-nowrap cursor-pointer"
+                    className="min-h-[44px] inline-flex items-center gap-1.5 px-3.5 py-2 text-xs sm:text-sm font-medium text-[#14533C] hover:bg-[#EDF5F1] border border-[#14533C]/25 rounded-lg transition-colors whitespace-nowrap cursor-pointer"
                   >
                     <span>{actionLabel}</span>
-                    <ArrowRight className="w-4 h-4 shrink-0" aria-hidden="true" />
+                    <ArrowRight className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
                   </button>
                 )}
               </div>
 
-              <button
-                type="button"
-                onClick={handleReset}
-                className="min-h-[44px] inline-flex items-center gap-1.5 px-3 py-2 text-xs sm:text-sm font-medium text-[#525C58] hover:text-[#161B19] rounded-lg hover:bg-[#F3F2EE] transition-colors whitespace-nowrap cursor-pointer"
-              >
-                <RotateCcw className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
-                <span>重新作答</span>
-              </button>
+              <div className="flex items-center gap-3">
+                {autoAdvanceSec && (
+                  <span className="text-xs text-[#707A75] hidden sm:inline">
+                    {autoAdvanceSec} 秒後自動續播
+                  </span>
+                )}
+                <button
+                  type="button"
+                  onClick={handleReset}
+                  className="min-h-[44px] inline-flex items-center gap-1.5 px-3 py-2 text-xs sm:text-sm font-medium text-[#525C58] hover:text-[#161B19] rounded-lg hover:bg-[#F3F2EE] transition-colors whitespace-nowrap cursor-pointer"
+                >
+                  <RotateCcw className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                  <span>重答</span>
+                </button>
+              </div>
             </div>
           </div>
         )}

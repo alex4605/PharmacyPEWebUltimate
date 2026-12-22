@@ -51,6 +51,7 @@ import {
   PharmacyGamePictogram,
 } from '../KioskPictograms';
 import { KioskMediaSlideshow } from './KioskMediaSlideshow';
+import { FirstAidTopicsSection } from './FirstAidTopicsSection';
 
 interface TopicVisualCue {
   icon: typeof Clock;
@@ -93,9 +94,13 @@ function getCueToneClass(tone?: TopicVisualCue['tone']): string {
 
 interface KioskHomeContentProps {
   slides: ResolvedKioskSlide[];
+  firstAidSlides: ResolvedKioskSlide[];
+  activeFirstAidSlideId: string | null;
   slideshowSettings: KioskSlideshowSettings;
   isSlideshowPaused: boolean;
   onSlideAction: (target: KioskSlideActionTarget) => void;
+  onSlideshowCycleComplete: () => void;
+  onSelectFirstAidTopic: (slide: ResolvedKioskSlide) => void;
   onOpenMediaManager: () => void;
   onLaunchPharmacyGame: () => void;
   onLaunchDispatchGame: () => void;
@@ -110,9 +115,13 @@ interface KioskHomeContentProps {
 
 export function KioskHomeContent({
   slides,
+  firstAidSlides,
+  activeFirstAidSlideId,
   slideshowSettings,
   isSlideshowPaused,
   onSlideAction,
+  onSlideshowCycleComplete,
+  onSelectFirstAidTopic,
   onOpenMediaManager,
   onLaunchPharmacyGame,
   onLaunchDispatchGame,
@@ -127,12 +136,13 @@ export function KioskHomeContent({
   return (
     <main className="flex-1 max-w-6xl w-full mx-auto px-5 sm:px-8 py-5 sm:py-7 flex flex-col justify-between gap-7">
       <div className="space-y-7">
-        {/* Top Auto-Rotating Health Education Slideshow (Images & Short Videos) */}
+        {/* Top Auto-Rotating Health Education Slideshow (Pharmacy Permanent + 1 Rotating First-Aid Spotlight) */}
         <KioskMediaSlideshow
           slides={slides}
           settings={slideshowSettings}
           isPausedByOverlay={isSlideshowPaused}
           onSlideAction={onSlideAction}
+          onCycleComplete={onSlideshowCycleComplete}
           onOpenMediaManager={onOpenMediaManager}
         />
 
@@ -334,6 +344,13 @@ export function KioskHomeContent({
             })}
           </div>
         </div>
+
+        {/* Dedicated First-Aid Topics Section (On-Demand Viewing + Round-Robin Slideshow Spotlight) */}
+        <FirstAidTopicsSection
+          slides={firstAidSlides}
+          activeSpotlightId={activeFirstAidSlideId}
+          onSelectTopic={onSelectFirstAidTopic}
+        />
 
         {/* 3 Clean General Self-Service Health Tools (Icon-led, Minimal Text) */}
         <div>

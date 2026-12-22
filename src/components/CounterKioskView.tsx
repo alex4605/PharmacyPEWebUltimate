@@ -10,11 +10,11 @@ import {
   loadDispatchLeaderboard,
 } from '../games/dispatch/utils/leaderboard';
 import type { EndocrinologyTabId } from '../data/endocrinologyContent';
-import {
-  COUNTER_CONSULT_POSTERS,
-  type CounterConsultPoster,
-} from '../data/kioskConsultPosters';
-import type { KioskSlideActionTarget } from '../types/kioskMedia';
+import { COUNTER_CONSULT_POSTERS } from '../data/kioskConsultPosters';
+import type {
+  KioskSlideActionTarget,
+  ResolvedKioskSlide,
+} from '../types/kioskMedia';
 import type { UseKioskSlideshowDataResult } from '../hooks/useKioskSlideshowData';
 import { EndocrinologyCareSection } from './EndocrinologyCareSection';
 import { WoundCareSection } from './WoundCareSection';
@@ -23,7 +23,10 @@ import { StaffLeaderboardResetModal } from './StaffLeaderboardResetModal';
 import { KioskHomeContent } from './kiosk/KioskHomeContent';
 import { KioskMediaManagerModal } from './kiosk/KioskMediaManagerModal';
 import { ConsultPosterDrawer } from './kiosk/ConsultPosterDrawer';
-import { ConsultPosterModal } from './kiosk/ConsultPosterModal';
+import {
+  ConsultPosterModal,
+  type PosterViewerItem,
+} from './kiosk/ConsultPosterModal';
 
 type KioskTool = 'home' | 'endocrinology' | 'wound' | 'safety';
 
@@ -55,8 +58,8 @@ export function CounterKioskView({
   const [isStaffResetOpen, setIsStaffResetOpen] = useState(false);
   const [isMediaManagerOpen, setIsMediaManagerOpen] = useState(false);
   const [isConsultDrawerOpen, setIsConsultDrawerOpen] = useState(false);
-  const [activeConsultPoster, setActiveConsultPoster] =
-    useState<CounterConsultPoster | null>(null);
+  const [activePosterViewer, setActivePosterViewer] =
+    useState<PosterViewerItem | null>(null);
   const [pharmacyCount, setPharmacyCount] = useState(0);
   const [dispatchCount, setDispatchCount] = useState(0);
   const [resetNotice, setResetNotice] = useState<string | null>(null);
@@ -65,10 +68,14 @@ export function CounterKioskView({
     settings: slideshowSettings,
     customSlides,
     builtinSlides,
+    firstAidSlides,
+    activeFirstAidSlideId,
     activeSlides,
     totalCustomBytes,
     updateSettings,
     toggleBuiltinSlide,
+    advanceFirstAidRotation,
+    selectFirstAidSpotlight,
   } = slideshowData;
 
   const refreshLeaderboardCounts = useCallback(() => {
@@ -81,7 +88,7 @@ export function CounterKioskView({
     setIsStaffResetOpen(false);
     setIsMediaManagerOpen(false);
     setIsConsultDrawerOpen(false);
-    setActiveConsultPoster(null);
+    setActivePosterViewer(null);
     window.scrollTo(0, 0);
   }, []);
 
@@ -90,7 +97,7 @@ export function CounterKioskView({
       isStaffResetOpen ||
       isMediaManagerOpen ||
       isConsultDrawerOpen ||
-      Boolean(activeConsultPoster),
+      Boolean(activePosterViewer),
     KIOSK_IDLE_RESET_MS,
     resetToHome
   );
@@ -118,6 +125,25 @@ export function CounterKioskView({
     } else if (target.type === 'dispatch') {
       onLaunchDispatchGame();
     }
+  };
+
+  const handleOpenFirstAidTopic = (slide: ResolvedKioskSlide) => {
+    if (!slide.mediaSrc) return;
+    selectFirstAidSpotlight(slide.id);
+    setActivePosterViewer({
+      eyebrowLabel: '急救專題衛教圖解',
+      title: slide.title,
+      subtitle: slide.subtitle,
+      imageSrc: slide.mediaSrc,
+      imageAlt: slide.mediaAlt || slide.title,
+      actionLabel: slide.actionLabel,
+      onAction: slide.actionTarget
+        ? () => {
+            setActivePosterViewer(null);
+            handleSlideAction(slide.actionTarget!);
+          }
+        : undefined,
+    });
   };
 
   const openStaffResetModal = () => {
@@ -188,15 +214,19 @@ export function CounterKioskView({
       {activeTool === 'home' ? (
         <KioskHomeContent
           slides={activeSlides}
+          firstAidSlides={firstAidSlides}
+          activeFirstAidSlideId={activeFirstAidSlideId}
           slideshowSettings={slideshowSettings}
           isSlideshowPaused={
             isStaffResetOpen ||
             isMediaManagerOpen ||
             isConsultDrawerOpen ||
             isQuizOpen ||
-            Boolean(activeConsultPoster)
+            Boolean(activePosterViewer)
           }
           onSlideAction={handleSlideAction}
+          onSlideshowCycleComplete={advanceFirstAidRotation}
+          onSelectFirstAidTopic={handleOpenFirstAidTopic}
           onOpenMediaManager={() => setIsMediaManagerOpen(true)}
           onLaunchPharmacyGame={onLaunchPharmacyGame}
           onLaunchDispatchGame={onLaunchDispatchGame}
@@ -245,6 +275,7 @@ export function CounterKioskView({
         settings={slideshowSettings}
         customSlides={customSlides}
         builtinSlides={builtinSlides}
+        activeFirstAidSlideId={activeFirstAidSlideId}
         totalCustomBytes={totalCustomBytes}
         onUpdateSettings={updateSettings}
         onToggleBuiltinSlide={toggleBuiltinSlide}
@@ -255,14 +286,20 @@ export function CounterKioskView({
         posters={COUNTER_CONSULT_POSTERS}
         onSelectPoster={(poster) => {
           setIsConsultDrawerOpen(false);
-          setActiveConsultPoster(poster);
+          setActivePosterViewer({
+            eyebrowLabel: '櫃檯購買衛教講解圖卡',
+            title: poster.title,
+            subtitle: poster.subtitle,
+            imageSrc: poster.imageSrc,
+            imageAlt: poster.imageAlt,
+          });
         }}
         onClose={() => setIsConsultDrawerOpen(false)}
       />
 
       <ConsultPosterModal
-        poster={activeConsultPoster}
-        onClose={() => setActiveConsultPoster(null)}
+        poster={activePosterViewer}
+        onClose={() => setActivePosterViewer(null)}
       />
     </div>
   );

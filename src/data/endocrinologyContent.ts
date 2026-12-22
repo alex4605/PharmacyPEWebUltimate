@@ -23,10 +23,10 @@ export const HYPOGLYCEMIA_GUIDE_IMAGE = {
 } as const;
 
 export const INJECTION_PEN_GUIDE_IMAGE = {
-  src: publicPath('assets/aistudio/______________ff6b1041.webp'),
-  alt: '注射筆保存重點插畫圖解：冷藏 2～8°C、避光儲存記得蓋回筆蓋，使用糖得仕（Toujeo）則開封後不可冷藏',
+  src: publicPath('assets/aistudio/______________09ead779.webp'),
+  alt: '注射筆保存重點插畫圖解：冷藏 2～8°C、開封後也可選擇避光放置室溫中（點下方瞭解各注射筆室溫可放置天數）、記得蓋回筆蓋避光儲存，以及使用糖得仕（Toujeo）則開封後不可冷藏',
   caption:
-    '注射筆保存重點一圖看懂：冷藏 2～8°C、蓋回筆蓋避光儲存，並留意糖得仕（Toujeo）開封後不可冷藏',
+    '注射筆保存重點一圖看懂：冷藏 2～8°C、開封後避光室溫保存與蓋回筆蓋，並留意糖得仕（Toujeo）開封後不可冷藏',
 } as const;
 
 export interface EndocrinologyTabMeta {

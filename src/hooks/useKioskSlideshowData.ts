@@ -17,16 +17,21 @@ export interface UseKioskSlideshowDataResult {
   settings: KioskSlideshowSettings;
   customSlides: ResolvedKioskSlide[];
   builtinSlides: ResolvedKioskSlide[];
+  firstAidSlides: ResolvedKioskSlide[];
+  activeFirstAidSlideId: string | null;
   activeSlides: ResolvedKioskSlide[];
   totalCustomBytes: number;
   refresh: () => Promise<void>;
   updateSettings: (patch: Partial<KioskSlideshowSettings>) => void;
   toggleBuiltinSlide: (builtinId: string) => void;
+  advanceFirstAidRotation: () => void;
+  selectFirstAidSpotlight: (slideId: string) => void;
 }
 
 /**
- * 統一載入並管理自訂媒體（IndexedDB Blob 轉換 Object URL）與內建門診衛教圖卡，
- * 並在重新整理或卸載時妥善釋放 Object URL，避免 iPad 7 記憶體累積。
+ * 統一載入並管理自訂媒體（IndexedDB Blob 轉換 Object URL）與內建門診衛教圖卡：
+ * - 藥學主題（pharmacy）固定常駐於輪播，確保民眾絕大多數時間看到藥品衛教資訊。
+ * - 急救專題（first-aid）每輪僅穿插 1 則，並於整輪播畢時自動輪流切換下一則急救專題。
  */
 export function useKioskSlideshowData(): UseKioskSlideshowDataResult {
   const [isLoading, setIsLoading] = useState(true);
@@ -37,6 +42,7 @@ export function useKioskSlideshowData(): UseKioskSlideshowDataResult {
     StoredCustomSlideRecord[]
   >([]);
   const [customSlides, setCustomSlides] = useState<ResolvedKioskSlide[]>([]);
+  const [firstAidRotationIndex, setFirstAidRotationIndex] = useState(0);
   const activeUrlsRef = useRef<string[]>([]);
 
   const revokeAllocatedUrls = useCallback(() => {
@@ -144,6 +150,8 @@ export function useKioskSlideshowData(): UseKioskSlideshowDataResult {
       title: item.title,
       subtitle: item.subtitle,
       categoryLabel: item.categoryLabel,
+      topicGroup: item.topicGroup,
+      shortCues: item.shortCues,
       kind: item.kind,
       isBuiltin: true,
       sourceType: 'builtin',
@@ -159,12 +167,55 @@ export function useKioskSlideshowData(): UseKioskSlideshowDataResult {
     }));
   }, [settings.hiddenBuiltinIds, settings.showBuiltinSlides]);
 
+  const firstAidSlides = useMemo<ResolvedKioskSlide[]>(
+    () => builtinSlides.filter((slide) => slide.topicGroup === 'first-aid'),
+    [builtinSlides]
+  );
+
+  const enabledFirstAidSlides = useMemo<ResolvedKioskSlide[]>(
+    () => firstAidSlides.filter((slide) => slide.enabled),
+    [firstAidSlides]
+  );
+
+  const activeFirstAidSlide = useMemo<ResolvedKioskSlide | null>(() => {
+    if (enabledFirstAidSlides.length === 0) return null;
+    const picked =
+      enabledFirstAidSlides[firstAidRotationIndex % enabledFirstAidSlides.length];
+    return {
+      ...picked,
+      categoryLabel: '急救專題 · 輪流精選',
+    };
+  }, [enabledFirstAidSlides, firstAidRotationIndex]);
+
+  const advanceFirstAidRotation = useCallback(() => {
+    setFirstAidRotationIndex((prev) =>
+      enabledFirstAidSlides.length > 1
+        ? (prev + 1) % enabledFirstAidSlides.length
+        : 0
+    );
+  }, [enabledFirstAidSlides.length]);
+
+  const selectFirstAidSpotlight = useCallback(
+    (slideId: string) => {
+      const idx = enabledFirstAidSlides.findIndex((slide) => slide.id === slideId);
+      if (idx !== -1) {
+        setFirstAidRotationIndex(idx);
+      }
+    },
+    [enabledFirstAidSlides]
+  );
+
   const activeSlides = useMemo<ResolvedKioskSlide[]>(() => {
-    // Place clinic's own uploaded media first so newly imported posters/videos show immediately!
     const enabledCustom = customSlides.filter((slide) => slide.enabled);
-    const enabledBuiltin = builtinSlides.filter((slide) => slide.enabled);
-    return [...enabledCustom, ...enabledBuiltin];
-  }, [customSlides, builtinSlides]);
+    const enabledPharmacyBuiltin = builtinSlides.filter(
+      (slide) => slide.enabled && slide.topicGroup !== 'first-aid'
+    );
+    return [
+      ...enabledCustom,
+      ...enabledPharmacyBuiltin,
+      ...(activeFirstAidSlide ? [activeFirstAidSlide] : []),
+    ];
+  }, [customSlides, builtinSlides, activeFirstAidSlide]);
 
   const totalCustomBytes = useMemo(
     () => rawCustomRecords.reduce((sum, item) => sum + (item.fileSize || 0), 0),
@@ -176,10 +227,14 @@ export function useKioskSlideshowData(): UseKioskSlideshowDataResult {
     settings,
     customSlides,
     builtinSlides,
+    firstAidSlides,
+    activeFirstAidSlideId: activeFirstAidSlide?.id ?? null,
     activeSlides,
     totalCustomBytes,
     refresh,
     updateSettings,
     toggleBuiltinSlide,
+    advanceFirstAidRotation,
+    selectFirstAidSpotlight,
   };
 }

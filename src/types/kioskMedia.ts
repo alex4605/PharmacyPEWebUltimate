@@ -4,6 +4,8 @@ export type KioskSlideKind = 'image' | 'video' | 'builtin-card';
 
 export type KioskSlideFit = 'contain' | 'cover';
 
+export type KioskTopicGroup = 'pharmacy' | 'first-aid';
+
 export type KioskSlideActionTarget =
   | { type: 'endocrinology'; tab: EndocrinologyTabId }
   | { type: 'wound' }
@@ -51,6 +53,8 @@ export interface BuiltinSlideDefinition {
   title: string;
   subtitle: string;
   categoryLabel: string;
+  topicGroup: KioskTopicGroup;
+  shortCues?: readonly [string, string];
   kind: 'image' | 'builtin-card';
   mediaSrc?: string;
   mediaAlt?: string;
@@ -67,6 +71,8 @@ export interface ResolvedKioskSlide {
   title: string;
   subtitle: string;
   categoryLabel: string;
+  topicGroup?: KioskTopicGroup;
+  shortCues?: readonly [string, string];
   kind: KioskSlideKind;
   isBuiltin: boolean;
   sourceType: 'builtin' | 'file' | 'url';

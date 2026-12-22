@@ -1,15 +1,24 @@
 import { useState } from 'react';
-import { Image as ImageIcon, X } from 'lucide-react';
-import type { CounterConsultPoster } from '../../data/kioskConsultPosters';
+import { ArrowRight, Image as ImageIcon, X } from 'lucide-react';
 import { useModalOverlay } from '../../hooks/useModalOverlay';
 
+export interface PosterViewerItem {
+  title: string;
+  subtitle: string;
+  imageSrc: string;
+  imageAlt: string;
+  eyebrowLabel?: string;
+  actionLabel?: string;
+  onAction?: () => void;
+}
+
 interface ConsultPosterModalProps {
-  poster: CounterConsultPoster | null;
+  poster: PosterViewerItem | null;
   onClose: () => void;
 }
 
 /**
- * 櫃檯藥師講解專用全螢幕圖卡檢視視窗（單擊即開、完整不裁切，適合與顧客並肩說明）。
+ * 全螢幕圖卡檢視視窗（單擊即開、完整不裁切，同時支援櫃檯購買講解圖卡與急救專題圖解）。
  */
 export function ConsultPosterModal({ poster, onClose }: ConsultPosterModalProps) {
   const [failedSrc, setFailedSrc] = useState<string | null>(null);
@@ -32,7 +41,9 @@ export function ConsultPosterModal({ poster, onClose }: ConsultPosterModalProps)
     >
       <div className="flex items-start justify-between gap-4 text-white">
         <div className="min-w-0">
-          <p className="text-xs text-white/75">櫃檯購買衛教講解圖卡</p>
+          <p className="text-xs text-white/75">
+            {poster.eyebrowLabel || '櫃檯購買衛教講解圖卡'}
+          </p>
           <h2
             id="consult-poster-title"
             className="font-serif text-lg sm:text-xl font-semibold truncate"
@@ -72,7 +83,19 @@ export function ConsultPosterModal({ poster, onClose }: ConsultPosterModalProps)
 
       <div className="flex flex-wrap items-center justify-between gap-3 text-xs sm:text-sm text-white/80">
         <p className="max-w-2xl">{poster.subtitle}</p>
-        <p className="text-white/60 whitespace-nowrap">點空白處或按「關閉圖卡」返回</p>
+        <div className="flex items-center gap-3">
+          {poster.actionLabel && poster.onAction && (
+            <button
+              type="button"
+              onClick={poster.onAction}
+              className="min-h-[42px] inline-flex items-center gap-1.5 px-3.5 py-2 text-xs sm:text-sm font-semibold bg-[#14533C] hover:bg-[#19674B] text-white rounded-lg transition-colors whitespace-nowrap cursor-pointer"
+            >
+              <span>{poster.actionLabel}</span>
+              <ArrowRight className="w-4 h-4 shrink-0" aria-hidden="true" />
+            </button>
+          )}
+          <p className="text-white/60 whitespace-nowrap">點空白處或按「關閉圖卡」返回</p>
+        </div>
       </div>
     </div>
   );
