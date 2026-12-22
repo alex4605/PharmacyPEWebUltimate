@@ -16,10 +16,10 @@ export const THYROID_GUIDE_IMAGE = {
 } as const;
 
 export const HYPOGLYCEMIA_GUIDE_IMAGE = {
-  src: publicPath('assets/aistudio/_____15-15______6ce256e3.webp'),
-  alt: '低血糖衛教 15-15 原則插畫圖解：常見症狀、補充 15 克糖與等待 15 分鐘再測、Acarbose 族群提醒與立即就醫警訊',
+  src: publicPath('assets/aistudio/_____15-15______2b577ec6.webp'),
+  alt: '低血糖急救 15-15 原則插畫圖解：常見症狀、補充 15 克糖類與等待 15 分鐘再測、acarbose 僅用純葡萄糖、不適合食物與立即就醫警訊',
   caption:
-    '低血糖衛教一圖看懂：常見症狀、15-15 急救原則、不建議食物與 119 就醫警訊',
+    '低血糖急救一圖看懂：常見症狀、15-15 急救原則、不建議食物與 119 就醫警訊',
 } as const;
 
 export const INJECTION_PEN_GUIDE_IMAGE = {
