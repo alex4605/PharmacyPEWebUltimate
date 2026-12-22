@@ -11,7 +11,23 @@ export type KioskSlideActionTarget =
   | { type: 'quiz' }
   | { type: 'dispatch' };
 
-export type BuiltinCardVariant = 'injection-pen';
+export type BuiltinCardVariant = 'injection-pen' | 'quiz-hook';
+
+export interface KioskQuizHookOption {
+  id: string;
+  label: string;
+  sublabel?: string;
+  isCorrect: boolean;
+}
+
+export interface KioskQuizHookData {
+  promptLabel: string;
+  question: string;
+  options: readonly [KioskQuizHookOption, KioskQuizHookOption];
+  correctHeadline: string;
+  wrongHeadline: string;
+  explanation: string;
+}
 
 /** IndexedDB 儲存的自訂媒體幻燈片紀錄 */
 export interface StoredCustomSlideRecord {
@@ -41,6 +57,7 @@ export interface BuiltinSlideDefinition {
   mediaSrc?: string;
   mediaAlt?: string;
   cardVariant?: BuiltinCardVariant;
+  quizHook?: KioskQuizHookData;
   fit: KioskSlideFit;
   durationSec: number;
   actionLabel: string;
@@ -59,6 +76,7 @@ export interface ResolvedKioskSlide {
   mediaSrc?: string;
   mediaAlt?: string;
   cardVariant?: BuiltinCardVariant;
+  quizHook?: KioskQuizHookData;
   fit: KioskSlideFit;
   durationSec: number;
   enabled: boolean;

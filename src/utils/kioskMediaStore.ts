@@ -30,7 +30,7 @@ export const DEFAULT_SLIDESHOW_SETTINGS: KioskSlideshowSettings = {
   showBuiltinSlides: true,
   hiddenBuiltinIds: [],
   mutedByDefault: true,
-  autoFullPageOnIdle: false,
+  autoFullPageOnIdle: true,
 };
 
 function notifyMediaUpdated(): void {

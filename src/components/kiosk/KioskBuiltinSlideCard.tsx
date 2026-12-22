@@ -1,27 +1,55 @@
 import { ArrowRight, Clock, RotateCw, Snowflake, Sun } from 'lucide-react';
-import type { BuiltinCardVariant } from '../../types/kioskMedia';
+import type {
+  BuiltinCardVariant,
+  KioskQuizHookData,
+} from '../../types/kioskMedia';
+import { KioskQuizHookSlide } from './KioskQuizHookSlide';
 
 interface KioskBuiltinSlideCardProps {
+  slideId: string;
   variant: BuiltinCardVariant;
   categoryLabel: string;
   title: string;
   subtitle: string;
+  quizHook?: KioskQuizHookData;
   actionLabel?: string;
   isFullPage?: boolean;
   onAction?: () => void;
+  onNextSlide?: () => void;
+  onAnswerStateChange?: (isAnswered: boolean) => void;
 }
 
 /**
- * 內建高對比門診衛教輪播圖卡（目前用於注射筆保存與輪替速記）。
+ * 內建高對比門診衛教輪播圖卡（支援互動是非題鉤子卡與注射筆保存速記卡）。
  */
 export function KioskBuiltinSlideCard({
+  slideId,
+  variant,
   categoryLabel,
   title,
   subtitle,
+  quizHook,
   actionLabel,
   isFullPage = false,
   onAction,
+  onNextSlide,
+  onAnswerStateChange,
 }: KioskBuiltinSlideCardProps) {
+  if (variant === 'quiz-hook' && quizHook) {
+    return (
+      <KioskQuizHookSlide
+        slideId={slideId}
+        categoryLabel={categoryLabel}
+        quizHook={quizHook}
+        actionLabel={actionLabel}
+        isFullPage={isFullPage}
+        onAction={onAction}
+        onNextSlide={onNextSlide}
+        onAnswerStateChange={onAnswerStateChange}
+      />
+    );
+  }
+
   const outerClass = isFullPage
     ? 'w-full h-full flex items-center justify-center p-6 sm:p-10 lg:p-14 overflow-y-auto'
     : 'w-full h-full p-5 sm:p-7 lg:p-8 flex flex-col justify-between gap-4 overflow-y-auto';

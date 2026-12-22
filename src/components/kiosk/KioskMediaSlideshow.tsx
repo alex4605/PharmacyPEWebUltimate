@@ -89,6 +89,7 @@ export function KioskMediaSlideshow({
   const [isFullPage, setIsFullPage] = useState(false);
   const [showFullPageControls, setShowFullPageControls] = useState(false);
   const [showFullPageHint, setShowFullPageHint] = useState(false);
+  const [isQuizAnswered, setIsQuizAnswered] = useState(false);
   const [failedMediaIds, setFailedMediaIds] = useState<Record<string, boolean>>({});
   const [progressCycleKey, setProgressCycleKey] = useState(0);
 
@@ -116,6 +117,10 @@ export function KioskMediaSlideshow({
   }, [slides.length]);
 
   const currentSlide = slides[currentIndex] ?? null;
+
+  useEffect(() => {
+    setIsQuizAnswered(false);
+  }, [currentSlide?.id]);
 
   const clearControlsTimer = useCallback(() => {
     if (controlsTimerRef.current !== null) {
@@ -248,7 +253,7 @@ export function KioskMediaSlideshow({
   }, [isFullPage, goNext, goPrev]);
 
   const isEffectivelyPaused =
-    !isPlaying || isPausedByOverlay || slides.length <= 1;
+    !isPlaying || isPausedByOverlay || isQuizAnswered || slides.length <= 1;
 
   useEffect(() => {
     if (!currentSlide || isEffectivelyPaused) return;
@@ -397,10 +402,12 @@ export function KioskMediaSlideshow({
     if (currentSlide.kind === 'builtin-card' && currentSlide.cardVariant) {
       return (
         <KioskBuiltinSlideCard
+          slideId={currentSlide.id}
           variant={currentSlide.cardVariant}
           categoryLabel={currentSlide.categoryLabel}
           title={currentSlide.title}
           subtitle={currentSlide.subtitle}
+          quizHook={currentSlide.quizHook}
           actionLabel={currentSlide.actionLabel}
           isFullPage={isFullPage}
           onAction={
@@ -408,6 +415,8 @@ export function KioskMediaSlideshow({
               ? () => handleTriggerSlideAction(currentSlide.actionTarget!)
               : undefined
           }
+          onNextSlide={slides.length > 1 ? goNext : undefined}
+          onAnswerStateChange={setIsQuizAnswered}
         />
       );
     }
@@ -636,53 +645,22 @@ export function KioskMediaSlideshow({
         aria-roledescription="carousel"
         className="rounded-2xl bg-white border border-[#E6E4DE] overflow-hidden"
       >
-        {/* Inline Visual Stage */}
+        {/* Inline Visual Stage — Clean Unobstructed Image (Zero Overlaid Scrim) */}
         <div
           onTouchStart={handleTouchStart}
           onTouchEnd={handleTouchEnd}
           onClick={handleInlineStageClick}
-          className={`relative w-full aspect-[16/10] sm:aspect-[16/9] max-h-[360px] sm:max-h-[420px] lg:max-h-[460px] overflow-hidden select-none ${
+          className={`relative w-full aspect-[16/10] sm:aspect-[16/9] max-h-[380px] sm:max-h-[440px] lg:max-h-[480px] overflow-hidden select-none ${
             currentSlide.kind === 'builtin-card'
-              ? 'bg-[#FAF8F4]'
+              ? 'bg-[#F5F7F4]'
               : currentSlide.kind === 'image'
-                ? 'bg-[#141A18] cursor-zoom-in'
+                ? currentSlide.isBuiltin
+                  ? 'bg-[#FAF9F6] cursor-zoom-in'
+                  : 'bg-[#141A18] cursor-zoom-in'
                 : 'bg-[#141A18]'
           }`}
         >
           {!isFullPage && renderSlideMedia()}
-
-          {/* Inline Contrast Scrim & Editorial Caption */}
-          {currentSlide.kind !== 'builtin-card' && (
-            <div className="pointer-events-none absolute inset-x-0 bottom-0 bg-gradient-to-t from-[#111614]/88 via-[#111614]/50 to-transparent px-4 sm:px-6 pt-12 pb-3.5 sm:pb-4">
-              <div className="flex flex-wrap items-end justify-between gap-3">
-                <div className="min-w-0 max-w-2xl">
-                  <p className="text-xs font-medium text-white/80 tracking-wide">
-                    {currentSlide.categoryLabel}
-                    {isCurrentVideo ? ' · 播畢自動切換' : ''}
-                  </p>
-                  <h2 className="font-serif text-lg sm:text-xl lg:text-2xl font-semibold text-white leading-snug line-clamp-1">
-                    {currentSlide.title}
-                  </h2>
-                  {currentSlide.subtitle && (
-                    <p className="text-xs sm:text-sm text-white/85 mt-0.5 line-clamp-1">
-                      {currentSlide.subtitle}
-                    </p>
-                  )}
-                </div>
-
-                {currentSlide.actionLabel && currentSlide.actionTarget && (
-                  <button
-                    type="button"
-                    onClick={() => handleTriggerSlideAction(currentSlide.actionTarget!)}
-                    className="pointer-events-auto min-h-[42px] inline-flex items-center gap-1.5 px-3.5 py-2 text-xs sm:text-sm font-semibold bg-white text-[#14533C] rounded-lg hover:bg-[#EDF5F1] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
-                  >
-                    <span>{currentSlide.actionLabel}</span>
-                    <ArrowRight className="w-4 h-4 shrink-0" aria-hidden="true" />
-                  </button>
-                )}
-              </div>
-            </div>
-          )}
 
           {/* Side Prev / Next Touch Controls */}
           {slides.length > 1 && (
@@ -691,7 +669,7 @@ export function KioskMediaSlideshow({
                 type="button"
                 onClick={goPrev}
                 aria-label="上一張衛教幻燈片"
-                className="hidden sm:flex absolute left-3 top-1/2 -translate-y-1/2 min-h-[46px] min-w-[46px] items-center justify-center rounded-full bg-[#161B19]/60 text-white hover:bg-[#161B19]/85 transition-colors cursor-pointer"
+                className="hidden sm:flex absolute left-3 top-1/2 -translate-y-1/2 min-h-[46px] min-w-[46px] items-center justify-center rounded-full bg-[#161B19]/55 text-white hover:bg-[#161B19]/80 transition-colors cursor-pointer"
               >
                 <ChevronLeft className="w-5 h-5" aria-hidden="true" />
               </button>
@@ -699,7 +677,7 @@ export function KioskMediaSlideshow({
                 type="button"
                 onClick={goNext}
                 aria-label="下一張衛教幻燈片"
-                className="hidden sm:flex absolute right-3 top-1/2 -translate-y-1/2 min-h-[46px] min-w-[46px] items-center justify-center rounded-full bg-[#161B19]/60 text-white hover:bg-[#161B19]/85 transition-colors cursor-pointer"
+                className="hidden sm:flex absolute right-3 top-1/2 -translate-y-1/2 min-h-[46px] min-w-[46px] items-center justify-center rounded-full bg-[#161B19]/55 text-white hover:bg-[#161B19]/80 transition-colors cursor-pointer"
               >
                 <ChevronRight className="w-5 h-5" aria-hidden="true" />
               </button>
@@ -714,6 +692,35 @@ export function KioskMediaSlideshow({
         >
           {renderProgressFill(false)}
         </div>
+
+        {/* Clean Below-Image Caption & Action Row (Never Covers Poster Text) */}
+        {currentSlide.kind !== 'builtin-card' && (
+          <div className="px-4 sm:px-5 py-2.5 bg-[#FAF9F6] border-b border-[#EFECE6] flex flex-wrap items-center justify-between gap-2.5">
+            <div className="min-w-0 flex items-baseline gap-2 flex-wrap">
+              <span className="text-xs font-semibold text-[#14533C] whitespace-nowrap">
+                {currentSlide.categoryLabel}
+                {isCurrentVideo ? ' · 播畢切換' : ''}
+              </span>
+              <span aria-hidden="true" className="text-[#C8C5BC]">
+                ·
+              </span>
+              <h2 className="font-serif text-sm sm:text-base font-semibold text-[#161B19] truncate">
+                {currentSlide.title}
+              </h2>
+            </div>
+
+            {currentSlide.actionLabel && currentSlide.actionTarget && (
+              <button
+                type="button"
+                onClick={() => handleTriggerSlideAction(currentSlide.actionTarget!)}
+                className="min-h-[40px] inline-flex items-center gap-1.5 px-3 py-1.5 text-xs sm:text-sm font-semibold text-[#14533C] hover:bg-[#EDF5F1] rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+              >
+                <span>{currentSlide.actionLabel}</span>
+                <ArrowRight className="w-4 h-4 shrink-0" aria-hidden="true" />
+              </button>
+            )}
+          </div>
+        )}
 
         {/* Inline Bottom Control Bar */}
         <KioskSlideshowControls

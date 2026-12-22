@@ -150,6 +150,7 @@ export function useKioskSlideshowData(): UseKioskSlideshowDataResult {
       mediaSrc: item.mediaSrc,
       mediaAlt: item.mediaAlt,
       cardVariant: item.cardVariant,
+      quizHook: item.quizHook,
       fit: item.fit,
       durationSec: item.durationSec,
       enabled: settings.showBuiltinSlides && !hiddenSet.has(item.id),
