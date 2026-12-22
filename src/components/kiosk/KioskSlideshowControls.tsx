@@ -62,10 +62,8 @@ export function KioskSlideshowControls({
 
   return (
     <div
-      className={`px-4 sm:px-5 py-2.5 flex flex-wrap items-center justify-between gap-2.5 shrink-0 ${
-        isFullPage
-          ? 'bg-[#141A18] border-t border-white/10 text-white'
-          : 'bg-white text-[#161B19]'
+      className={`px-4 sm:px-5 py-3 flex flex-wrap items-center justify-between gap-2.5 shrink-0 ${
+        isFullPage ? 'bg-transparent text-white' : 'bg-white text-[#161B19]'
       }`}
     >
       {/* Left: Playback Navigation + Slide Stepper */}

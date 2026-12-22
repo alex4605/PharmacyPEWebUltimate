@@ -1,9 +1,9 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import {
   ArrowRight,
   ChevronLeft,
   ChevronRight,
-  Eye,
   EyeOff,
   Film,
   FolderPlus,
@@ -30,6 +30,51 @@ interface KioskMediaSlideshowProps {
 
 const SWIPE_THRESHOLD_PX = 42;
 const AUTO_FULLPAGE_IDLE_MS = 45 * 1000;
+const FULLPAGE_CONTROLS_HIDE_MS = 4000;
+const FULLPAGE_HINT_HIDE_MS = 2600;
+
+interface FullscreenDocElement extends HTMLElement {
+  webkitRequestFullscreen?: () => Promise<void> | void;
+}
+
+interface FullscreenDocument extends Document {
+  webkitFullscreenElement?: Element | null;
+  webkitExitFullscreen?: () => Promise<void> | void;
+}
+
+function getNativeFullscreenElement(): Element | null {
+  if (typeof document === 'undefined') return null;
+  const doc = document as FullscreenDocument;
+  return doc.fullscreenElement ?? doc.webkitFullscreenElement ?? null;
+}
+
+function requestNativeFullscreen(): void {
+  if (typeof document === 'undefined') return;
+  const root = document.documentElement as FullscreenDocElement;
+  try {
+    if (typeof root.requestFullscreen === 'function') {
+      void root.requestFullscreen().catch(() => {});
+    } else if (typeof root.webkitRequestFullscreen === 'function') {
+      void root.webkitRequestFullscreen();
+    }
+  } catch {
+    // Gracefully fall back to viewport portal full-screen when browser restricts Fullscreen API
+  }
+}
+
+function exitNativeFullscreen(): void {
+  if (typeof document === 'undefined' || !getNativeFullscreenElement()) return;
+  const doc = document as FullscreenDocument;
+  try {
+    if (typeof doc.exitFullscreen === 'function') {
+      void doc.exitFullscreen().catch(() => {});
+    } else if (typeof doc.webkitExitFullscreen === 'function') {
+      void doc.webkitExitFullscreen();
+    }
+  } catch {
+    // Ignore exit errors
+  }
+}
 
 export function KioskMediaSlideshow({
   slides,
@@ -42,13 +87,18 @@ export function KioskMediaSlideshow({
   const [isPlaying, setIsPlaying] = useState(settings.autoPlay);
   const [isMuted, setIsMuted] = useState(settings.mutedByDefault);
   const [isFullPage, setIsFullPage] = useState(false);
-  const [isCleanSignage, setIsCleanSignage] = useState(false);
+  const [showFullPageControls, setShowFullPageControls] = useState(false);
+  const [showFullPageHint, setShowFullPageHint] = useState(false);
   const [failedMediaIds, setFailedMediaIds] = useState<Record<string, boolean>>({});
   const [progressCycleKey, setProgressCycleKey] = useState(0);
 
   const videoRef = useRef<HTMLVideoElement | null>(null);
   const touchStartXRef = useRef<number | null>(null);
   const touchStartYRef = useRef<number | null>(null);
+  const justSwipedRef = useRef(false);
+  const enteredNativeFullscreenRef = useRef(false);
+  const controlsTimerRef = useRef<number | null>(null);
+  const hintTimerRef = useRef<number | null>(null);
 
   useEffect(() => {
     setIsPlaying(settings.autoPlay);
@@ -66,6 +116,35 @@ export function KioskMediaSlideshow({
   }, [slides.length]);
 
   const currentSlide = slides[currentIndex] ?? null;
+
+  const clearControlsTimer = useCallback(() => {
+    if (controlsTimerRef.current !== null) {
+      window.clearTimeout(controlsTimerRef.current);
+      controlsTimerRef.current = null;
+    }
+  }, []);
+
+  const clearHintTimer = useCallback(() => {
+    if (hintTimerRef.current !== null) {
+      window.clearTimeout(hintTimerRef.current);
+      hintTimerRef.current = null;
+    }
+  }, []);
+
+  const scheduleControlsAutoHide = useCallback(() => {
+    clearControlsTimer();
+    controlsTimerRef.current = window.setTimeout(() => {
+      setShowFullPageControls(false);
+      controlsTimerRef.current = null;
+    }, FULLPAGE_CONTROLS_HIDE_MS);
+  }, [clearControlsTimer]);
+
+  useEffect(() => {
+    return () => {
+      clearControlsTimer();
+      clearHintTimer();
+    };
+  }, [clearControlsTimer, clearHintTimer]);
 
   const goNext = useCallback(() => {
     if (slides.length <= 1) return;
@@ -86,13 +165,52 @@ export function KioskMediaSlideshow({
 
   const enterFullPage = useCallback(() => {
     setIsFullPage(true);
-    setIsCleanSignage(false);
-  }, []);
+    setShowFullPageControls(false);
+    setShowFullPageHint(true);
+    clearControlsTimer();
+    clearHintTimer();
+    hintTimerRef.current = window.setTimeout(() => {
+      setShowFullPageHint(false);
+      hintTimerRef.current = null;
+    }, FULLPAGE_HINT_HIDE_MS);
+    requestNativeFullscreen();
+  }, [clearControlsTimer, clearHintTimer]);
 
   const exitFullPage = useCallback(() => {
+    clearControlsTimer();
+    clearHintTimer();
     setIsFullPage(false);
-    setIsCleanSignage(false);
-  }, []);
+    setShowFullPageControls(false);
+    setShowFullPageHint(false);
+    enteredNativeFullscreenRef.current = false;
+    exitNativeFullscreen();
+  }, [clearControlsTimer, clearHintTimer]);
+
+  // Sync if user exits native browser fullscreen via Esc or browser chrome
+  useEffect(() => {
+    if (!isFullPage) return;
+
+    const handleFullscreenChange = () => {
+      const isNativeActive = Boolean(getNativeFullscreenElement());
+      if (isNativeActive) {
+        enteredNativeFullscreenRef.current = true;
+      } else if (enteredNativeFullscreenRef.current) {
+        enteredNativeFullscreenRef.current = false;
+        clearControlsTimer();
+        clearHintTimer();
+        setIsFullPage(false);
+        setShowFullPageControls(false);
+        setShowFullPageHint(false);
+      }
+    };
+
+    document.addEventListener('fullscreenchange', handleFullscreenChange);
+    document.addEventListener('webkitfullscreenchange', handleFullscreenChange);
+    return () => {
+      document.removeEventListener('fullscreenchange', handleFullscreenChange);
+      document.removeEventListener('webkitfullscreenchange', handleFullscreenChange);
+    };
+  }, [isFullPage, clearControlsTimer, clearHintTimer]);
 
   useIdleReturn(
     settings.autoFullPageOnIdle &&
@@ -107,10 +225,9 @@ export function KioskMediaSlideshow({
 
   useEffect(() => {
     if (isPausedByOverlay && isFullPage) {
-      setIsFullPage(false);
-      setIsCleanSignage(false);
+      exitFullPage();
     }
-  }, [isPausedByOverlay, isFullPage]);
+  }, [isPausedByOverlay, isFullPage, exitFullPage]);
 
   useEffect(() => {
     if (!isFullPage) return;
@@ -172,6 +289,7 @@ export function KioskMediaSlideshow({
   const handleTouchStart = (e: React.TouchEvent<HTMLDivElement>) => {
     const touch = e.touches[0];
     if (!touch) return;
+    justSwipedRef.current = false;
     touchStartXRef.current = touch.clientX;
     touchStartYRef.current = touch.clientY;
   };
@@ -187,9 +305,46 @@ export function KioskMediaSlideshow({
     touchStartYRef.current = null;
 
     if (Math.abs(dx) > Math.abs(dy) && Math.abs(dx) >= SWIPE_THRESHOLD_PX) {
+      justSwipedRef.current = true;
       if (dx < 0) goNext();
       else goPrev();
     }
+  };
+
+  const handleFullPageStageClick = (e: React.MouseEvent<HTMLDivElement>) => {
+    if (justSwipedRef.current) {
+      justSwipedRef.current = false;
+      return;
+    }
+    const target = e.target as HTMLElement | null;
+    if (target?.closest('button, a, select, input')) {
+      return;
+    }
+
+    setShowFullPageHint(false);
+    clearHintTimer();
+    setShowFullPageControls((prev) => {
+      const next = !prev;
+      if (next) {
+        scheduleControlsAutoHide();
+      } else {
+        clearControlsTimer();
+      }
+      return next;
+    });
+  };
+
+  const handleInlineStageClick = (e: React.MouseEvent<HTMLDivElement>) => {
+    if (justSwipedRef.current) {
+      justSwipedRef.current = false;
+      return;
+    }
+    if (!currentSlide || currentSlide.kind !== 'image') return;
+    const target = e.target as HTMLElement | null;
+    if (target?.closest('button, a, select, input')) {
+      return;
+    }
+    enterFullPage();
   };
 
   const markMediaFailed = (slideId: string) => {
@@ -238,231 +393,334 @@ export function KioskMediaSlideshow({
   const formattedIndex = String(currentIndex + 1).padStart(2, '0');
   const formattedTotal = String(slides.length).padStart(2, '0');
 
-  const containerClass = isFullPage
-    ? 'fixed inset-0 z-50 w-screen h-[100dvh] bg-[#0F1412] flex flex-col overflow-hidden'
-    : 'rounded-2xl bg-white border border-[#E6E4DE] overflow-hidden';
+  const renderSlideMedia = () => {
+    if (currentSlide.kind === 'builtin-card' && currentSlide.cardVariant) {
+      return (
+        <KioskBuiltinSlideCard
+          variant={currentSlide.cardVariant}
+          categoryLabel={currentSlide.categoryLabel}
+          title={currentSlide.title}
+          subtitle={currentSlide.subtitle}
+          actionLabel={currentSlide.actionLabel}
+          isFullPage={isFullPage}
+          onAction={
+            currentSlide.actionTarget
+              ? () => handleTriggerSlideAction(currentSlide.actionTarget!)
+              : undefined
+          }
+        />
+      );
+    }
 
-  const stageClass = isFullPage
-    ? `relative flex-1 min-h-0 w-full overflow-hidden select-none ${
-        currentSlide.kind === 'builtin-card' ? 'bg-[#FAF8F4]' : 'bg-[#0F1412]'
-      }`
-    : `relative w-full aspect-[16/10] sm:aspect-[16/9] max-h-[360px] sm:max-h-[420px] lg:max-h-[460px] overflow-hidden select-none ${
-        currentSlide.kind === 'builtin-card' ? 'bg-[#FAF8F4]' : 'bg-[#141A18]'
-      }`;
+    if (hasMediaError || !currentSlide.mediaSrc) {
+      return (
+        <div className="w-full h-full flex flex-col items-center justify-center p-6 text-center text-white/90 bg-gradient-to-br from-[#16231F] to-[#111614]">
+          {isCurrentVideo ? (
+            <Film className="w-10 h-10 text-white/60 mb-3" aria-hidden="true" />
+          ) : (
+            <ImageIcon className="w-10 h-10 text-white/60 mb-3" aria-hidden="true" />
+          )}
+          <p className="font-serif text-lg font-semibold">{currentSlide.title}</p>
+          <p className="text-xs sm:text-sm text-white/70 mt-1 max-w-md">
+            此媒體檔案暫時無法載入，請在媒體管理中確認格式或重新匯入。
+          </p>
+        </div>
+      );
+    }
+
+    if (isCurrentVideo) {
+      return (
+        <video
+          ref={videoRef}
+          key={currentSlide.id}
+          src={currentSlide.mediaSrc}
+          muted={isMuted}
+          playsInline
+          autoPlay={isPlaying && !isPausedByOverlay}
+          loop={slides.length === 1}
+          preload="metadata"
+          onEnded={goNext}
+          onError={() => markMediaFailed(currentSlide.id)}
+          className={`w-full h-full ${fitClass}`}
+        />
+      );
+    }
+
+    return (
+      <img
+        key={currentSlide.id}
+        src={currentSlide.mediaSrc}
+        alt={currentSlide.mediaAlt || currentSlide.title}
+        referrerPolicy="no-referrer"
+        onError={() => markMediaFailed(currentSlide.id)}
+        className={`w-full h-full ${fitClass} transition-opacity duration-200`}
+      />
+    );
+  };
+
+  const renderProgressFill = (fullPageMode: boolean) => {
+    if (!isEffectivelyPaused && !isCurrentVideo) {
+      return (
+        <div
+          key={`${currentSlide.id}-${progressCycleKey}`}
+          className={`h-full origin-left animate-slide-progress ${
+            fullPageMode ? 'bg-[#4ADE80]/80' : 'bg-[#14533C]'
+          }`}
+          style={{
+            animationDuration: `${Math.max(3, currentSlide.durationSec)}s`,
+          }}
+        />
+      );
+    }
+    return (
+      <div
+        className={`h-full transition-transform duration-200 origin-left ${
+          fullPageMode ? 'bg-[#4ADE80]/55' : 'bg-[#14533C]/45'
+        }`}
+        style={{
+          transform: `scaleX(${(currentIndex + 1) / slides.length})`,
+        }}
+      />
+    );
+  };
+
+  const fullPageOverlay =
+    isFullPage && typeof document !== 'undefined'
+      ? createPortal(
+          <section
+            aria-label="全螢幕衛教幻燈片輪播"
+            aria-roledescription="carousel"
+            role="dialog"
+            aria-modal="true"
+            className="fixed inset-0 z-[9999] w-screen h-[100dvh] bg-[#0B0F0E] overflow-hidden select-none"
+          >
+            {/* 100% Full-Viewport Edge-to-Edge Stage (Zero Permanent Top/Bottom Bars) */}
+            <div
+              onTouchStart={handleTouchStart}
+              onTouchEnd={handleTouchEnd}
+              onClick={handleFullPageStageClick}
+              className={`relative w-full h-full overflow-hidden ${
+                currentSlide.kind === 'builtin-card'
+                  ? 'bg-[#FAF8F4]'
+                  : 'bg-[#0B0F0E]'
+              }`}
+            >
+              {renderSlideMedia()}
+            </div>
+
+            {/* Whisper-Thin Progress Indicator Overlaid at Bottom Edge (Takes 0px Layout Height) */}
+            <div
+              className="pointer-events-none absolute inset-x-0 bottom-0 z-10 h-[3px] bg-white/10 overflow-hidden"
+              aria-hidden="true"
+            >
+              {renderProgressFill(true)}
+            </div>
+
+            {/* Brief Auto-Disappearing Entry Hint */}
+            {showFullPageHint && !showFullPageControls && (
+              <div
+                role="status"
+                className="pointer-events-none absolute bottom-6 left-1/2 -translate-x-1/2 z-20 px-4 py-2 rounded-full bg-[#111614]/80 text-white/95 text-xs sm:text-sm font-medium backdrop-blur-xs shadow-lg whitespace-nowrap"
+              >
+                輕觸畫面可顯示控制列或返回 · 左右滑動切換
+              </div>
+            )}
+
+            {/* Tap-to-Reveal Translucent Overlay Controls (Auto-Hide after 4s) */}
+            {showFullPageControls && (
+              <>
+                <div
+                  onClick={scheduleControlsAutoHide}
+                  className="absolute inset-x-0 top-0 z-20 px-4 sm:px-6 pt-3.5 pb-8 bg-gradient-to-b from-[#0B0F0E]/92 via-[#0B0F0E]/65 to-transparent text-white flex items-center justify-between gap-3"
+                >
+                  <div className="min-w-0">
+                    <p className="text-xs text-white/75 truncate">
+                      {currentSlide.categoryLabel} · {formattedIndex} / {formattedTotal}
+                      {isCurrentVideo ? ' · 播畢自動切換' : ''}
+                    </p>
+                    <h2 className="font-serif text-base sm:text-xl font-semibold truncate">
+                      {currentSlide.title}
+                    </h2>
+                  </div>
+
+                  <div className="flex items-center gap-2 shrink-0">
+                    <button
+                      type="button"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        clearControlsTimer();
+                        setShowFullPageControls(false);
+                      }}
+                      className="min-h-[44px] inline-flex items-center gap-1.5 px-3 py-2 text-xs sm:text-sm font-medium bg-white/15 hover:bg-white/25 text-white rounded-lg backdrop-blur-xs transition-colors whitespace-nowrap cursor-pointer"
+                    >
+                      <EyeOff className="w-4 h-4 shrink-0" aria-hidden="true" />
+                      <span className="hidden sm:inline">隱藏控制列</span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        exitFullPage();
+                      }}
+                      className="min-h-[44px] inline-flex items-center gap-1.5 px-3.5 py-2 text-xs sm:text-sm font-semibold bg-white text-[#14533C] hover:bg-[#EDF5F1] rounded-lg shadow-md transition-colors whitespace-nowrap cursor-pointer"
+                    >
+                      <Minimize2 className="w-4 h-4 shrink-0" aria-hidden="true" />
+                      <span>返回候藥畫面</span>
+                    </button>
+                  </div>
+                </div>
+
+                {slides.length > 1 && (
+                  <>
+                    <button
+                      type="button"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        goPrev();
+                        scheduleControlsAutoHide();
+                      }}
+                      aria-label="上一張衛教幻燈片"
+                      className="hidden sm:flex absolute left-4 top-1/2 -translate-y-1/2 z-20 min-h-[48px] min-w-[48px] items-center justify-center rounded-full bg-[#161B19]/75 text-white hover:bg-[#161B19]/95 transition-colors cursor-pointer"
+                    >
+                      <ChevronLeft className="w-6 h-6" aria-hidden="true" />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        goNext();
+                        scheduleControlsAutoHide();
+                      }}
+                      aria-label="下一張衛教幻燈片"
+                      className="hidden sm:flex absolute right-4 top-1/2 -translate-y-1/2 z-20 min-h-[48px] min-w-[48px] items-center justify-center rounded-full bg-[#161B19]/75 text-white hover:bg-[#161B19]/95 transition-colors cursor-pointer"
+                    >
+                      <ChevronRight className="w-6 h-6" aria-hidden="true" />
+                    </button>
+                  </>
+                )}
+
+                <div
+                  onClick={scheduleControlsAutoHide}
+                  className="absolute inset-x-0 bottom-0 z-20 pt-8 bg-gradient-to-t from-[#0B0F0E]/95 via-[#0B0F0E]/75 to-transparent"
+                >
+                  <KioskSlideshowControls
+                    slides={slides}
+                    currentSlide={currentSlide}
+                    currentIndex={currentIndex}
+                    isFullPage
+                    isPlaying={isPlaying}
+                    isMuted={isMuted}
+                    hasMediaError={hasMediaError}
+                    onPrev={goPrev}
+                    onNext={goNext}
+                    onSelectIndex={goToIndex}
+                    onTogglePlay={() => setIsPlaying((prev) => !prev)}
+                    onToggleMute={() => setIsMuted((prev) => !prev)}
+                    onEnterFullPage={enterFullPage}
+                    onExitFullPage={exitFullPage}
+                    onTriggerAction={handleTriggerSlideAction}
+                    onOpenMediaManager={onOpenMediaManager}
+                  />
+                </div>
+              </>
+            )}
+          </section>,
+          document.body
+        )
+      : null;
 
   return (
-    <section
-      aria-label={isFullPage ? '全螢幕衛教幻燈片輪播' : '候藥衛教輪播看板'}
-      aria-roledescription="carousel"
-      role={isFullPage ? 'dialog' : undefined}
-      aria-modal={isFullPage ? true : undefined}
-      className={containerClass}
-    >
-      {/* Full-Page Top Bar */}
-      {isFullPage && !isCleanSignage && (
-        <div className="px-4 sm:px-6 py-3 bg-[#141A18] border-b border-white/10 text-white flex items-center justify-between gap-3 shrink-0">
-          <div className="min-w-0">
-            <p className="text-xs text-white/70 truncate">
-              {currentSlide.categoryLabel} · {formattedIndex} / {formattedTotal}
-              {isCurrentVideo ? ' · 播畢自動切換' : ''}
-            </p>
-            <h2 className="font-serif text-base sm:text-xl font-semibold truncate">
-              {currentSlide.title}
-            </h2>
-          </div>
-
-          <div className="flex items-center gap-2 shrink-0">
-            <button
-              type="button"
-              onClick={() => setIsCleanSignage(true)}
-              className="min-h-[44px] inline-flex items-center gap-1.5 px-3 py-2 text-xs sm:text-sm font-medium bg-white/10 hover:bg-white/20 text-white rounded-lg transition-colors whitespace-nowrap cursor-pointer"
-            >
-              <EyeOff className="w-4 h-4 shrink-0" aria-hidden="true" />
-              <span className="hidden sm:inline">隱藏控制列</span>
-            </button>
-            <button
-              type="button"
-              onClick={exitFullPage}
-              className="min-h-[44px] inline-flex items-center gap-1.5 px-3.5 py-2 text-xs sm:text-sm font-semibold bg-white text-[#14533C] hover:bg-[#EDF5F1] rounded-lg transition-colors whitespace-nowrap cursor-pointer"
-            >
-              <Minimize2 className="w-4 h-4 shrink-0" aria-hidden="true" />
-              <span>返回候藥畫面</span>
-            </button>
-          </div>
-        </div>
-      )}
-
-      {/* Main Visual Stage */}
-      <div
-        onTouchStart={handleTouchStart}
-        onTouchEnd={handleTouchEnd}
-        className={stageClass}
+    <>
+      <section
+        aria-label="候藥衛教輪播看板"
+        aria-roledescription="carousel"
+        className="rounded-2xl bg-white border border-[#E6E4DE] overflow-hidden"
       >
-        {currentSlide.kind === 'builtin-card' && currentSlide.cardVariant ? (
-          <KioskBuiltinSlideCard
-            variant={currentSlide.cardVariant}
-            categoryLabel={currentSlide.categoryLabel}
-            title={currentSlide.title}
-            subtitle={currentSlide.subtitle}
-            actionLabel={currentSlide.actionLabel}
-            isFullPage={isFullPage}
-            onAction={
-              currentSlide.actionTarget
-                ? () => handleTriggerSlideAction(currentSlide.actionTarget!)
-                : undefined
-            }
-          />
-        ) : hasMediaError || !currentSlide.mediaSrc ? (
-          <div className="w-full h-full flex flex-col items-center justify-center p-6 text-center text-white/90 bg-gradient-to-br from-[#16231F] to-[#111614]">
-            {isCurrentVideo ? (
-              <Film className="w-10 h-10 text-white/60 mb-3" aria-hidden="true" />
-            ) : (
-              <ImageIcon className="w-10 h-10 text-white/60 mb-3" aria-hidden="true" />
-            )}
-            <p className="font-serif text-lg font-semibold">{currentSlide.title}</p>
-            <p className="text-xs sm:text-sm text-white/70 mt-1 max-w-md">
-              此媒體檔案暫時無法載入，請在媒體管理中確認格式或重新匯入。
-            </p>
-          </div>
-        ) : isCurrentVideo ? (
-          <video
-            ref={videoRef}
-            key={currentSlide.id}
-            src={currentSlide.mediaSrc}
-            muted={isMuted}
-            playsInline
-            autoPlay={isPlaying && !isPausedByOverlay}
-            loop={slides.length === 1}
-            preload="metadata"
-            onEnded={goNext}
-            onError={() => markMediaFailed(currentSlide.id)}
-            className={`w-full h-full ${fitClass}`}
-          />
-        ) : (
-          <img
-            key={currentSlide.id}
-            src={currentSlide.mediaSrc}
-            alt={currentSlide.mediaAlt || currentSlide.title}
-            referrerPolicy="no-referrer"
-            onError={() => markMediaFailed(currentSlide.id)}
-            className={`w-full h-full ${fitClass} transition-opacity duration-200`}
-          />
-        )}
+        {/* Inline Visual Stage */}
+        <div
+          onTouchStart={handleTouchStart}
+          onTouchEnd={handleTouchEnd}
+          onClick={handleInlineStageClick}
+          className={`relative w-full aspect-[16/10] sm:aspect-[16/9] max-h-[360px] sm:max-h-[420px] lg:max-h-[460px] overflow-hidden select-none ${
+            currentSlide.kind === 'builtin-card'
+              ? 'bg-[#FAF8F4]'
+              : currentSlide.kind === 'image'
+                ? 'bg-[#141A18] cursor-zoom-in'
+                : 'bg-[#141A18]'
+          }`}
+        >
+          {!isFullPage && renderSlideMedia()}
 
-        {/* Inline Contrast Scrim & Editorial Caption */}
-        {!isFullPage && currentSlide.kind !== 'builtin-card' && (
-          <div className="pointer-events-none absolute inset-x-0 bottom-0 bg-gradient-to-t from-[#111614]/88 via-[#111614]/50 to-transparent px-4 sm:px-6 pt-12 pb-3.5 sm:pb-4">
-            <div className="flex flex-wrap items-end justify-between gap-3">
-              <div className="min-w-0 max-w-2xl">
-                <p className="text-xs font-medium text-white/80 tracking-wide">
-                  {currentSlide.categoryLabel}
-                  {isCurrentVideo ? ' · 播畢自動切換' : ''}
-                </p>
-                <h2 className="font-serif text-lg sm:text-xl lg:text-2xl font-semibold text-white leading-snug line-clamp-1">
-                  {currentSlide.title}
-                </h2>
-                {currentSlide.subtitle && (
-                  <p className="text-xs sm:text-sm text-white/85 mt-0.5 line-clamp-1">
-                    {currentSlide.subtitle}
+          {/* Inline Contrast Scrim & Editorial Caption */}
+          {currentSlide.kind !== 'builtin-card' && (
+            <div className="pointer-events-none absolute inset-x-0 bottom-0 bg-gradient-to-t from-[#111614]/88 via-[#111614]/50 to-transparent px-4 sm:px-6 pt-12 pb-3.5 sm:pb-4">
+              <div className="flex flex-wrap items-end justify-between gap-3">
+                <div className="min-w-0 max-w-2xl">
+                  <p className="text-xs font-medium text-white/80 tracking-wide">
+                    {currentSlide.categoryLabel}
+                    {isCurrentVideo ? ' · 播畢自動切換' : ''}
                   </p>
+                  <h2 className="font-serif text-lg sm:text-xl lg:text-2xl font-semibold text-white leading-snug line-clamp-1">
+                    {currentSlide.title}
+                  </h2>
+                  {currentSlide.subtitle && (
+                    <p className="text-xs sm:text-sm text-white/85 mt-0.5 line-clamp-1">
+                      {currentSlide.subtitle}
+                    </p>
+                  )}
+                </div>
+
+                {currentSlide.actionLabel && currentSlide.actionTarget && (
+                  <button
+                    type="button"
+                    onClick={() => handleTriggerSlideAction(currentSlide.actionTarget!)}
+                    className="pointer-events-auto min-h-[42px] inline-flex items-center gap-1.5 px-3.5 py-2 text-xs sm:text-sm font-semibold bg-white text-[#14533C] rounded-lg hover:bg-[#EDF5F1] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+                  >
+                    <span>{currentSlide.actionLabel}</span>
+                    <ArrowRight className="w-4 h-4 shrink-0" aria-hidden="true" />
+                  </button>
                 )}
               </div>
-
-              {currentSlide.actionLabel && currentSlide.actionTarget && (
-                <button
-                  type="button"
-                  onClick={() => handleTriggerSlideAction(currentSlide.actionTarget!)}
-                  className="pointer-events-auto min-h-[42px] inline-flex items-center gap-1.5 px-3.5 py-2 text-xs sm:text-sm font-semibold bg-white text-[#14533C] rounded-lg hover:bg-[#EDF5F1] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
-                >
-                  <span>{currentSlide.actionLabel}</span>
-                  <ArrowRight className="w-4 h-4 shrink-0" aria-hidden="true" />
-                </button>
-              )}
             </div>
-          </div>
-        )}
+          )}
 
-        {/* Side Prev / Next Touch Controls */}
-        {slides.length > 1 && !(isFullPage && isCleanSignage) && (
-          <>
-            <button
-              type="button"
-              onClick={goPrev}
-              aria-label="上一張衛教幻燈片"
-              className="hidden sm:flex absolute left-3 top-1/2 -translate-y-1/2 min-h-[46px] min-w-[46px] items-center justify-center rounded-full bg-[#161B19]/60 text-white hover:bg-[#161B19]/85 transition-colors cursor-pointer"
-            >
-              <ChevronLeft className="w-5 h-5" aria-hidden="true" />
-            </button>
-            <button
-              type="button"
-              onClick={goNext}
-              aria-label="下一張衛教幻燈片"
-              className="hidden sm:flex absolute right-3 top-1/2 -translate-y-1/2 min-h-[46px] min-w-[46px] items-center justify-center rounded-full bg-[#161B19]/60 text-white hover:bg-[#161B19]/85 transition-colors cursor-pointer"
-            >
-              <ChevronRight className="w-5 h-5" aria-hidden="true" />
-            </button>
-          </>
-        )}
+          {/* Side Prev / Next Touch Controls */}
+          {slides.length > 1 && (
+            <>
+              <button
+                type="button"
+                onClick={goPrev}
+                aria-label="上一張衛教幻燈片"
+                className="hidden sm:flex absolute left-3 top-1/2 -translate-y-1/2 min-h-[46px] min-w-[46px] items-center justify-center rounded-full bg-[#161B19]/60 text-white hover:bg-[#161B19]/85 transition-colors cursor-pointer"
+              >
+                <ChevronLeft className="w-5 h-5" aria-hidden="true" />
+              </button>
+              <button
+                type="button"
+                onClick={goNext}
+                aria-label="下一張衛教幻燈片"
+                className="hidden sm:flex absolute right-3 top-1/2 -translate-y-1/2 min-h-[46px] min-w-[46px] items-center justify-center rounded-full bg-[#161B19]/60 text-white hover:bg-[#161B19]/85 transition-colors cursor-pointer"
+              >
+                <ChevronRight className="w-5 h-5" aria-hidden="true" />
+              </button>
+            </>
+          )}
+        </div>
 
-        {/* Floating Restore / Exit Buttons when Clean Signage Mode is Active */}
-        {isFullPage && isCleanSignage && (
-          <div className="absolute bottom-4 right-4 flex items-center gap-2">
-            <button
-              type="button"
-              onClick={() => setIsCleanSignage(false)}
-              className="min-h-[44px] inline-flex items-center gap-1.5 px-3.5 py-2 text-xs sm:text-sm font-medium bg-[#161B19]/75 hover:bg-[#161B19]/90 text-white rounded-lg backdrop-blur-xs transition-colors whitespace-nowrap cursor-pointer"
-            >
-              <Eye className="w-4 h-4 shrink-0" aria-hidden="true" />
-              <span>顯示控制列</span>
-            </button>
-            <button
-              type="button"
-              onClick={exitFullPage}
-              className="min-h-[44px] inline-flex items-center gap-1.5 px-3.5 py-2 text-xs sm:text-sm font-semibold bg-white/92 hover:bg-white text-[#14533C] rounded-lg shadow-md transition-colors whitespace-nowrap cursor-pointer"
-            >
-              <Minimize2 className="w-4 h-4 shrink-0" aria-hidden="true" />
-              <span>返回候藥畫面</span>
-            </button>
-          </div>
-        )}
-      </div>
+        {/* Slim Auto-Advance Indicator Bar */}
+        <div
+          className="h-1 w-full overflow-hidden shrink-0 bg-[#EFECE6]"
+          aria-hidden="true"
+        >
+          {renderProgressFill(false)}
+        </div>
 
-      {/* Slim Auto-Advance Indicator Bar */}
-      <div
-        className={`h-1 w-full overflow-hidden shrink-0 ${
-          isFullPage ? 'bg-white/15' : 'bg-[#EFECE6]'
-        }`}
-        aria-hidden="true"
-      >
-        {!isEffectivelyPaused && !isCurrentVideo ? (
-          <div
-            key={`${currentSlide.id}-${progressCycleKey}`}
-            className={`h-full origin-left animate-slide-progress ${
-              isFullPage ? 'bg-[#4ADE80]' : 'bg-[#14533C]'
-            }`}
-            style={{
-              animationDuration: `${Math.max(3, currentSlide.durationSec)}s`,
-            }}
-          />
-        ) : (
-          <div
-            className={`h-full transition-transform duration-200 origin-left ${
-              isFullPage ? 'bg-[#4ADE80]/55' : 'bg-[#14533C]/45'
-            }`}
-            style={{
-              transform: `scaleX(${(currentIndex + 1) / slides.length})`,
-            }}
-          />
-        )}
-      </div>
-
-      {/* Bottom Control Bar */}
-      {!(isFullPage && isCleanSignage) && (
+        {/* Inline Bottom Control Bar */}
         <KioskSlideshowControls
           slides={slides}
           currentSlide={currentSlide}
           currentIndex={currentIndex}
-          isFullPage={isFullPage}
+          isFullPage={false}
           isPlaying={isPlaying}
           isMuted={isMuted}
           hasMediaError={hasMediaError}
@@ -476,7 +734,9 @@ export function KioskMediaSlideshow({
           onTriggerAction={handleTriggerSlideAction}
           onOpenMediaManager={onOpenMediaManager}
         />
-      )}
-    </section>
+      </section>
+
+      {fullPageOverlay}
+    </>
   );
 }
