@@ -9,7 +9,7 @@ export const getButton = (id: string): HTMLButtonElement => getEl(id) as HTMLBut
 
 let toastTimer: ReturnType<typeof setTimeout> | null = null;
 
-export function syncFontScale(): void {
+function syncFontScale(): void {
   const mode = storageGet(FONT_SCALE_STORAGE_KEY);
   document.documentElement.dataset.fontScale = mode === 'large' ? 'large' : 'normal';
 }

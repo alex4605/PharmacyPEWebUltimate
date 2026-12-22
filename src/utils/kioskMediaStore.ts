@@ -11,20 +11,20 @@ const STORE_NAME = 'slides';
 
 export const KIOSK_MEDIA_UPDATED_EVENT = 'pharmacy-kiosk-media-updated';
 
-export const MAX_IMAGE_FILE_BYTES = 20 * 1024 * 1024; // 20 MB
-export const MAX_VIDEO_FILE_BYTES = 120 * 1024 * 1024; // 120 MB
+const MAX_IMAGE_FILE_BYTES = 20 * 1024 * 1024; // 20 MB
+const MAX_VIDEO_FILE_BYTES = 120 * 1024 * 1024; // 120 MB
 
-export const SLIDE_DURATION_MIN_SEC = 5;
-export const SLIDE_DURATION_MAX_SEC = 300;
+const SLIDE_DURATION_MIN_SEC = 5;
+const SLIDE_DURATION_MAX_SEC = 300;
 
-export function clampSlideDurationSec(seconds: number): number {
+function clampSlideDurationSec(seconds: number): number {
   return Math.min(
     SLIDE_DURATION_MAX_SEC,
     Math.max(SLIDE_DURATION_MIN_SEC, Math.round(seconds))
   );
 }
 
-export const DEFAULT_SLIDESHOW_SETTINGS: KioskSlideshowSettings = {
+const DEFAULT_SLIDESHOW_SETTINGS: KioskSlideshowSettings = {
   autoPlay: true,
   defaultDurationSec: 60,
   showBuiltinSlides: true,
@@ -237,7 +237,7 @@ export interface AddUrlSlideInput {
   fit?: KioskSlideFit;
 }
 
-export function validateSafeMediaUrl(rawUrl: string): string | null {
+function validateSafeMediaUrl(rawUrl: string): string | null {
   const trimmed = rawUrl.trim();
   if (!trimmed) return null;
   try {

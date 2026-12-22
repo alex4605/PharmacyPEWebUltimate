@@ -18,7 +18,7 @@ export const COUNTER_CONSULT_POSTERS: readonly CounterConsultPoster[] = [
     title: '海水洗鼻噴霧使用說明',
     subtitle: '日常型（藍）與鼻塞型（橘）差異、3 步驟操作與噴嘴清潔',
     cues: ['日常藍 / 鼻塞橘', '3 步驟 · 噴嘴清潔'],
-    imageSrc: publicPath('assets/aistudio/_______________60219230.png'),
+    imageSrc: publicPath('assets/aistudio/_______________60219230.webp'),
     imageAlt:
       '海水洗鼻噴霧使用說明圖卡：日常型藍色款與鼻塞型橘色款比較、準備姿勢與噴灑清除 3 步驟及注意事項',
   },

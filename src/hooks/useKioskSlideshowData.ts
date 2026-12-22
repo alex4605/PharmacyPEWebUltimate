@@ -149,7 +149,6 @@ export function useKioskSlideshowData(): UseKioskSlideshowDataResult {
       sourceType: 'builtin',
       mediaSrc: item.mediaSrc,
       mediaAlt: item.mediaAlt,
-      cardVariant: item.cardVariant,
       quizHook: item.quizHook,
       fit: item.fit,
       durationSec: item.durationSec,

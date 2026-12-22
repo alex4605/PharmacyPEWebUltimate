@@ -11,8 +11,6 @@ export type KioskSlideActionTarget =
   | { type: 'quiz' }
   | { type: 'dispatch' };
 
-export type BuiltinCardVariant = 'quiz-hook';
-
 export interface KioskQuizHookOption {
   id: string;
   label: string;
@@ -56,7 +54,6 @@ export interface BuiltinSlideDefinition {
   kind: 'image' | 'builtin-card';
   mediaSrc?: string;
   mediaAlt?: string;
-  cardVariant?: BuiltinCardVariant;
   quizHook?: KioskQuizHookData;
   fit: KioskSlideFit;
   durationSec: number;
@@ -75,7 +72,6 @@ export interface ResolvedKioskSlide {
   sourceType: 'builtin' | 'file' | 'url';
   mediaSrc?: string;
   mediaAlt?: string;
-  cardVariant?: BuiltinCardVariant;
   quizHook?: KioskQuizHookData;
   fit: KioskSlideFit;
   durationSec: number;

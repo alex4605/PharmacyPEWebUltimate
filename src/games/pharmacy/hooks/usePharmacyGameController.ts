@@ -1,0 +1,780 @@
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import {
+  buildNormalEndingCSummary,
+  DISPENSE_CAPITAL_COST,
+  DISPENSING_TIME_LIMIT_BY_MODE,
+  DRUG_CATALOG_BY_MODE,
+  ENDINGS,
+  getDispenseIncomeByPlan,
+  HARD_BULK_CASH_FLOOR,
+  HARD_FIXED_COST,
+  HARD_MISSING_STRIP_PENALTY_AFFECTION,
+  HARD_MISSING_STRIP_PENALTY_MONEY,
+  HARD_REFUSE_FREEBIE_AFFECTION_PENALTY,
+  HARD_STANDALONE_STATS,
+  HARD_WAIT_AFFECTION_PENALTY,
+  INITIAL_STATS,
+  LOW_CASH_FLEXIBILITY_THRESHOLD,
+  MAX_CAPITAL_SCALE,
+  NORMAL_P2_COUNSEL_AFFECTION,
+  NORMAL_PROCUREMENT_PLANS,
+  NORMAL_SHORTAGE_DRUG_ID,
+  PATIENTS_BY_MODE,
+} from '../data/storyScript';
+import type {
+  CoreStats,
+  DispensingTray,
+  EndingId,
+  GameFlags,
+  GameMode,
+  NormalOrderPlanId,
+  PatientIndex,
+  ScreenState,
+  StageId,
+  StatDelta,
+  UnlockedAlmanac,
+} from '../types/game';
+import {
+  buildExactTray,
+  DEFAULT_ALMANAC,
+  loadAlmanac,
+  saveAlmanac,
+  validateTrayAgainstRx,
+} from '../utils/pharmacy';
+import {
+  clearPharmacyLeaderboard,
+  loadPharmacyLeaderboard,
+  type PharmacyLeaderboardEntry,
+  recordPharmacyRun,
+} from '../utils/leaderboard';
+import { resolveActivePatient, resolveStageMeta } from '../utils/stageMeta';
+import { useIdleReturn } from './useIdleReturn';
+
+const IDLE_RETURN_MS = 120_000;
+
+/**
+ * 《到你手上之前》核心遊戲狀態機與流程控制 Hook：
+ * 集中管理 4/5 幕流程、跨幕倒數、視窗切換自動暫停、配藥核對與結局計分。
+ */
+export function usePharmacyGameController() {
+  const [screen, setScreen] = useState<ScreenState>('MENU');
+  const [mode, setMode] = useState<GameMode>('normal');
+  const [stage, setStage] = useState<StageId>('PROCURE');
+  const [patientIndex, setPatientIndex] = useState<PatientIndex>(1);
+  const [stats, setStats] = useState<CoreStats>({ ...INITIAL_STATS });
+  const [latestDelta, setLatestDelta] = useState<StatDelta | null>(null);
+  const [tray, setTray] = useState<DispensingTray>({});
+  const [flags, setFlags] = useState<GameFlags>({ inspectedInAct4: false });
+  const [endingId, setEndingId] = useState<EndingId | null>(null);
+
+  const [timerActive, setTimerActive] = useState(false);
+  const [isPaused, setIsPaused] = useState(false);
+  const [confirmReturnOpen, setConfirmReturnOpen] = useState(false);
+  const [timerLimitSec, setTimerLimitSec] = useState<number>(
+    DISPENSING_TIME_LIMIT_BY_MODE.normal
+  );
+  const [remainingSec, setRemainingSec] = useState<number>(
+    DISPENSING_TIME_LIMIT_BY_MODE.normal
+  );
+
+  const [almanac, setAlmanac] = useState<UnlockedAlmanac>(loadAlmanac);
+  const [almanacOpen, setAlmanacOpen] = useState(false);
+  const [leaderboard, setLeaderboard] = useState<PharmacyLeaderboardEntry[]>(
+    loadPharmacyLeaderboard
+  );
+  const [latestRunId, setLatestRunId] = useState<string | null>(null);
+  const [latestRunRank, setLatestRunRank] = useState<number | null>(null);
+
+  const deltaCounterRef = useRef(0);
+  const statsRef = useRef(stats);
+  statsRef.current = stats;
+
+  const flagsRef = useRef(flags);
+  flagsRef.current = flags;
+
+  const trayRef = useRef(tray);
+  trayRef.current = tray;
+
+  const hardCarryStatsRef = useRef<CoreStats>({ ...INITIAL_STATS });
+  const hardCarryPlanRef = useRef<NormalOrderPlanId>('balanced');
+
+  const unlockEnding = useCallback((id: EndingId, currentMode: GameMode) => {
+    setAlmanac((prev) => {
+      const next: UnlockedAlmanac = {
+        endings: { ...prev.endings, [id]: true },
+        completedModes: {
+          ...prev.completedModes,
+          [currentMode]:
+            id === 'A' || id === '1B' ? true : prev.completedModes[currentMode],
+        },
+      };
+      saveAlmanac(next);
+      return next;
+    });
+  }, []);
+
+  const triggerEnding = useCallback(
+    (
+      id: EndingId,
+      currentMode: GameMode,
+      extraFlags?: Partial<GameFlags>,
+      finalStatsOverride?: CoreStats
+    ) => {
+      setTimerActive(false);
+      setIsPaused(false);
+      setConfirmReturnOpen(false);
+      const resolvedStats = finalStatsOverride ?? statsRef.current;
+      if (finalStatsOverride) {
+        statsRef.current = finalStatsOverride;
+        setStats(finalStatsOverride);
+      }
+      if (extraFlags) {
+        setFlags((prev) => ({ ...prev, ...extraFlags }));
+      }
+      const endingMeta = ENDINGS[id];
+      const endingTitle =
+        currentMode === 'normal' ? endingMeta.titleNormal : endingMeta.titleHard;
+      const recorded = recordPharmacyRun(currentMode, id, endingTitle, resolvedStats);
+      setLeaderboard(recorded.entries);
+      setLatestRunId(recorded.entryId);
+      setLatestRunRank(recorded.rank);
+      setEndingId(id);
+      setScreen('ENDING');
+      unlockEnding(id, currentMode);
+      window.scrollTo(0, 0);
+    },
+    [unlockEnding]
+  );
+
+  const handleClearLeaderboard = useCallback(() => {
+    clearPharmacyLeaderboard();
+    setLeaderboard([]);
+    setLatestRunId(null);
+    setLatestRunRank(null);
+  }, []);
+
+  // Auto-pause when patient locks tablet, switches tabs, or gets called to the counter
+  useEffect(() => {
+    const handleVisibilityChange = () => {
+      if (document.hidden && screen === 'PLAYING' && timerActive) {
+        setIsPaused(true);
+      }
+    };
+    document.addEventListener('visibilitychange', handleVisibilityChange);
+    return () => document.removeEventListener('visibilitychange', handleVisibilityChange);
+  }, [screen, timerActive]);
+
+  // Escape key closes return-confirm modal or resumes from pause
+  useEffect(() => {
+    if (!confirmReturnOpen && !isPaused) return;
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key !== 'Escape') return;
+      if (confirmReturnOpen) {
+        setConfirmReturnOpen(false);
+      } else if (isPaused) {
+        setIsPaused(false);
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [confirmReturnOpen, isPaused]);
+
+  const timerFrozen = isPaused || confirmReturnOpen;
+
+  // 1-second timer tick across DISPENSE and DELIVER
+  useEffect(() => {
+    if (!timerActive || screen !== 'PLAYING' || timerFrozen) return;
+
+    const intervalId = window.setInterval(() => {
+      setRemainingSec((prev) => {
+        const next = Math.max(0, prev - 1);
+        if (next <= 0) window.clearInterval(intervalId);
+        return next;
+      });
+    }, 1000);
+
+    return () => window.clearInterval(intervalId);
+  }, [timerActive, screen, timerFrozen]);
+
+  // Timeout -> Ending D
+  useEffect(() => {
+    if (!timerActive || screen !== 'PLAYING' || timerFrozen || remainingSec > 0) return;
+
+    const activePatient = PATIENTS_BY_MODE[mode][patientIndex - 1];
+    triggerEnding(
+      'D',
+      mode,
+      {
+        endingReason:
+          mode === 'hard'
+            ? `配藥和確認超過了時間！${activePatient.shortName}失去耐性，丟下一句「下次不來了！」轉身就走。鄰居一旦失去信任，抽屜裡拆封剩下的冷門藥，也不會再有人來領了。`
+            : `配藥和確認超過了時間，${activePatient.shortName}在櫃檯前越等越焦急，最後先離開了，對藥局留下不好的印象。如何兼顧速度和細心，是每位社區藥師每天都要面對的難題。`,
+      },
+      { ...statsRef.current, affection: 0 }
+    );
+  }, [timerActive, screen, timerFrozen, remainingSec, mode, patientIndex, triggerEnding]);
+
+  const applyStatChange = useCallback(
+    (delta: { money?: number; capital?: number; affection?: number }): CoreStats => {
+      deltaCounterRef.current += 1;
+      setLatestDelta({ id: deltaCounterRef.current, ...delta });
+
+      const curr = statsRef.current;
+      const nextStats: CoreStats = {
+        money: Math.max(0, curr.money + (delta.money ?? 0)),
+        capital: Math.max(
+          0,
+          Math.min(MAX_CAPITAL_SCALE, curr.capital + (delta.capital ?? 0))
+        ),
+        affection: Math.max(0, Math.min(100, curr.affection + (delta.affection ?? 0))),
+      };
+      statsRef.current = nextStats;
+      setStats(nextStats);
+      return nextStats;
+    },
+    []
+  );
+
+  const startDispensingForPatient = useCallback(
+    (nextPatient: PatientIndex, targetMode: GameMode) => {
+      const duration = DISPENSING_TIME_LIMIT_BY_MODE[targetMode];
+      setPatientIndex(nextPatient);
+      setTray({});
+      setStage('DISPENSE');
+      setTimerLimitSec(duration);
+      setRemainingSec(duration);
+      setIsPaused(false);
+      setTimerActive(true);
+      window.scrollTo(0, 0);
+    },
+    []
+  );
+
+  const startGame = useCallback(
+    (selectedMode: GameMode, carryFromCurrent = false, standaloneHard = false) => {
+      if (selectedMode === 'hard' && !almanac.completedModes.normal) return;
+
+      let nextInitialStats: CoreStats = { ...INITIAL_STATS };
+      let carriedOrderPlan: NormalOrderPlanId | undefined;
+      if (selectedMode === 'hard') {
+        if (carryFromCurrent) {
+          hardCarryStatsRef.current = { ...statsRef.current };
+          hardCarryPlanRef.current = flagsRef.current.normalOrderPlan ?? 'balanced';
+        } else if (standaloneHard) {
+          hardCarryStatsRef.current = { ...HARD_STANDALONE_STATS };
+          hardCarryPlanRef.current = 'balanced';
+        }
+        nextInitialStats = { ...hardCarryStatsRef.current };
+        carriedOrderPlan = hardCarryPlanRef.current;
+      }
+
+      setMode(selectedMode);
+      setStage('PROCURE');
+      setPatientIndex(1);
+      statsRef.current = nextInitialStats;
+      setStats(nextInitialStats);
+      setLatestDelta(null);
+      setTray({});
+      setFlags({
+        normalOrderPlan: carriedOrderPlan,
+        inspectedInAct4: false,
+      });
+      setEndingId(null);
+      const initialDuration = DISPENSING_TIME_LIMIT_BY_MODE[selectedMode];
+      setTimerActive(false);
+      setIsPaused(false);
+      setConfirmReturnOpen(false);
+      setTimerLimitSec(initialDuration);
+      setRemainingSec(initialDuration);
+      setScreen('PLAYING');
+      window.scrollTo(0, 0);
+    },
+    [almanac.completedModes.normal]
+  );
+
+  const handleReturnMenu = useCallback(() => {
+    setTimerActive(false);
+    setIsPaused(false);
+    setConfirmReturnOpen(false);
+    setScreen('MENU');
+    window.scrollTo(0, 0);
+  }, []);
+
+  useIdleReturn(screen !== 'MENU' && (!timerActive || isPaused), IDLE_RETURN_MS, () => {
+    setAlmanacOpen(false);
+    handleReturnMenu();
+  });
+
+  const handleRequestReturnMenu = useCallback(() => {
+    setConfirmReturnOpen(true);
+  }, []);
+
+  const handleTogglePause = useCallback(() => {
+    setIsPaused((prev) => !prev);
+  }, []);
+
+  const handleSelectNormalPlan = useCallback(
+    (planId: NormalOrderPlanId) => {
+      const plan = NORMAL_PROCUREMENT_PLANS.find((p) => p.id === planId);
+      if (!plan) return;
+
+      const nextStats = applyStatChange({
+        money: -plan.cost,
+        capital: plan.capitalGain,
+      });
+      setFlags((prev) => ({ ...prev, normalOrderPlan: planId }));
+
+      if (nextStats.money <= 0) {
+        triggerEnding(
+          'E',
+          'normal',
+          {
+            normalOrderPlan: planId,
+            endingReason:
+              '開門叫貨時把現金全拿去進藥，收銀機一毛不剩，沒錢周轉只好關門。',
+          },
+          nextStats
+        );
+        return;
+      }
+
+      startDispensingForPatient(1, 'normal');
+    },
+    [applyStatChange, triggerEnding, startDispensingForPatient]
+  );
+
+  const handleCompleteHardIntro = useCallback(() => {
+    setStage('TRAP');
+    window.scrollTo(0, 0);
+  }, []);
+
+  const handleSelectHardOrderOption = useCallback(
+    (choice: 'shipping' | 'bulk' | 'wait') => {
+      setFlags((prev) => ({ ...prev, hardOrderChoice: choice }));
+
+      const deltaByChoice = {
+        bulk: { money: -150, capital: 150 },
+        shipping: { money: -90, capital: 30 },
+        wait: { money: -30, capital: 30, affection: -HARD_WAIT_AFFECTION_PENALTY },
+      } as const;
+
+      const nextStats = applyStatChange(deltaByChoice[choice]);
+
+      if (nextStats.money <= 0) {
+        triggerEnding(
+          'E',
+          'hard',
+          {
+            hardOrderChoice: choice,
+            endingReason:
+              choice === 'bulk'
+                ? '為了省 60 元運費硬湊 150 元免運，加上架上本來就壓了不少藥，一下單現金就歸零，小藥局沒錢周轉只好關門。'
+                : '現金本來就所剩不多，這筆叫貨費用一扣就付不出來，小藥局只好關門。',
+          },
+          nextStats
+        );
+        return;
+      }
+
+      if (nextStats.affection <= 0) {
+        triggerEnding('D', 'hard', { hardOrderChoice: choice }, nextStats);
+        return;
+      }
+
+      startDispensingForPatient(1, 'hard');
+    },
+    [applyStatChange, triggerEnding, startDispensingForPatient]
+  );
+
+  const handleUpdateTray = useCallback((drugId: string, packs: number, loose: number) => {
+    setTray((prev) => ({ ...prev, [drugId]: { packs, loose } }));
+  }, []);
+
+  const handleRemoveFromTray = useCallback((drugId: string) => {
+    setTray((prev) => {
+      const next = { ...prev };
+      delete next[drugId];
+      return next;
+    });
+  }, []);
+
+  const handleFinishDispensing = useCallback(() => {
+    setStage('DELIVER');
+    window.scrollTo(0, 0);
+  }, []);
+
+  const handlePauseTimer = useCallback(() => {
+    setTimerActive(false);
+  }, []);
+
+  const handleAutoFixTray = useCallback(() => {
+    const targetPatient = resolveActivePatient(
+      mode,
+      patientIndex,
+      Boolean(flagsRef.current.hadNormalShortage)
+    );
+    const correctedTray = buildExactTray(DRUG_CATALOG_BY_MODE[mode], targetPatient.items);
+    trayRef.current = correctedTray;
+    setTray(correctedTray);
+    setFlags((prev) => ({ ...prev, inspectedInAct4: true }));
+  }, [mode, patientIndex]);
+
+  const handleDeliverMeds = useCallback(
+    (didDoubleCheck: boolean) => {
+      setTimerActive(false);
+
+      const targetPatient = resolveActivePatient(
+        mode,
+        patientIndex,
+        Boolean(flagsRef.current.hadNormalShortage)
+      );
+      const errors = validateTrayAgainstRx(
+        DRUG_CATALOG_BY_MODE[mode],
+        targetPatient.items,
+        trayRef.current
+      );
+
+      if (errors.length > 0) {
+        triggerEnding('C', mode, {
+          endingReason:
+            mode === 'normal'
+              ? buildNormalEndingCSummary(targetPatient.shortName, targetPatient.pronoun)
+              : undefined,
+          inspectedInAct4: didDoubleCheck || flagsRef.current.inspectedInAct4,
+          dispensingErrors: errors,
+        });
+        return;
+      }
+
+      const dispenseIncome = getDispenseIncomeByPlan(flagsRef.current.normalOrderPlan);
+      applyStatChange({ money: dispenseIncome, capital: -DISPENSE_CAPITAL_COST });
+
+      if (mode === 'hard' && patientIndex === 2 && !didDoubleCheck) {
+        setFlags((prev) => ({ ...prev, patient2ComplainedMissingStrip: true }));
+        setStage('COMPLAINT');
+        window.scrollTo(0, 0);
+        return;
+      }
+
+      setFlags((prev) => ({
+        ...prev,
+        inspectedInAct4: didDoubleCheck || prev.inspectedInAct4,
+      }));
+      setStage('CONSULT');
+      window.scrollTo(0, 0);
+    },
+    [mode, patientIndex, applyStatChange, triggerEnding]
+  );
+
+  const handleAcceptMissingStripComplaint = useCallback(() => {
+    const nextStats = applyStatChange({
+      money: -HARD_MISSING_STRIP_PENALTY_MONEY,
+      affection: -HARD_MISSING_STRIP_PENALTY_AFFECTION,
+    });
+
+    if (nextStats.money <= 0) {
+      triggerEnding(
+        'E',
+        'hard',
+        {
+          patient2ComplainedMissingStrip: true,
+          endingReason:
+            '給藥時沒有當面一起點清排數，陳阿姨回來說少給一排，你百口莫辯，只好自己貼 45 元補發。收銀機現金見底，小藥局沒辦法周轉，只好關門。',
+        },
+        nextStats
+      );
+      return;
+    }
+
+    if (nextStats.affection <= 0) {
+      triggerEnding(
+        'D',
+        'hard',
+        {
+          patient2ComplainedMissingStrip: true,
+          endingReason:
+            '給藥時沒有當面一起點清，陳阿姨氣沖沖跑回來，大聲抱怨少給一排。旁邊等領藥的鄰居全看在眼裡，大家對藥局失去信心，之後都改去別家領藥。',
+        },
+        nextStats
+      );
+      return;
+    }
+
+    setStage('CONSULT');
+    window.scrollTo(0, 0);
+  }, [applyStatChange, triggerEnding]);
+
+  const handleNormalP1Complete = useCallback(
+    (didCounsel: boolean) => {
+      if (!didCounsel) {
+        triggerEnding('B', 'normal');
+        return;
+      }
+      applyStatChange({ affection: 10 });
+
+      const selectedPlan = NORMAL_PROCUREMENT_PLANS.find(
+        (p) => p.id === flagsRef.current.normalOrderPlan
+      );
+
+      if (selectedPlan?.triggersShortage) {
+        setPatientIndex(2);
+        setTimerActive(false);
+        setStage('SHORTAGE');
+        window.scrollTo(0, 0);
+        return;
+      }
+
+      startDispensingForPatient(2, 'normal');
+    },
+    [applyStatChange, triggerEnding, startDispensingForPatient]
+  );
+
+  const handleCompleteShortage = useCallback(() => {
+    applyStatChange({ affection: -5 });
+    const nextFlags: GameFlags = { ...flagsRef.current, hadNormalShortage: true };
+    flagsRef.current = nextFlags;
+    setFlags(nextFlags);
+    startDispensingForPatient(2, 'normal');
+  }, [applyStatChange, startDispensingForPatient]);
+
+  const handleNormalP2Complete = useCallback(
+    (didCounsel: boolean) => {
+      const hadShortage = Boolean(flagsRef.current.hadNormalShortage);
+      const nextStats = didCounsel
+        ? applyStatChange({ affection: NORMAL_P2_COUNSEL_AFFECTION })
+        : statsRef.current;
+
+      const isTightCash = nextStats.money <= LOW_CASH_FLEXIBILITY_THRESHOLD;
+      if (isTightCash) {
+        const totalDiff =
+          nextStats.money +
+          nextStats.capital -
+          (INITIAL_STATS.money + INITIAL_STATS.capital);
+        triggerEnding(
+          '1B',
+          'normal',
+          {
+            endingReason: `你一顆不差地拿對所有藥，也幫林阿姨避開鈣片影響吸收的風險，帳面上比剛開店時多了 +${totalDiff} 元。但早上一次進了太多貨，手頭現金只剩 ${nextStats.money} 元，另有 ${nextStats.capital} 元都變成了架上的藥。接下來如果要臨時叫貨或遇到突發花費，就很難應變了。`,
+          },
+          nextStats
+        );
+        return;
+      }
+
+      if (didCounsel) {
+        triggerEnding(
+          'A',
+          'normal',
+          {
+            endingReason: hadShortage
+              ? '你細心幫林阿姨擋下鈣片影響護甲寧 50 mcg 吸收的風險。早上選了小量備貨，王阿北的「好壓降 160 mg」剛好缺貨，只好先開欠藥單；但你仍零失誤配好「好會降 10 mg（14 顆）」，也仔細確認了他的用藥習慣。阿北笑著向你道謝，約好明天再來補領。'
+              : '好壓降 80／160 mg、護甲寧 50／100 mcg，這些長得很像的藥盒，加上每排 10、14、15 顆不同的包裝，你全部拿對了。你還主動幫林阿姨擋下鈣片影響吸收的風險；王阿北確認沒有併用其他藥物後，也安心地向你道謝。你是讓人放心的社區好藥師！',
+          },
+          nextStats
+        );
+      } else {
+        triggerEnding(
+          'A',
+          'normal',
+          {
+            endingReason: hadShortage
+              ? '你幫林阿姨擋下了鈣片影響吸收的風險。王阿北的「好壓降 160 mg」雖然缺貨、先開了欠藥單，你仍正確地先給了「好會降 10 mg（14 顆）」讓他帶回家吃。'
+              : '你幫林阿姨擋下了鈣片影響吸收的風險，也一顆不差地拿對王阿北的高劑量藥品。雖然最後趕時間沒有多聊幾句，兩位鄰居都順利領到了今天的藥。',
+          },
+          nextStats
+        );
+      }
+    },
+    [applyStatChange, triggerEnding]
+  );
+
+  const handleHardP1QuickSkip = useCallback(() => {
+    triggerEnding('B', 'hard');
+  }, [triggerEnding]);
+
+  const handleHardP1CounselSuccess = useCallback(() => {
+    applyStatChange({ affection: 10 });
+  }, [applyStatChange]);
+
+  const handleHardP1FreebieDecision = useCallback(
+    (choice: 'refuse' | 'patch') => {
+      if (choice === 'refuse') {
+        const nextStats = applyStatChange({
+          affection: -HARD_REFUSE_FREEBIE_AFFECTION_PENALTY,
+        });
+        if (nextStats.affection <= 0) {
+          triggerEnding(
+            'D',
+            'hard',
+            {
+              endingReason:
+                '前面等太久的怨氣，加上照規定不能送贈品，阿北冷冷丟下一句「下次去隔壁領啦！」轉身就走。抽屜裡特地幫他叫貨、剪剩的 2 顆「猛壓降 5/80」，就這樣成了沒人會來領的呆藥。',
+            },
+            nextStats
+          );
+          return;
+        }
+        startDispensingForPatient(2, 'hard');
+        return;
+      }
+
+      const nextStats = applyStatChange({ money: -20, affection: 10 });
+      if (nextStats.money <= 0) {
+        triggerEnding(
+          'E',
+          'hard',
+          {
+            endingReason:
+              '為了留住客人，你自己貼錢送出 20 元痠痛貼布，收銀機現金就此歸零。撐不到下一位客人和今日的房租電費，只好關門。',
+          },
+          nextStats
+        );
+        return;
+      }
+
+      startDispensingForPatient(2, 'hard');
+    },
+    [applyStatChange, triggerEnding, startDispensingForPatient]
+  );
+
+  const handleHardP2Complete = useCallback(
+    (didCounsel: boolean) => {
+      const nextStats = applyStatChange({ money: -HARD_FIXED_COST });
+
+      const frozenOnShelves =
+        flagsRef.current.hardOrderChoice === 'bulk' &&
+        nextStats.money <= HARD_BULK_CASH_FLOOR;
+      if (nextStats.money <= 0 || frozenOnShelves) {
+        triggerEnding(
+          'E',
+          'hard',
+          {
+            endingReason: flagsRef.current.patient2ComplainedMissingStrip
+              ? `給藥時沒當面點清，被迫貼錢補發一排（-45 元）。打烊再扣掉今日房租與電費 ${HARD_FIXED_COST} 元，現金見底，小藥局只好關門。`
+              : flagsRef.current.hardOrderChoice === 'bulk'
+                ? `為了省 60 元運費硬湊 150 元免運，太多現金卡在賣不掉的冷門商品裡。打烊扣掉今日房租與電費 ${HARD_FIXED_COST} 元後，手頭只剩 ${nextStats.money} 元，沒錢再叫常備藥，只好關門。`
+                : `打烊扣掉今日房租與電費 ${HARD_FIXED_COST} 元後，現金徹底見底。太多錢都壓在藥架上，小藥局周轉不過來，只好關門。`,
+          },
+          nextStats
+        );
+        return;
+      }
+
+      if (nextStats.affection <= 0) {
+        triggerEnding('D', 'hard', undefined, nextStats);
+        return;
+      }
+
+      const isTightCash = nextStats.money <= LOW_CASH_FLEXIBILITY_THRESHOLD;
+      if (isTightCash) {
+        const totalDiff =
+          nextStats.money +
+          nextStats.capital -
+          (INITIAL_STATS.money + INITIAL_STATS.capital);
+        const profitPrefix =
+          totalDiff > 0
+            ? `你一顆不差地撐過了這一天，算上架上的藥，甚至比剛開店時多了 +${totalDiff} 元。`
+            : '你一顆不差地拿對所有藥，也咬牙付清了今天的房租與電費。';
+
+        triggerEnding(
+          '1B',
+          'hard',
+          {
+            endingReason: `${profitPrefix}但手頭現金只剩 ${nextStats.money} 元，另有 ${nextStats.capital} 元壓在藥架上。明天只要再遇到臨時叫貨、運費或突發花費，小藥局就很難應變了。`,
+          },
+          nextStats
+        );
+        return;
+      }
+
+      const endingSummary = didCounsel
+        ? flagsRef.current.patient2ComplainedMissingStrip
+          ? `沒當面點清，被陳阿姨要求補發一排（-45 元）；好心提醒吃藥，還被嫌囉嗦「上面不是都有寫」。但你仍咬牙付完今日房租與電費 ${HARD_FIXED_COST} 元，在現實壓力裡守住用藥安全，撐過了今天。`
+          : `你幫阿北抓出鈣片會影響護甲寧 100 mcg 的吸收，也當面和陳阿姨點清藥品，避開少給一排的誤會。就算熱心提醒只換來一句「上面不是都有寫」，你仍穩穩付完今日房租與電費 ${HARD_FIXED_COST} 元，在現實夾縫中守住了社區藥師的專業！`
+        : `你一顆不差地拿對兩位客人的藥，擋下阿北的鈣片風險，也順利付完今日房租與電費 ${HARD_FIXED_COST} 元，撐過了疲憊卻踏實的一天。`;
+
+      triggerEnding('A', 'hard', { endingReason: endingSummary }, nextStats);
+    },
+    [applyStatChange, triggerEnding]
+  );
+
+  const handleResetAlmanac = useCallback(() => {
+    setAlmanac(DEFAULT_ALMANAC);
+    saveAlmanac(DEFAULT_ALMANAC);
+  }, []);
+
+  const currentDrugs = useMemo(() => DRUG_CATALOG_BY_MODE[mode], [mode]);
+  const activePatient = useMemo(
+    () => resolveActivePatient(mode, patientIndex, Boolean(flags.hadNormalShortage)),
+    [mode, patientIndex, flags.hadNormalShortage]
+  );
+  const stageMeta = resolveStageMeta(mode, stage, patientIndex, activePatient);
+  const activeOutOfStockDrugIds = useMemo(
+    () =>
+      mode === 'normal' && patientIndex === 2 && flags.hadNormalShortage
+        ? [NORMAL_SHORTAGE_DRUG_ID]
+        : undefined,
+    [mode, patientIndex, flags.hadNormalShortage]
+  );
+
+  return {
+    screen,
+    mode,
+    stage,
+    patientIndex,
+    stats,
+    latestDelta,
+    tray,
+    flags,
+    endingId,
+    timerActive,
+    isPaused,
+    timerFrozen,
+    confirmReturnOpen,
+    timerLimitSec,
+    remainingSec,
+    almanac,
+    almanacOpen,
+    leaderboard,
+    latestRunId,
+    latestRunRank,
+    currentDrugs,
+    activePatient,
+    stageMeta,
+    totalActs: mode === 'normal' ? 4 : 5,
+    showPatientCount: stage !== 'PROCURE' && stage !== 'TRAP',
+    currentDispenseIncome: getDispenseIncomeByPlan(flags.normalOrderPlan),
+    activeShortageNote:
+      mode === 'normal' && patientIndex === 2 && flags.hadNormalShortage
+        ? '好壓降 160 mg 已開欠藥單（明天補領），本次只需先拿好會降 10 mg（14 顆）'
+        : undefined,
+    activeOutOfStockDrugIds,
+    themeAttr: screen !== 'MENU' && mode === 'hard' ? 'hard' : 'normal',
+    setIsPaused,
+    setConfirmReturnOpen,
+    setAlmanacOpen,
+    startGame,
+    handleReturnMenu,
+    handleRequestReturnMenu,
+    handleTogglePause,
+    handleClearLeaderboard,
+    handleSelectNormalPlan,
+    handleCompleteHardIntro,
+    handleSelectHardOrderOption,
+    handleUpdateTray,
+    handleRemoveFromTray,
+    handleFinishDispensing,
+    handlePauseTimer,
+    handleAutoFixTray,
+    handleDeliverMeds,
+    handleAcceptMissingStripComplaint,
+    handleNormalP1Complete,
+    handleCompleteShortage,
+    handleNormalP2Complete,
+    handleHardP1QuickSkip,
+    handleHardP1CounselSuccess,
+    handleHardP1FreebieDecision,
+    handleHardP2Complete,
+    handleResetAlmanac,
+  };
+}
