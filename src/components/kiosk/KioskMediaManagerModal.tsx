@@ -28,6 +28,61 @@ interface KioskMediaManagerModalProps {
 
 const DURATION_OPTIONS = [15, 30, 45, 60, 75, 90, 120, 180] as const;
 
+const BUILTIN_GROUP_META = [
+  {
+    key: 'welcome',
+    heading: '高頻迎賓提醒',
+    note: '每播 2 組衛教自動輪流穿插 1 張，領藥候診幾乎必看',
+    activeBadge: '高頻插播',
+  },
+  {
+    key: 'pharmacy',
+    heading: '藥學常駐輪播',
+    note: '每輪固定播放，讓民眾多數時間聚焦藥品與門診衛教',
+    activeBadge: '輪播中',
+  },
+  {
+    key: 'first-aid',
+    heading: '急救專題輪播庫',
+    note: '每輪自動輪流穿插 1 則上看板，並全數列於候藥「急救專題」區',
+    activeBadge: '納入輪替',
+  },
+] as const;
+
+interface SettingToggleButtonProps {
+  label: string;
+  active: boolean;
+  activeLabel: string;
+  inactiveLabel: string;
+  onToggle: () => void;
+}
+
+function SettingToggleButton({
+  label,
+  active,
+  activeLabel,
+  inactiveLabel,
+  onToggle,
+}: SettingToggleButtonProps) {
+  return (
+    <button
+      type="button"
+      aria-pressed={active}
+      onClick={onToggle}
+      className={`min-h-[48px] px-3.5 py-2.5 rounded-lg border text-left flex items-center justify-between gap-2 transition-colors cursor-pointer ${
+        active
+          ? 'bg-[#EDF5F1] border-[#14533C]/45 text-[#14533C]'
+          : 'bg-[#FAF9F6] border-[#E6E4DE] text-[#525C58]'
+      }`}
+    >
+      <span className="text-xs sm:text-sm font-semibold">{label}</span>
+      <span className="text-xs font-mono font-semibold">
+        {active ? activeLabel : inactiveLabel}
+      </span>
+    </button>
+  );
+}
+
 export function KioskMediaManagerModal({
   isOpen,
   onClose,
@@ -147,83 +202,46 @@ export function KioskMediaManagerModal({
               輪播播放設定
             </h3>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              <button
-                type="button"
-                aria-pressed={settings.autoPlay}
-                onClick={() => onUpdateSettings({ autoPlay: !settings.autoPlay })}
-                className={`min-h-[48px] px-3.5 py-2.5 rounded-lg border text-left flex items-center justify-between gap-2 transition-colors cursor-pointer ${
-                  settings.autoPlay
-                    ? 'bg-[#EDF5F1] border-[#14533C]/45 text-[#14533C]'
-                    : 'bg-[#FAF9F6] border-[#E6E4DE] text-[#525C58]'
-                }`}
-              >
-                <span className="text-xs sm:text-sm font-semibold">自動輪播</span>
-                <span className="text-xs font-mono font-semibold">
-                  {settings.autoPlay ? '開啟' : '暫停'}
-                </span>
-              </button>
-
-              <button
-                type="button"
-                aria-pressed={settings.autoFullPageOnIdle}
-                onClick={() =>
+              <SettingToggleButton
+                label="自動輪播"
+                active={settings.autoPlay}
+                activeLabel="開啟"
+                inactiveLabel="暫停"
+                onToggle={() => onUpdateSettings({ autoPlay: !settings.autoPlay })}
+              />
+              <SettingToggleButton
+                label="閒置 45 秒自動全螢幕"
+                active={settings.autoFullPageOnIdle}
+                activeLabel="開啟"
+                inactiveLabel="關閉"
+                onToggle={() =>
                   onUpdateSettings({
                     autoFullPageOnIdle: !settings.autoFullPageOnIdle,
                   })
                 }
-                className={`min-h-[48px] px-3.5 py-2.5 rounded-lg border text-left flex items-center justify-between gap-2 transition-colors cursor-pointer ${
-                  settings.autoFullPageOnIdle
-                    ? 'bg-[#EDF5F1] border-[#14533C]/45 text-[#14533C]'
-                    : 'bg-[#FAF9F6] border-[#E6E4DE] text-[#525C58]'
-                }`}
-              >
-                <span className="text-xs sm:text-sm font-semibold">
-                  閒置 45 秒自動全螢幕
-                </span>
-                <span className="text-xs font-mono font-semibold">
-                  {settings.autoFullPageOnIdle ? '開啟' : '關閉'}
-                </span>
-              </button>
-
-              <button
-                type="button"
-                aria-pressed={settings.shuffleSlides}
-                onClick={() =>
+              />
+              <SettingToggleButton
+                label="隨機輪播圖卡"
+                active={settings.shuffleSlides}
+                activeLabel="開啟"
+                inactiveLabel="順序"
+                onToggle={() =>
                   onUpdateSettings({
                     shuffleSlides: !settings.shuffleSlides,
                   })
                 }
-                className={`min-h-[48px] px-3.5 py-2.5 rounded-lg border text-left flex items-center justify-between gap-2 transition-colors cursor-pointer ${
-                  settings.shuffleSlides
-                    ? 'bg-[#EDF5F1] border-[#14533C]/45 text-[#14533C]'
-                    : 'bg-[#FAF9F6] border-[#E6E4DE] text-[#525C58]'
-                }`}
-              >
-                <span className="text-xs sm:text-sm font-semibold">隨機輪播圖卡</span>
-                <span className="text-xs font-mono font-semibold">
-                  {settings.shuffleSlides ? '開啟' : '順序'}
-                </span>
-              </button>
-
-              <button
-                type="button"
-                aria-pressed={settings.showBuiltinSlides}
-                onClick={() =>
+              />
+              <SettingToggleButton
+                label="內建門診圖卡"
+                active={settings.showBuiltinSlides}
+                activeLabel="顯示"
+                inactiveLabel="僅播自訂"
+                onToggle={() =>
                   onUpdateSettings({
                     showBuiltinSlides: !settings.showBuiltinSlides,
                   })
                 }
-                className={`min-h-[48px] px-3.5 py-2.5 rounded-lg border text-left flex items-center justify-between gap-2 transition-colors cursor-pointer ${
-                  settings.showBuiltinSlides
-                    ? 'bg-[#EDF5F1] border-[#14533C]/45 text-[#14533C]'
-                    : 'bg-[#FAF9F6] border-[#E6E4DE] text-[#525C58]'
-                }`}
-              >
-                <span className="text-xs sm:text-sm font-semibold">內建門診圖卡</span>
-                <span className="text-xs font-mono font-semibold">
-                  {settings.showBuiltinSlides ? '顯示' : '僅播自訂'}
-                </span>
-              </button>
+              />
 
               <label className="min-h-[48px] px-3.5 py-2 rounded-lg border border-[#E6E4DE] bg-[#FAF9F6] flex items-center justify-between gap-2">
                 <span className="text-xs sm:text-sm font-semibold text-[#161B19] whitespace-nowrap">
@@ -320,94 +338,70 @@ export function KioskMediaManagerModal({
               )}
             </div>
 
-            {(
-              [
-                {
-                  key: 'welcome',
-                  heading: '高頻迎賓提醒',
-                  note: '每播 2 組衛教自動輪流穿插 1 張，領藥候診幾乎必看',
-                  items: builtinSlides.filter((s) => s.topicGroup === 'welcome'),
-                },
-                {
-                  key: 'pharmacy',
-                  heading: '藥學常駐輪播',
-                  note: '每輪固定播放，讓民眾多數時間聚焦藥品與門診衛教',
-                  items: builtinSlides.filter((s) => s.topicGroup === 'pharmacy'),
-                },
-                {
-                  key: 'first-aid',
-                  heading: '急救專題輪播庫',
-                  note: '每輪自動輪流穿插 1 則上看板，並全數列於候藥「急救專題」區',
-                  items: builtinSlides.filter((s) => s.topicGroup === 'first-aid'),
-                },
-              ] as const
-            ).map((group) => (
-              <div key={group.key} className="space-y-2">
-                <div className="flex flex-wrap items-baseline justify-between gap-1">
-                  <p className="text-xs sm:text-sm font-semibold text-[#14533C]">
-                    {group.heading}（{group.items.length}）
-                  </p>
-                  <p className="text-xs text-[#707A75]">{group.note}</p>
-                </div>
+            {BUILTIN_GROUP_META.map((group) => {
+              const items = builtinSlides.filter((s) => s.topicGroup === group.key);
+              return (
+                <div key={group.key} className="space-y-2">
+                  <div className="flex flex-wrap items-baseline justify-between gap-1">
+                    <p className="text-xs sm:text-sm font-semibold text-[#14533C]">
+                      {group.heading}（{items.length}）
+                    </p>
+                    <p className="text-xs text-[#707A75]">{group.note}</p>
+                  </div>
 
-                <div className="divide-y divide-[#E6E4DE] bg-white border border-[#E6E4DE] rounded-xl overflow-hidden">
-                  {group.items.map((slide) => {
-                    const isIndividuallyHidden = settings.hiddenBuiltinIds.includes(
-                      slide.id
-                    );
-                    const isCurrentSpotlight =
-                      group.key === 'first-aid' &&
-                      slide.id === activeFirstAidSlideId &&
-                      settings.showBuiltinSlides &&
-                      !isIndividuallyHidden;
-                    return (
-                      <div
-                        key={slide.id}
-                        className="px-4 py-3 flex items-center justify-between gap-3"
-                      >
-                        <div className="min-w-0">
-                          <p className="text-sm font-semibold text-[#161B19] truncate">
-                            {slide.title}
-                          </p>
-                          <p className="text-xs text-[#525C58] truncate">
-                            {slide.categoryLabel} · {slide.durationSec} 秒
-                            {isCurrentSpotlight ? ' · 本輪輪播中' : ''}
-                          </p>
-                        </div>
-                        <button
-                          type="button"
-                          disabled={!settings.showBuiltinSlides}
-                          onClick={() => onToggleBuiltinSlide(slide.id)}
-                          className={`min-h-[40px] inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-lg border transition-colors whitespace-nowrap shrink-0 cursor-pointer disabled:opacity-40 ${
-                            !isIndividuallyHidden && settings.showBuiltinSlides
-                              ? 'bg-[#EDF5F1] border-[#14533C]/40 text-[#14533C]'
-                              : 'bg-[#FAF9F6] border-[#E6E4DE] text-[#525C58]'
-                          }`}
+                  <div className="divide-y divide-[#E6E4DE] bg-white border border-[#E6E4DE] rounded-xl overflow-hidden">
+                    {items.map((slide) => {
+                      const isIndividuallyHidden = settings.hiddenBuiltinIds.includes(
+                        slide.id
+                      );
+                      const isCurrentSpotlight =
+                        group.key === 'first-aid' &&
+                        slide.id === activeFirstAidSlideId &&
+                        settings.showBuiltinSlides &&
+                        !isIndividuallyHidden;
+                      return (
+                        <div
+                          key={slide.id}
+                          className="px-4 py-3 flex items-center justify-between gap-3"
                         >
-                          {!isIndividuallyHidden ? (
-                            <>
-                              <Eye className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
-                              <span>
-                                {group.key === 'first-aid'
-                                  ? '納入輪替'
-                                  : group.key === 'welcome'
-                                    ? '高頻插播'
-                                    : '輪播中'}
-                              </span>
-                            </>
-                          ) : (
-                            <>
-                              <EyeOff className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
-                              <span>已隱藏</span>
-                            </>
-                          )}
-                        </button>
-                      </div>
-                    );
-                  })}
+                          <div className="min-w-0">
+                            <p className="text-sm font-semibold text-[#161B19] truncate">
+                              {slide.title}
+                            </p>
+                            <p className="text-xs text-[#525C58] truncate">
+                              {slide.categoryLabel} · {slide.durationSec} 秒
+                              {isCurrentSpotlight ? ' · 本輪輪播中' : ''}
+                            </p>
+                          </div>
+                          <button
+                            type="button"
+                            disabled={!settings.showBuiltinSlides}
+                            onClick={() => onToggleBuiltinSlide(slide.id)}
+                            className={`min-h-[40px] inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-lg border transition-colors whitespace-nowrap shrink-0 cursor-pointer disabled:opacity-40 ${
+                              !isIndividuallyHidden && settings.showBuiltinSlides
+                                ? 'bg-[#EDF5F1] border-[#14533C]/40 text-[#14533C]'
+                                : 'bg-[#FAF9F6] border-[#E6E4DE] text-[#525C58]'
+                            }`}
+                          >
+                            {!isIndividuallyHidden ? (
+                              <>
+                                <Eye className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                                <span>{group.activeBadge}</span>
+                              </>
+                            ) : (
+                              <>
+                                <EyeOff className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                                <span>已隱藏</span>
+                              </>
+                            )}
+                          </button>
+                        </div>
+                      );
+                    })}
+                  </div>
                 </div>
-              </div>
-            ))}
+              );
+            })}
           </section>
         </div>
 

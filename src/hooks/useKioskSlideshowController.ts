@@ -74,7 +74,16 @@ export function useKioskSlideshowController({
 
   useEffect(() => {
     setIsQuizAnswered(false);
-  }, [currentSlide?.id]);
+  }, [currentSlide?.id, currentIndex, progressCycleKey]);
+
+  // Preload upcoming image slide so counter tablet transitions stay flicker-free
+  useEffect(() => {
+    if (slides.length <= 1) return;
+    const nextSlide = slides[(currentIndex + 1) % slides.length];
+    if (nextSlide?.kind !== 'image' || !nextSlide.mediaSrc) return;
+    const img = new Image();
+    img.src = nextSlide.mediaSrc;
+  }, [slides, currentIndex]);
 
   const clearControlsTimer = useCallback(() => {
     if (controlsTimerRef.current !== null) {
