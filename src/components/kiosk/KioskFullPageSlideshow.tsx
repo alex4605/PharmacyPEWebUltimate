@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 import { createPortal } from 'react-dom';
-import { ChevronLeft, ChevronRight, EyeOff, Minimize2 } from 'lucide-react';
+import { ChevronLeft, ChevronRight, EyeOff, Minimize2, Pause, Play } from 'lucide-react';
 import type {
   KioskSlideActionTarget,
   ResolvedKioskSlide,
@@ -102,6 +102,23 @@ export function KioskFullPageSlideshow({
         {progressFill}
       </div>
 
+      {/* Quiet Top-Left Resume Button when Paused & Controls Auto-Hidden */}
+      {!showControls && !isPlaying && slides.length > 1 && (
+        <button
+          type="button"
+          onClick={(e) => {
+            e.stopPropagation();
+            onTogglePlay();
+          }}
+          aria-pressed
+          aria-label="幻燈片已暫停，點擊繼續自動輪播"
+          className="absolute left-4 top-4 z-20 min-h-[44px] inline-flex items-center gap-1.5 px-3.5 py-2 text-xs sm:text-sm font-semibold bg-[#14533C]/92 hover:bg-[#0F3F2D] text-white border border-white/25 rounded-lg backdrop-blur-xs shadow-lg transition-colors whitespace-nowrap cursor-pointer"
+        >
+          <Play className="w-4 h-4 text-[#4ADE80] shrink-0" aria-hidden="true" />
+          <span>已暫停 · 點此繼續</span>
+        </button>
+      )}
+
       {/* Brief Auto-Disappearing Entry Hint */}
       {showHint && !showControls && (
         <div
@@ -119,14 +136,46 @@ export function KioskFullPageSlideshow({
             onClick={onScheduleControlsAutoHide}
             className="absolute inset-x-0 top-0 z-20 px-4 sm:px-6 pt-3.5 pb-8 bg-gradient-to-b from-[#0B0F0E]/92 via-[#0B0F0E]/65 to-transparent text-white flex items-center justify-between gap-3"
           >
-            <div className="min-w-0">
-              <p className="text-xs text-white/75 truncate">
-                {currentSlide.categoryLabel} · {formattedIndex} / {formattedTotal}
-                {isCurrentVideo ? ' · 播畢自動切換' : ''}
-              </p>
-              <h2 className="font-serif text-base sm:text-xl font-semibold truncate">
-                {currentSlide.title}
-              </h2>
+            <div className="min-w-0 flex items-center gap-2.5 sm:gap-3">
+              {slides.length > 1 && (
+                <button
+                  type="button"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    onTogglePlay();
+                    onScheduleControlsAutoHide();
+                  }}
+                  aria-pressed={!isPlaying}
+                  aria-label={isPlaying ? '暫停自動輪播' : '已暫停，點擊繼續輪播'}
+                  className={`min-h-[44px] inline-flex items-center gap-1.5 px-3 py-2 text-xs sm:text-sm font-semibold rounded-lg border backdrop-blur-xs transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                    isPlaying
+                      ? 'bg-white/15 hover:bg-white/25 text-white border-white/20'
+                      : 'bg-[#14533C] hover:bg-[#1B6B4E] text-white border-[#4ADE80]/45'
+                  }`}
+                >
+                  {isPlaying ? (
+                    <>
+                      <Pause className="w-4 h-4 text-[#4ADE80] shrink-0" aria-hidden="true" />
+                      <span>暫停</span>
+                    </>
+                  ) : (
+                    <>
+                      <Play className="w-4 h-4 text-[#4ADE80] shrink-0" aria-hidden="true" />
+                      <span>繼續輪播</span>
+                    </>
+                  )}
+                </button>
+              )}
+
+              <div className="min-w-0">
+                <p className="text-xs text-white/75 truncate">
+                  {currentSlide.categoryLabel} · {formattedIndex} / {formattedTotal}
+                  {isCurrentVideo ? ' · 播畢自動切換' : ''}
+                </p>
+                <h2 className="font-serif text-base sm:text-xl font-semibold truncate">
+                  {currentSlide.title}
+                </h2>
+              </div>
             </div>
 
             <div className="flex items-center gap-2 shrink-0">
@@ -193,14 +242,12 @@ export function KioskFullPageSlideshow({
               currentSlide={currentSlide}
               currentIndex={currentIndex}
               isFullPage
-              isPlaying={isPlaying}
               isShuffled={isShuffled}
               isMuted={isMuted}
               hasMediaError={hasMediaError}
               onPrev={onPrev}
               onNext={onNext}
               onSelectIndex={onSelectIndex}
-              onTogglePlay={onTogglePlay}
               onToggleShuffle={onToggleShuffle}
               onToggleMute={onToggleMute}
               onEnterFullPage={onEnterFullPage}

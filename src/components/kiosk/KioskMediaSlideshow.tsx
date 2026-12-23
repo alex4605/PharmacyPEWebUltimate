@@ -5,6 +5,8 @@ import {
   Film,
   FolderPlus,
   Image as ImageIcon,
+  Pause,
+  Play,
 } from 'lucide-react';
 import type {
   KioskSlideActionTarget,
@@ -183,7 +185,7 @@ export function KioskMediaSlideshow({
     if (!isEffectivelyPaused && !isCurrentVideo) {
       return (
         <div
-          key={`${currentSlide.id}-${progressCycleKey}-${isQuizAnswered ? 'answered' : 'open'}`}
+          key={`${currentSlide.id}-${currentIndex}-${progressCycleKey}-${isQuizAnswered ? 'answered' : 'open'}`}
           className={`h-full origin-left animate-slide-progress ${
             fullPageMode ? 'bg-[#4ADE80]/80' : 'bg-[#14533C]'
           }`}
@@ -231,6 +233,33 @@ export function KioskMediaSlideshow({
 
           {slides.length > 1 && (
             <>
+              <button
+                type="button"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  togglePlay();
+                }}
+                aria-pressed={!isPlaying}
+                aria-label={isPlaying ? '暫停自動輪播' : '已暫停，點擊繼續輪播'}
+                className={`absolute left-3 top-3 z-20 min-h-[40px] inline-flex items-center gap-1.5 px-3 py-1.5 text-xs sm:text-sm font-semibold rounded-lg border backdrop-blur-xs shadow-sm transition-colors whitespace-nowrap cursor-pointer ${
+                  isPlaying
+                    ? 'bg-[#161B19]/70 hover:bg-[#161B19]/88 text-white border-white/15'
+                    : 'bg-[#14533C] hover:bg-[#0F3F2D] text-white border-white/25'
+                }`}
+              >
+                {isPlaying ? (
+                  <>
+                    <Pause className="w-3.5 h-3.5 text-[#4ADE80] shrink-0" aria-hidden="true" />
+                    <span>暫停</span>
+                  </>
+                ) : (
+                  <>
+                    <Play className="w-3.5 h-3.5 text-[#4ADE80] shrink-0" aria-hidden="true" />
+                    <span>已暫停 · 繼續</span>
+                  </>
+                )}
+              </button>
+
               <button
                 type="button"
                 onClick={goPrev}
@@ -284,14 +313,12 @@ export function KioskMediaSlideshow({
           currentSlide={currentSlide}
           currentIndex={currentIndex}
           isFullPage={false}
-          isPlaying={isPlaying}
           isShuffled={settings.shuffleSlides}
           isMuted={isMuted}
           hasMediaError={hasMediaError}
           onPrev={goPrev}
           onNext={goNext}
           onSelectIndex={goToIndex}
-          onTogglePlay={togglePlay}
           onToggleShuffle={() => {
             onToggleShuffle();
             goToIndex(0);

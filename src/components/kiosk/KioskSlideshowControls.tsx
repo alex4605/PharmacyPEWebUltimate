@@ -5,8 +5,6 @@ import {
   FolderPlus,
   Maximize2,
   Minimize2,
-  Pause,
-  Play,
   Shuffle,
   Volume2,
   VolumeX,
@@ -22,14 +20,12 @@ interface KioskSlideshowControlsProps {
   currentSlide: ResolvedKioskSlide;
   currentIndex: number;
   isFullPage: boolean;
-  isPlaying: boolean;
   isShuffled: boolean;
   isMuted: boolean;
   hasMediaError: boolean;
   onPrev: () => void;
   onNext: () => void;
   onSelectIndex: (index: number) => void;
-  onTogglePlay: () => void;
   onToggleShuffle: () => void;
   onToggleMute: () => void;
   onEnterFullPage: () => void;
@@ -46,14 +42,12 @@ export function KioskSlideshowControls({
   currentSlide,
   currentIndex,
   isFullPage,
-  isPlaying,
   isShuffled,
   isMuted,
   hasMediaError,
   onPrev,
   onNext,
   onSelectIndex,
-  onTogglePlay,
   onToggleShuffle,
   onToggleMute,
   onEnterFullPage,
@@ -86,38 +80,6 @@ export function KioskSlideshowControls({
               }`}
             >
               <ChevronLeft className="w-4 h-4" aria-hidden="true" />
-            </button>
-            <button
-              type="button"
-              onClick={onTogglePlay}
-              aria-pressed={!isPlaying}
-              className={`min-h-[44px] inline-flex items-center gap-1.5 px-3 py-2 text-xs sm:text-sm font-medium rounded-lg border transition-colors whitespace-nowrap cursor-pointer ${
-                isFullPage
-                  ? 'border-white/20 text-white hover:bg-white/15'
-                  : 'border-[#E6E4DE] text-[#161B19] hover:border-[#14533C]'
-              }`}
-            >
-              {isPlaying ? (
-                <>
-                  <Pause
-                    className={`w-3.5 h-3.5 shrink-0 ${
-                      isFullPage ? 'text-[#4ADE80]' : 'text-[#14533C]'
-                    }`}
-                    aria-hidden="true"
-                  />
-                  <span>輪播中</span>
-                </>
-              ) : (
-                <>
-                  <Play
-                    className={`w-3.5 h-3.5 shrink-0 ${
-                      isFullPage ? 'text-[#4ADE80]' : 'text-[#14533C]'
-                    }`}
-                    aria-hidden="true"
-                  />
-                  <span>已暫停</span>
-                </>
-              )}
             </button>
             <button
               type="button"
@@ -181,7 +143,7 @@ export function KioskSlideshowControls({
               const isActive = idx === currentIndex;
               return (
                 <button
-                  key={slide.id}
+                  key={`${slide.id}-${idx}`}
                   type="button"
                   role="tab"
                   aria-selected={isActive}

@@ -323,10 +323,16 @@ export function KioskMediaManagerModal({
             {(
               [
                 {
+                  key: 'welcome',
+                  heading: '高頻迎賓提醒',
+                  note: '每播 2 組衛教自動輪流穿插 1 張，領藥候診幾乎必看',
+                  items: builtinSlides.filter((s) => s.topicGroup === 'welcome'),
+                },
+                {
                   key: 'pharmacy',
                   heading: '藥學常駐輪播',
                   note: '每輪固定播放，讓民眾多數時間聚焦藥品與門診衛教',
-                  items: builtinSlides.filter((s) => s.topicGroup !== 'first-aid'),
+                  items: builtinSlides.filter((s) => s.topicGroup === 'pharmacy'),
                 },
                 {
                   key: 'first-aid',
@@ -381,7 +387,13 @@ export function KioskMediaManagerModal({
                           {!isIndividuallyHidden ? (
                             <>
                               <Eye className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
-                              <span>{group.key === 'first-aid' ? '納入輪替' : '輪播中'}</span>
+                              <span>
+                                {group.key === 'first-aid'
+                                  ? '納入輪替'
+                                  : group.key === 'welcome'
+                                    ? '高頻插播'
+                                    : '輪播中'}
+                              </span>
                             </>
                           ) : (
                             <>

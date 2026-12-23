@@ -4,7 +4,7 @@ export type KioskSlideKind = 'image' | 'video' | 'builtin-card';
 
 export type KioskSlideFit = 'contain' | 'cover';
 
-export type KioskTopicGroup = 'pharmacy' | 'first-aid';
+export type KioskTopicGroup = 'welcome' | 'pharmacy' | 'first-aid';
 
 export type KioskSlideActionTarget =
   | { type: 'endocrinology'; tab: EndocrinologyTabId }

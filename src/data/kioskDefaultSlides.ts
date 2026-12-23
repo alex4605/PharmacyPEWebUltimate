@@ -3,25 +3,42 @@ import { publicPath } from '../utils/publicPath';
 
 /**
  * 候藥輪播排程策略：
- * 1. 藥學主題（topicGroup: 'pharmacy'）常駐輪播，讓民眾超過八成時間聚焦藥品與門診衛教。
- * 2. 急救專題（topicGroup: 'first-aid'）另設專區供隨時點閱，並於每輪看板結尾輪流穿插 1 則。
+ * 1. 迎賓提醒（topicGroup: 'welcome'）高頻輪流插播（每 2 組衛教自動穿插 1 張），讓客人走近領藥幾乎必看到。
+ * 2. 藥學主題（topicGroup: 'pharmacy'）常駐輪播，讓民眾多數時間聚焦藥品與門診衛教。
+ * 3. 急救專題（topicGroup: 'first-aid'）另設專區供隨時點閱，並於每輪看板輪流穿插 1 則。
  */
 export const BUILTIN_KIOSK_SLIDES: readonly BuiltinSlideDefinition[] = [
-  /* ============ 藥學常駐輪播主題 ============ */
+  /* ============ 高頻迎賓提醒（每 2 組衛教自動輪流穿插 1 張） ============ */
   {
     id: 'builtin-refill-three-things',
     title: '回來拿藥嗎？三件事領藥時一起告訴我們',
     subtitle: '最近有無吃起來不方便或不舒服的藥、新發生的健康困擾，或服藥上的疑問，領藥時歡迎告訴藥師',
-    categoryLabel: '櫃檯領藥提醒',
-    topicGroup: 'pharmacy',
+    categoryLabel: '櫃檯迎賓提醒',
+    topicGroup: 'welcome',
     kind: 'image',
     mediaSrc: publicPath('assets/aistudio/__________3cf19c65.webp'),
     mediaAlt: '回來拿藥嗎？三件事領藥時一起告訴我們插畫圖解：1. 最近有沒有吃起來不方便或不舒服的藥 2. 最近有沒有新發生的健康困擾 3. 最近有沒有服藥上的疑問',
     fit: 'contain',
-    durationSec: 60,
+    durationSec: 55,
     actionLabel: '看用藥安全重點',
     actionTarget: { type: 'safety' },
   },
+  {
+    id: 'builtin-first-visit-three-things',
+    title: '買指示藥品或第一次拿藥？主動詢問藥師三件事',
+    subtitle: '過敏或不舒服經驗、目前合併使用的藥品或保健品，以及上班開車懷孕高血壓等近期安排，歡迎主動告訴藥師',
+    categoryLabel: '櫃檯迎賓提醒',
+    topicGroup: 'welcome',
+    kind: 'image',
+    mediaSrc: publicPath('assets/aistudio/_______________70297811.webp'),
+    mediaAlt: '買指示藥品或第一次拿藥嗎？為了您的用藥安全邀請您主動詢問藥師三件事插畫圖解：1. 曾對什麼成分過敏或有不舒服 2. 目前還有合併使用哪些藥品或保健品 3. 特殊身體狀況或近期安排如上班開車懷孕高血壓',
+    fit: 'contain',
+    durationSec: 55,
+    actionLabel: '看用藥安全重點',
+    actionTarget: { type: 'safety' },
+  },
+
+  /* ============ 藥學常駐輪播主題 ============ */
   {
     id: 'builtin-hook-diarrhea-redflags',
     title: '快問快答：拉肚子沒有發燒，可以先忍一週再說嗎？',

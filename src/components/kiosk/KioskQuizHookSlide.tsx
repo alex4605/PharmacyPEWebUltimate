@@ -67,7 +67,7 @@ export function KioskQuizHookSlide({
 
   const outerClass = isFullPage
     ? 'w-full h-full flex items-center justify-center p-6 sm:p-10 lg:p-16 overflow-y-auto'
-    : 'w-full h-full p-5 sm:p-7 lg:p-8 flex items-center justify-center overflow-y-auto';
+    : 'w-full h-full px-5 pb-5 pt-14 sm:px-7 sm:pb-7 sm:pt-12 lg:px-8 lg:pb-8 lg:pt-12 flex items-center justify-center overflow-y-auto';
 
   const innerClass = isFullPage
     ? 'w-full max-w-4xl space-y-7 sm:space-y-9'

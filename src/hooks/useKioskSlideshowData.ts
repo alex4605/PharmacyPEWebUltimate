@@ -28,6 +28,8 @@ export interface UseKioskSlideshowDataResult {
   selectFirstAidSpotlight: (slideId: string) => void;
 }
 
+const WELCOME_INTERLEAVE_EVERY_UNITS = 2;
+
 /**
  * 將相鄰的「互動快問快答 + 對應衛教海報」綁成同一個原子主題組，
  * 讓隨機洗牌後每題快問快答仍精準銜接對應的衛教圖解海報。
@@ -55,11 +57,11 @@ function buildTopicUnits(slides: ResolvedKioskSlide[]): ResolvedKioskSlide[][] {
   return units;
 }
 
-function shuffleTopicUnits(
+function shuffleUnitList(
   units: ResolvedKioskSlide[][],
   avoidFirstSlideId: string | null
-): ResolvedKioskSlide[] {
-  if (units.length <= 1) return units.flat();
+): ResolvedKioskSlide[][] {
+  if (units.length <= 1) return units;
   const copy = [...units];
   for (let i = copy.length - 1; i > 0; i -= 1) {
     const j = Math.floor(Math.random() * (i + 1));
@@ -69,12 +71,46 @@ function shuffleTopicUnits(
     const swapIdx = 1 + Math.floor(Math.random() * (copy.length - 1));
     [copy[0], copy[swapIdx]] = [copy[swapIdx], copy[0]];
   }
-  return copy.flat();
+  return copy;
+}
+
+/**
+ * 高頻迎賓插播：每播放 2 組主衛教主題，自動輪流穿插 1 張迎賓提醒卡（回來拿藥／買指示藥或初診），
+ * 讓患者走到櫃檯候藥 1～2 分鐘內幾乎必看到迎賓提醒。
+ */
+function interleaveWelcomeSlides(
+  mainUnits: ResolvedKioskSlide[][],
+  welcomeSlides: ResolvedKioskSlide[],
+  welcomeOffset: number
+): ResolvedKioskSlide[] {
+  if (welcomeSlides.length === 0) return mainUnits.flat();
+  if (mainUnits.length === 0) return welcomeSlides;
+
+  const result: ResolvedKioskSlide[] = [];
+  let welcomeCursor = welcomeOffset % welcomeSlides.length;
+
+  const pushNextWelcome = () => {
+    result.push(welcomeSlides[welcomeCursor % welcomeSlides.length]);
+    welcomeCursor += 1;
+  };
+
+  // Start each cycle with a welcoming check-in poster, then interleave every 2 topic units
+  pushNextWelcome();
+  mainUnits.forEach((unit, idx) => {
+    result.push(...unit);
+    const isLastUnit = idx === mainUnits.length - 1;
+    if (!isLastUnit && (idx + 1) % WELCOME_INTERLEAVE_EVERY_UNITS === 0) {
+      pushNextWelcome();
+    }
+  });
+
+  return result;
 }
 
 /**
  * 統一載入並管理自訂媒體（IndexedDB Blob 轉換 Object URL）與內建門診衛教圖卡：
- * - 藥學主題（pharmacy）固定常駐於輪播，確保民眾絕大多數時間看到藥品衛教資訊。
+ * - 迎賓提醒（welcome）高頻穿插（開場 1 張，之後每 2 組衛教主題輪流插播 1 張）。
+ * - 藥學主題（pharmacy）固定常駐於輪播，確保民眾多數時間聚焦藥品衛教資訊。
  * - 急救專題（first-aid）每輪僅穿插 1 則，並於整輪播畢時自動輪流切換下一則急救專題。
  * - 啟用隨機輪播（shuffleSlides）時，以主題組為單位進行 Fisher–Yates 洗牌並於每輪重新打散。
  */
@@ -129,7 +165,6 @@ export function useKioskSlideshowData(): UseKioskSlideshowDataResult {
       activeUrlsRef.current = nextUrls;
       setCustomSlides(resolved);
 
-      // Delay revoking old URLs slightly so active <img>/<video> nodes finish swapping cleanly
       if (oldUrls.length > 0) {
         window.setTimeout(() => {
           for (const url of oldUrls) {
@@ -257,24 +292,27 @@ export function useKioskSlideshowData(): UseKioskSlideshowDataResult {
   );
 
   const activeSlides = useMemo<ResolvedKioskSlide[]>(() => {
-    // Reference shuffleSeed explicitly so each completed cycle generates a fresh order
-    void shuffleSeed;
     const enabledCustom = customSlides.filter((slide) => slide.enabled);
-    const enabledPharmacyBuiltin = builtinSlides.filter(
-      (slide) => slide.enabled && slide.topicGroup !== 'first-aid'
+    const enabledWelcome = builtinSlides.filter(
+      (slide) => slide.enabled && slide.topicGroup === 'welcome'
     );
-    const orderedSlides = [
+    const enabledPharmacyBuiltin = builtinSlides.filter(
+      (slide) => slide.enabled && slide.topicGroup === 'pharmacy'
+    );
+
+    const orderedMain = [
       ...enabledCustom,
       ...enabledPharmacyBuiltin,
       ...(activeFirstAidSlide ? [activeFirstAidSlide] : []),
     ];
 
-    if (!settings.shuffleSlides || orderedSlides.length <= 1) {
-      return orderedSlides;
-    }
+    const rawMainUnits = buildTopicUnits(orderedMain);
+    const mainUnits =
+      settings.shuffleSlides && rawMainUnits.length > 1
+        ? shuffleUnitList(rawMainUnits, lastDeckTailIdRef.current)
+        : rawMainUnits;
 
-    const units = buildTopicUnits(orderedSlides);
-    return shuffleTopicUnits(units, lastDeckTailIdRef.current);
+    return interleaveWelcomeSlides(mainUnits, enabledWelcome, shuffleSeed);
   }, [
     customSlides,
     builtinSlides,
