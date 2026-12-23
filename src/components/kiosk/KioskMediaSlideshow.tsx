@@ -114,6 +114,7 @@ export function KioskMediaSlideshow({
       return (
         <KioskQuizHookSlide
           slideId={currentSlide.id}
+          resetKey={`${currentSlide.id}-${currentIndex}-${progressCycleKey}`}
           categoryLabel={currentSlide.categoryLabel}
           quizHook={currentSlide.quizHook}
           quizPosition={quizPosition}

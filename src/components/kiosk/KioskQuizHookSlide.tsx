@@ -12,6 +12,7 @@ import type { KioskQuizHookData } from '../../types/kioskMedia';
 
 interface KioskQuizHookSlideProps {
   slideId: string;
+  resetKey?: string;
   categoryLabel: string;
   quizHook: KioskQuizHookData;
   quizPosition?: { current: number; total: number };
@@ -26,11 +27,12 @@ interface KioskQuizHookSlideProps {
 }
 
 /**
- * 輪播中的「大字互動鉤子卡」：以一句臨床迷思二選一吸引候藥民眾伸手點擊，
- * 作答後立即揭曉正確觀念，支援直看下一張對應海報或連續挑戰下一題快問快答。
+ * 輪播中的「大字互動鉤子卡」：以一句臨床迷思二選一吸引候藥民眾伸手點擊；
+ * 若未點選，於停留時間過半時自動揭曉正確答案與重點解析，讓遠看也能完整吸收。
  */
 export function KioskQuizHookSlide({
   slideId,
+  resetKey,
   categoryLabel,
   quizHook,
   quizPosition,
@@ -44,24 +46,48 @@ export function KioskQuizHookSlide({
   onAnswerStateChange,
 }: KioskQuizHookSlideProps) {
   const [selectedId, setSelectedId] = useState<string | null>(null);
+  const [isAutoRevealed, setIsAutoRevealed] = useState(false);
+  const [hasManualReset, setHasManualReset] = useState(false);
+
+  const cycleIdentity = resetKey ?? slideId;
 
   useEffect(() => {
     setSelectedId(null);
+    setIsAutoRevealed(false);
+    setHasManualReset(false);
     onAnswerStateChange?.(false);
-  }, [slideId, onAnswerStateChange]);
+  }, [cycleIdentity, onAnswerStateChange]);
+
+  useEffect(() => {
+    if (!idleDurationSec || selectedId || isAutoRevealed || hasManualReset) {
+      return;
+    }
+
+    const revealDelayMs = Math.max(1500, Math.round((idleDurationSec * 1000) / 2));
+    const timer = window.setTimeout(() => {
+      setIsAutoRevealed(true);
+    }, revealDelayMs);
+
+    return () => window.clearTimeout(timer);
+  }, [idleDurationSec, selectedId, isAutoRevealed, hasManualReset, cycleIdentity]);
 
   const selectedOption =
     quizHook.options.find((opt) => opt.id === selectedId) ?? null;
   const correctOption =
     quizHook.options.find((opt) => opt.isCorrect) ?? null;
+  const isRevealed = Boolean(selectedOption) || isAutoRevealed;
+  const revealHalfSec = idleDurationSec ? Math.ceil(idleDurationSec / 2) : undefined;
 
   const handleSelect = (optionId: string) => {
     setSelectedId(optionId);
+    setIsAutoRevealed(false);
     onAnswerStateChange?.(true);
   };
 
   const handleReset = () => {
     setSelectedId(null);
+    setIsAutoRevealed(false);
+    setHasManualReset(true);
     onAnswerStateChange?.(false);
   };
 
@@ -101,10 +127,12 @@ export function KioskQuizHookSlide({
               <span aria-hidden="true" className="text-[#B8C4BC]">
                 ·
               </span>
-              <span className="text-[#525C58] font-medium">{quizHook.promptLabel}</span>
+              <span className="text-[#525C58] font-medium">
+                {isAutoRevealed && !selectedOption ? '自動揭曉正確答案' : quizHook.promptLabel}
+              </span>
             </div>
 
-            {!selectedOption && onNextQuizSlide && (
+            {!isRevealed && onNextQuizSlide && (
               <button
                 type="button"
                 onClick={onNextQuizSlide}
@@ -118,8 +146,8 @@ export function KioskQuizHookSlide({
           <h2 className={questionClass}>{quizHook.question}</h2>
         </div>
 
-        {/* Interactive Two-Choice Stage or Instant Pharmacist Reveal */}
-        {!selectedOption ? (
+        {/* Interactive Two-Choice Stage or Instant / Half-Time Auto Pharmacist Reveal */}
+        {!isRevealed ? (
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5 sm:gap-5">
             {quizHook.options.map((opt, idx) => {
               const marker = idx === 0 ? 'A' : 'B';
@@ -168,9 +196,9 @@ export function KioskQuizHookSlide({
                 </button>
               );
             })}
-            {idleDurationSec && (
+            {revealHalfSec && !hasManualReset && (
               <p className="sm:col-span-2 text-xs text-[#707A75] text-right tabular-nums">
-                未點選將於 {idleDurationSec} 秒後自動顯示對應海報
+                未點選將於 {revealHalfSec} 秒後自動揭曉正確答案
               </p>
             )}
           </div>
@@ -179,13 +207,13 @@ export function KioskQuizHookSlide({
             role="status"
             aria-live="polite"
             className={`rounded-2xl border-2 bg-white ${
-              selectedOption.isCorrect
+              !selectedOption || selectedOption.isCorrect
                 ? 'border-[#14533C]/40'
                 : 'border-[#B45309]/40'
             } ${isFullPage ? 'p-6 sm:p-8 space-y-5' : 'p-4 sm:p-5 space-y-3.5'}`}
           >
             <div className="flex items-start gap-3">
-              {selectedOption.isCorrect ? (
+              {!selectedOption || selectedOption.isCorrect ? (
                 <CheckCircle2
                   className={`text-[#14533C] shrink-0 mt-0.5 ${
                     isFullPage ? 'w-7 h-7' : 'w-6 h-6'
@@ -201,24 +229,49 @@ export function KioskQuizHookSlide({
                 />
               )}
               <div className="min-w-0 flex-1 space-y-2">
-                <p
-                  className={`font-serif font-semibold leading-snug ${
-                    selectedOption.isCorrect ? 'text-[#14533C]' : 'text-[#92400E]'
-                  } ${isFullPage ? 'text-xl sm:text-2xl' : 'text-base sm:text-lg'}`}
-                >
-                  {selectedOption.isCorrect
-                    ? quizHook.correctHeadline
-                    : quizHook.wrongHeadline}
-                </p>
+                {selectedOption ? (
+                  <>
+                    <p
+                      className={`font-serif font-semibold leading-snug ${
+                        selectedOption.isCorrect ? 'text-[#14533C]' : 'text-[#92400E]'
+                      } ${isFullPage ? 'text-xl sm:text-2xl' : 'text-base sm:text-lg'}`}
+                    >
+                      {selectedOption.isCorrect
+                        ? quizHook.correctHeadline
+                        : quizHook.wrongHeadline}
+                    </p>
 
-                {!selectedOption.isCorrect && correctOption && (
-                  <p
-                    className={`font-semibold text-[#14533C] bg-[#EDF5F1] px-3 py-1.5 rounded-lg inline-block ${
-                      isFullPage ? 'text-sm sm:text-base' : 'text-xs sm:text-sm'
-                    }`}
-                  >
-                    正確答案：{correctOption.label}
-                  </p>
+                    {!selectedOption.isCorrect && correctOption && (
+                      <p
+                        className={`font-semibold text-[#14533C] bg-[#EDF5F1] px-3 py-1.5 rounded-lg inline-block ${
+                          isFullPage ? 'text-sm sm:text-base' : 'text-xs sm:text-sm'
+                        }`}
+                      >
+                        正確答案：{correctOption.label}
+                      </p>
+                    )}
+                  </>
+                ) : (
+                  correctOption && (
+                    <div className="space-y-1">
+                      <p
+                        className={`font-serif font-semibold text-[#14533C] leading-snug ${
+                          isFullPage ? 'text-xl sm:text-2xl' : 'text-base sm:text-lg'
+                        }`}
+                      >
+                        正確答案：{correctOption.label}
+                      </p>
+                      {correctOption.sublabel && (
+                        <p
+                          className={`text-[#14533C]/85 font-medium ${
+                            isFullPage ? 'text-sm sm:text-base' : 'text-xs sm:text-sm'
+                          }`}
+                        >
+                          {correctOption.sublabel}
+                        </p>
+                      )}
+                    </div>
+                  )
                 )}
 
                 <p
@@ -266,10 +319,16 @@ export function KioskQuizHookSlide({
               </div>
 
               <div className="flex items-center gap-3">
-                {autoAdvanceSec && (
+                {selectedOption && autoAdvanceSec ? (
                   <span className="text-xs text-[#707A75] hidden sm:inline">
                     {autoAdvanceSec} 秒後自動續播
                   </span>
+                ) : (
+                  idleDurationSec && (
+                    <span className="text-xs text-[#707A75] hidden sm:inline">
+                      即將自動切換至對應海報
+                    </span>
+                  )
                 )}
                 <button
                   type="button"
@@ -277,7 +336,7 @@ export function KioskQuizHookSlide({
                   className="min-h-[44px] inline-flex items-center gap-1.5 px-3 py-2 text-xs sm:text-sm font-medium text-[#525C58] hover:text-[#161B19] rounded-lg hover:bg-[#F3F2EE] transition-colors whitespace-nowrap cursor-pointer"
                 >
                   <RotateCcw className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
-                  <span>重答</span>
+                  <span>{selectedOption ? '重答' : '我自己答'}</span>
                 </button>
               </div>
             </div>
