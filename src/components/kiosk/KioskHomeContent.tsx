@@ -92,6 +92,64 @@ function getCueToneClass(tone?: TopicVisualCue['tone']): string {
   return 'text-[#14533C]';
 }
 
+interface HomeUtilityTileProps {
+  title: string;
+  icon: typeof HelpCircle;
+  iconToneClass: string;
+  cues: readonly TopicVisualCue[];
+  spanClass?: string;
+  onClick: () => void;
+}
+
+function HomeUtilityTile({
+  title,
+  icon: Icon,
+  iconToneClass,
+  cues,
+  spanClass = '',
+  onClick,
+}: HomeUtilityTileProps) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      className={`group text-left p-4 sm:p-5 rounded-2xl bg-white border border-[#E6E4DE] hover:border-[#14533C] transition-colors flex items-center gap-4 min-h-[96px] cursor-pointer ${spanClass}`}
+    >
+      <span
+        className={`w-12 h-12 rounded-xl flex items-center justify-center shrink-0 ${iconToneClass}`}
+      >
+        <Icon className="w-6 h-6" aria-hidden="true" />
+      </span>
+      <div className="min-w-0 flex-1 space-y-1">
+        <h3 className="font-serif text-lg sm:text-xl font-semibold text-[#161B19] group-hover:text-[#14533C] transition-colors">
+          {title}
+        </h3>
+        <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs sm:text-sm text-[#525C58]">
+          {cues.map((cue) => {
+            const CueIcon = cue.icon;
+            return (
+              <span
+                key={cue.label}
+                className="inline-flex items-center gap-1 whitespace-nowrap"
+              >
+                <CueIcon
+                  className={`w-3.5 h-3.5 shrink-0 ${getCueToneClass(cue.tone)}`}
+                  aria-hidden="true"
+                />
+                <span className="tabular-nums">{cue.label}</span>
+              </span>
+            );
+          })}
+        </div>
+      </div>
+      <ArrowRight
+        className="w-4 h-4 text-[#707A75] group-hover:text-[#14533C] shrink-0"
+        aria-hidden="true"
+      />
+    </button>
+  );
+}
+
 interface KioskHomeContentProps {
   slides: ResolvedKioskSlide[];
   firstAidSlides: ResolvedKioskSlide[];
@@ -361,86 +419,39 @@ export function KioskHomeContent({
             居家小工具
           </p>
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-            <button
-              type="button"
+            <HomeUtilityTile
+              title="用藥小測驗"
+              icon={HelpCircle}
+              iconToneClass="bg-[#EDF5F1] text-[#14533C]"
+              cues={[
+                { icon: CheckCircle2, label: '6 題快答' },
+                { icon: BookOpen, label: '即看解析' },
+              ]}
               onClick={onOpenQuiz}
-              className="group text-left p-4 sm:p-5 rounded-2xl bg-white border border-[#E6E4DE] hover:border-[#14533C] transition-colors flex items-center gap-4 min-h-[96px] cursor-pointer"
-            >
-              <span className="w-12 h-12 rounded-xl bg-[#EDF5F1] text-[#14533C] flex items-center justify-center shrink-0">
-                <HelpCircle className="w-6 h-6" aria-hidden="true" />
-              </span>
-              <div className="min-w-0 flex-1 space-y-1">
-                <h3 className="font-serif text-lg sm:text-xl font-semibold text-[#161B19] group-hover:text-[#14533C] transition-colors">
-                  用藥小測驗
-                </h3>
-                <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs sm:text-sm text-[#525C58]">
-                  <span className="inline-flex items-center gap-1 whitespace-nowrap">
-                    <CheckCircle2 className="w-3.5 h-3.5 text-[#14533C] shrink-0" aria-hidden="true" />
-                    <span className="tabular-nums">6 題快答</span>
-                  </span>
-                  <span className="inline-flex items-center gap-1 whitespace-nowrap">
-                    <BookOpen className="w-3.5 h-3.5 text-[#14533C] shrink-0" aria-hidden="true" />
-                    <span>即看解析</span>
-                  </span>
-                </div>
-              </div>
-              <ArrowRight className="w-4 h-4 text-[#707A75] group-hover:text-[#14533C] shrink-0" aria-hidden="true" />
-            </button>
-
-            <button
-              type="button"
+            />
+            <HomeUtilityTile
+              title="止痛藥劑量速算"
+              icon={Calculator}
+              iconToneClass="bg-[#FEF9EC] text-[#92400E]"
+              cues={[
+                { icon: Pill, label: '500mg/錠' },
+                { icon: ShieldAlert, label: '上限試算', tone: 'warm' },
+              ]}
               onClick={onOpenSafety}
-              className="group text-left p-4 sm:p-5 rounded-2xl bg-white border border-[#E6E4DE] hover:border-[#14533C] transition-colors flex items-center gap-4 min-h-[96px] cursor-pointer"
-            >
-              <span className="w-12 h-12 rounded-xl bg-[#FEF9EC] text-[#92400E] flex items-center justify-center shrink-0">
-                <Calculator className="w-6 h-6" aria-hidden="true" />
-              </span>
-              <div className="min-w-0 flex-1 space-y-1">
-                <h3 className="font-serif text-lg sm:text-xl font-semibold text-[#161B19] group-hover:text-[#14533C] transition-colors">
-                  止痛藥劑量速算
-                </h3>
-                <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs sm:text-sm text-[#525C58]">
-                  <span className="inline-flex items-center gap-1 whitespace-nowrap">
-                    <Pill className="w-3.5 h-3.5 text-[#14533C] shrink-0" aria-hidden="true" />
-                    <span className="tabular-nums">500mg/錠</span>
-                  </span>
-                  <span className="inline-flex items-center gap-1 whitespace-nowrap">
-                    <ShieldAlert className="w-3.5 h-3.5 text-[#92400E] shrink-0" aria-hidden="true" />
-                    <span>上限試算</span>
-                  </span>
-                </div>
-              </div>
-              <ArrowRight className="w-4 h-4 text-[#707A75] group-hover:text-[#14533C] shrink-0" aria-hidden="true" />
-            </button>
-
-            <button
-              type="button"
+            />
+            <HomeUtilityTile
+              title="居家傷口照護"
+              icon={Bandage}
+              iconToneClass="bg-[#EDF5F1] text-[#14533C]"
+              cues={[
+                { icon: Droplets, label: '沖洗保濕' },
+                { icon: ListChecks, label: '4 步驟圖解' },
+              ]}
+              spanClass="sm:col-span-2 lg:col-span-1"
               onClick={onOpenWound}
-              className="group text-left p-4 sm:p-5 rounded-2xl bg-white border border-[#E6E4DE] hover:border-[#14533C] transition-colors flex items-center gap-4 min-h-[96px] sm:col-span-2 lg:col-span-1 cursor-pointer"
-            >
-              <span className="w-12 h-12 rounded-xl bg-[#EDF5F1] text-[#14533C] flex items-center justify-center shrink-0">
-                <Bandage className="w-6 h-6" aria-hidden="true" />
-              </span>
-              <div className="min-w-0 flex-1 space-y-1">
-                <h3 className="font-serif text-lg sm:text-xl font-semibold text-[#161B19] group-hover:text-[#14533C] transition-colors">
-                  居家傷口照護
-                </h3>
-                <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs sm:text-sm text-[#525C58]">
-                  <span className="inline-flex items-center gap-1 whitespace-nowrap">
-                    <Droplets className="w-3.5 h-3.5 text-[#14533C] shrink-0" aria-hidden="true" />
-                    <span>沖洗保濕</span>
-                  </span>
-                  <span className="inline-flex items-center gap-1 whitespace-nowrap">
-                    <ListChecks className="w-3.5 h-3.5 text-[#14533C] shrink-0" aria-hidden="true" />
-                    <span className="tabular-nums">4 步驟圖解</span>
-                  </span>
-                </div>
-              </div>
-              <ArrowRight className="w-4 h-4 text-[#707A75] group-hover:text-[#14533C] shrink-0" aria-hidden="true" />
-            </button>
+            />
           </div>
         </div>
-
       </div>
 
       {/* Quiet Kiosk Footer with 1-Tap Consult Poster Drawer & Long-Press Staff Controls */}
@@ -474,36 +485,45 @@ export function KioskHomeContent({
             <Lock className="w-3 h-3 shrink-0" aria-hidden="true" />
             <span>櫃檯管理（長按 1.5 秒）</span>
           </span>
-          <LongPressButton
-            onTrigger={onOpenMediaManager}
-            ariaLabel="長按 1.5 秒開啟平板輪播媒體匯入與管理"
-            className="min-h-[40px] px-2.5 rounded-lg inline-flex items-center gap-1.5 hover:text-[#161B19] hover:bg-[#EFECE6]/70 transition-colors cursor-pointer"
-          >
-            <FolderPlus className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
-            <span>輪播媒體管理</span>
-          </LongPressButton>
-          <span aria-hidden="true" className="text-[#C8C5BC]">
-            ·
-          </span>
-          <LongPressButton
-            onTrigger={onOpenStaffReset}
-            ariaLabel="長按 1.5 秒開啟櫃檯人員重設排行榜"
-            className="min-h-[40px] px-2.5 rounded-lg inline-flex items-center gap-1.5 hover:text-[#161B19] hover:bg-[#EFECE6]/70 transition-colors cursor-pointer"
-          >
-            <RotateCcw className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
-            <span>重設排行榜</span>
-          </LongPressButton>
-          <span aria-hidden="true" className="text-[#C8C5BC]">
-            ·
-          </span>
-          <LongPressButton
-            onTrigger={onExitToHandbook}
-            ariaLabel="長按 1.5 秒切換至完整手札"
-            className="min-h-[40px] px-2.5 rounded-lg inline-flex items-center gap-1.5 hover:text-[#161B19] hover:bg-[#EFECE6]/70 transition-colors cursor-pointer"
-          >
-            <BookOpen className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
-            <span>完整手札</span>
-          </LongPressButton>
+          {[
+            {
+              label: '輪播媒體管理',
+              ariaLabel: '長按 1.5 秒開啟平板輪播媒體匯入與管理',
+              icon: FolderPlus,
+              onTrigger: onOpenMediaManager,
+            },
+            {
+              label: '重設排行榜',
+              ariaLabel: '長按 1.5 秒開啟櫃檯人員重設排行榜',
+              icon: RotateCcw,
+              onTrigger: onOpenStaffReset,
+            },
+            {
+              label: '完整手札',
+              ariaLabel: '長按 1.5 秒切換至完整手札',
+              icon: BookOpen,
+              onTrigger: onExitToHandbook,
+            },
+          ].map((action, idx) => {
+            const ActionIcon = action.icon;
+            return (
+              <span key={action.label} className="inline-flex items-center gap-x-3">
+                {idx > 0 && (
+                  <span aria-hidden="true" className="text-[#C8C5BC]">
+                    ·
+                  </span>
+                )}
+                <LongPressButton
+                  onTrigger={action.onTrigger}
+                  ariaLabel={action.ariaLabel}
+                  className="min-h-[40px] px-2.5 rounded-lg inline-flex items-center gap-1.5 hover:text-[#161B19] hover:bg-[#EFECE6]/70 transition-colors cursor-pointer"
+                >
+                  <ActionIcon className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                  <span>{action.label}</span>
+                </LongPressButton>
+              </span>
+            );
+          })}
         </div>
       </footer>
     </main>

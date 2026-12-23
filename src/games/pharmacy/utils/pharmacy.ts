@@ -1,9 +1,9 @@
-import {
+import type {
   DispensingTray,
   DrugSpec,
   PrescriptionItem,
   UnlockedAlmanac,
-} from '../types/game';
+} from '../types/game.ts';
 
 const ALMANAC_STORAGE_KEY = 'before_your_hands_pharmacy_almanac_v1';
 

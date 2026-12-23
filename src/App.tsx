@@ -10,6 +10,39 @@ const PharmacyGameApp = lazy(() => import('./games/pharmacy/PharmacyGameApp'));
 const DispatchGameView = lazy(() => import('./components/DispatchGameView'));
 const HandbookView = lazy(() => import('./components/HandbookView'));
 
+function ViewLoadingFallback({
+  kicker,
+  title,
+  dark = false,
+}: {
+  kicker: string;
+  title: string;
+  dark?: boolean;
+}) {
+  return (
+    <div
+      className={`min-h-[100dvh] flex flex-col items-center justify-center px-6 text-center ${
+        dark ? 'bg-[#0c1320] text-[#e8eef9]' : 'bg-[#F8F7F4] text-[#161B19]'
+      }`}
+    >
+      <p
+        className={`text-xs font-medium tracking-wider mb-2 ${
+          dark ? 'text-[#8fa0bd]' : 'text-[#525C58]'
+        }`}
+      >
+        {kicker}
+      </p>
+      <p
+        className={`font-serif text-xl font-semibold ${
+          dark ? 'text-[#ffb020]' : 'text-[#14533C]'
+        }`}
+      >
+        {title}
+      </p>
+    </div>
+  );
+}
+
 export default function App() {
   const [isQuizOpen, setIsQuizOpen] = useState(false);
   const { isLargeText, toggleFontScale } = useFontScale();
@@ -33,14 +66,10 @@ export default function App() {
         <OfflineIndicator />
         <Suspense
           fallback={
-            <div className="min-h-[100dvh] bg-[#F8F7F4] text-[#161B19] flex flex-col items-center justify-center px-6 text-center">
-              <p className="text-xs font-medium tracking-wider text-[#525C58] mb-2">
-                載入互動體驗中
-              </p>
-              <p className="font-serif text-xl font-semibold text-[#14533C]">
-                正在準備《到你手上之前》藥局櫃檯⋯⋯
-              </p>
-            </div>
+            <ViewLoadingFallback
+              kicker="載入互動體驗中"
+              title="正在準備《到你手上之前》藥局櫃檯⋯⋯"
+            />
           }
         >
           <PharmacyGameApp onExitToHandbook={exitGameSubView} />
@@ -55,14 +84,11 @@ export default function App() {
         <OfflineIndicator />
         <Suspense
           fallback={
-            <div className="min-h-[100dvh] bg-[#0c1320] text-[#e8eef9] flex flex-col items-center justify-center px-6 text-center">
-              <p className="text-xs font-medium tracking-wider text-[#8fa0bd] mb-2">
-                載入互動體驗中
-              </p>
-              <p className="font-serif text-xl font-semibold text-[#ffb020]">
-                正在連線 119 值班派遣台⋯⋯
-              </p>
-            </div>
+            <ViewLoadingFallback
+              kicker="載入互動體驗中"
+              title="正在連線 119 值班派遣台⋯⋯"
+              dark
+            />
           }
         >
           <DispatchGameView onExitToHandbook={exitGameSubView} />
@@ -93,14 +119,10 @@ export default function App() {
   return (
     <Suspense
       fallback={
-        <div className="min-h-[100dvh] bg-[#F8F7F4] text-[#161B19] flex flex-col items-center justify-center px-6 text-center">
-          <p className="text-xs font-medium tracking-wider text-[#525C58] mb-2">
-            載入衛教手札中
-          </p>
-          <p className="font-serif text-xl font-semibold text-[#14533C]">
-            正在準備藥學衛教手札⋯⋯
-          </p>
-        </div>
+        <ViewLoadingFallback
+          kicker="載入衛教手札中"
+          title="正在準備藥學衛教手札⋯⋯"
+        />
       }
     >
       <HandbookView
