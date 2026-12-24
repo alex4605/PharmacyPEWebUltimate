@@ -77,7 +77,7 @@
 需使用 Node.js 22.18 以上版本（測試與預覽伺服器直接執行 TypeScript）：
 
 ```bash
-npm install
+npm ci           # 依 package-lock.json 安裝固定版本
 npm run dev      # 啟動開發伺服器（http://localhost:3000）
 npm test         # 執行 119 派遣模擬器邏輯單元測試
 npm run lint     # TypeScript 型別檢查（tsc --noEmit）
