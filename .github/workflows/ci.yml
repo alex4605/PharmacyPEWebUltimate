@@ -44,3 +44,7 @@ jobs:
 
       - name: Run browser tests
         run: npx playwright test --project=${{ matrix.browser }}
+
+      - name: Show page state on failure
+        if: failure()
+        run: find test-results -name error-context.md -exec cat {} + || true
