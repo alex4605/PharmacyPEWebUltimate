@@ -141,6 +141,10 @@ export function useAppNavigation(onBeforeViewChange?: () => void) {
 
   return {
     activeView,
+    /** 是否由櫃檯候藥模式進入遊戲（用於共用平板閒置歸位） */
+    isGameFromCounter:
+      (activeView === 'game' || activeView === 'dispatch') &&
+      returnViewRef.current === 'counter',
     openEmsArticleId,
     selectEmsArticle,
     openCounterView,

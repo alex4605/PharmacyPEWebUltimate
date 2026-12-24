@@ -1,4 +1,8 @@
 /* ============ 119 派遣模擬器：本機排行榜（純 localStorage，不上傳伺服器） ============ */
+import {
+  DISPATCH_NAME_STORAGE_KEY,
+  DISPATCH_SHIFT_STORAGE_KEY,
+} from '../../../utils/storageKeys.ts';
 import type { CaseResult } from '../types/dispatch.ts';
 import { createElement, storageGet, storageSet } from './dispatch.ts';
 
@@ -55,6 +59,12 @@ export function loadDispatchLeaderboard(): DispatchLeaderboardEntry[] {
 
 export function clearDispatchLeaderboard(): void {
   storageSet(LEADERBOARD_KEY, '');
+}
+
+/** 清除未完成的值班進度與暱稱（保留排行榜），避免共用平板的下一位接續前一位 */
+export function clearDispatchShift(): void {
+  storageSet(DISPATCH_SHIFT_STORAGE_KEY, '');
+  storageSet(DISPATCH_NAME_STORAGE_KEY, '');
 }
 
 export function recordDispatchScore(

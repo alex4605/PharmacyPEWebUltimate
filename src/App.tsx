@@ -2,8 +2,13 @@ import { Suspense, lazy, useState } from 'react';
 import { OfflineIndicator } from './components/OfflineIndicator';
 import { ViewErrorBoundary } from './components/ViewErrorBoundary';
 import { useFontScale } from './hooks/useFontScale';
+import { useIdleReturn } from './games/pharmacy/hooks/useIdleReturn';
+import { clearDispatchShift } from './games/dispatch/utils/leaderboard';
 import { useAppNavigation } from './hooks/useAppNavigation';
 import { useKioskSlideshowData } from './hooks/useKioskSlideshowData';
+
+/** 由候藥模式進入遊戲後，閒置多久自動回到候藥主畫面 */
+const GAME_IDLE_RETURN_MS = 3 * 60 * 1000;
 
 const PharmacyGameApp = lazy(() => import('./games/pharmacy/PharmacyGameApp'));
 const DispatchGameView = lazy(() => import('./components/DispatchGameView'));
@@ -54,6 +59,7 @@ function AppViews() {
   const slideshowData = useKioskSlideshowData();
   const {
     activeView,
+    isGameFromCounter,
     openEmsArticleId,
     selectEmsArticle,
     openCounterView,
@@ -63,6 +69,11 @@ function AppViews() {
     exitGameSubView,
   } = useAppNavigation(() => {
     setIsQuizOpen(false);
+  });
+
+  useIdleReturn(isGameFromCounter, GAME_IDLE_RETURN_MS, () => {
+    if (activeView === 'dispatch') clearDispatchShift();
+    exitGameSubView();
   });
 
   if (activeView === 'game') {
