@@ -40,6 +40,7 @@ interface CounterKioskViewProps {
   onLaunchPharmacyGame: () => void;
   onLaunchDispatchGame: () => void;
   onOpenQuiz: () => void;
+  onCloseQuiz: () => void;
   onExitToHandbook: () => void;
 }
 
@@ -51,6 +52,7 @@ export function CounterKioskView({
   onLaunchPharmacyGame,
   onLaunchDispatchGame,
   onOpenQuiz,
+  onCloseQuiz,
   onExitToHandbook,
 }: CounterKioskViewProps) {
   const [activeTool, setActiveTool] = useState<KioskTool>('home');
@@ -89,11 +91,13 @@ export function CounterKioskView({
     setIsMediaManagerOpen(false);
     setIsConsultDrawerOpen(false);
     setActivePosterViewer(null);
+    onCloseQuiz();
     window.scrollTo(0, 0);
-  }, []);
+  }, [onCloseQuiz]);
 
   useIdleReturn(
     activeTool !== 'home' ||
+      isQuizOpen ||
       isStaffResetOpen ||
       isMediaManagerOpen ||
       isConsultDrawerOpen ||

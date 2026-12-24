@@ -74,7 +74,7 @@
 
 ## 本機開發與測試
 
-建議使用 Node.js 20 以上版本：
+需使用 Node.js 22.18 以上版本（測試與預覽伺服器直接執行 TypeScript）：
 
 ```bash
 npm install

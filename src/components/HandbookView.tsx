@@ -276,6 +276,7 @@ export default function HandbookView({
               <div className="lg:col-span-6 overflow-hidden rounded-xl border border-[#E6E4DE] bg-[#EBE9E3] aspect-[16/10] lg:aspect-auto lg:min-h-[360px]">
                 <SafeImage
                   src={heroApothecaryImg}
+                  priority
                   alt="晨光照映在簡約藥瓶、溫開水與亞麻筆記本上的現代藥學靜物攝影"
                   className="w-full h-full object-cover"
                 />
