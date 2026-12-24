@@ -1,29 +1,32 @@
 import { test } from '@playwright/test';
-for (const mode of ['abort', '404', 'abort-clock']) {
-  test(`diag ${mode}`, async ({ page }) => {
-    const t0 = Date.now();
-    const log = (m: string) => console.log(`DIAG ${mode} +${Date.now() - t0} ${m}`);
-    page.on('pageerror', (e) => log('pageerror ' + e.message));
-    page.on('console', (m) => log('console ' + m.text().slice(0, 200)));
-    page.on('load', () => log('load ' + page.url()));
-    page.on('request', (r) => /Pharmacy|index|:4173\/$/.test(r.url()) && log('req ' + r.url()));
-    page.on('requestfailed', (r) => log('reqfailed ' + r.url() + ' ' + r.failure()?.errorText));
-    page.on('response', (r) => /PharmacyGameApp/.test(r.url()) && log(`resp ${r.status()} sw=${r.fromServiceWorker()}`));
-    await page.route(/^https:\/\//, (r) => r.abort());
-    if (mode === 'abort-clock') await page.clock.install();
-    await page.goto('/#counter');
-    await page.getByText('櫃檯候藥站').first().waitFor();
-    let n = 0;
-    await page.route(/PharmacyGameApp.*\.js/, (r) => {
-      n += 1;
-      log(`route hit ${n}`);
-      if (n > 1) return r.continue();
-      return mode === '404' ? r.fulfill({ status: 404, body: 'x' }) : r.abort();
+import express from 'express';
+import type { AddressInfo } from 'node:net';
+// real server failures, no route interception at all
+for (const fail of ['503', 'drop']) for (const fix of ['none', 'fetch-reload', 'fetch-plain', 'wait30']) {
+  test(`diag ${fail} ${fix}`, async ({ page }) => {
+    test.setTimeout(60000);
+    const app = express(); let n = 0;
+    app.use((req, res, next) => {
+      if (/PharmacyGameApp/.test(req.url) && ++n === 1) { if (fail === '503') return void res.status(503).send('x'); return void req.socket.destroy(); }
+      next();
     });
+    app.use(express.static('dist'));
+    const srv = app.listen(0);
+    const base = `http://localhost:${(srv.address() as AddressInfo).port}`;
+    await page.goto(base + '/#counter');
     await page.getByRole('button', { name: /到你手上之前/ }).first().click();
-    await page.waitForTimeout(500);
-    if (mode === 'abort-clock') await page.clock.fastForward(3000);
-    await page.waitForTimeout(5000);
-    log('final ' + (await page.evaluate(() => document.body.innerText.slice(0, 60) + ' count=' + sessionStorage.pharmacy_crash_count)));
+    await page.getByRole('alert').waitFor();
+    const links = await page.evaluate(async (fix) => {
+      const l = [...document.querySelectorAll<HTMLLinkElement>('link[rel=modulepreload]')].map((x) => x.href);
+      if (fix.startsWith('fetch')) await Promise.all(l.map((u) => fetch(u, fix === 'fetch-reload' ? { cache: 'reload' } : {}).then((r) => r.text())));
+      return l.map((u) => u.split('/').pop());
+    }, fix);
+    const hitsBefore = n;
+    await page.waitForTimeout(3500);
+    const ok = await page.getByRole('alert').count() === 0;
+    let later = '';
+    if (!ok && fix === 'wait30') { await page.waitForTimeout(31000); await page.getByRole('button', { name: /到你手上之前/ }).first().click(); await page.waitForTimeout(1500); later = `reopen ok=${await page.getByRole('alert').count() === 0}`; }
+    console.log(`DIAG ${fail} ${fix} recovered=${ok} hitsBefore=${hitsBefore} hits=${n} ${later} links=${links}`);
+    srv.close();
   });
 }
