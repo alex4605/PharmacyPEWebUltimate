@@ -81,6 +81,7 @@ npm ci           # 依 package-lock.json 安裝固定版本
 npm run dev      # 啟動開發伺服器（http://localhost:3000）
 npm test         # 執行 119 派遣模擬器邏輯單元測試
 npm run lint     # TypeScript 型別檢查（tsc --noEmit）
+npm run test:e2e # 以瀏覽器實測畫面（需先 npm run build；首次需 npx playwright install chromium）
 npm run build    # 建置靜態產物至 dist/（含 index.html 與 dispatch.html）
 npm start        # 以內建靜態伺服器預覽 dist/ 建置結果
 ```
@@ -94,7 +95,9 @@ npm start        # 以內建靜態伺服器預覽 dist/ 建置結果
 1. 將專案推送至 GitHub 儲存庫的 `main` 分支。
 2. 前往儲存庫的 **Settings → Pages**。
 3. 在 **Build and deployment → Source** 選擇 **GitHub Actions**。
-4. 每次推送後，Actions 會自動執行 `npm test`、`npm run lint` 與 `npm run build`，通過後即發布至 GitHub Pages。
+4. 每次推送後，Actions 會自動執行型別檢查、單元測試、建置與瀏覽器畫面測試，全部通過才會發布至 GitHub Pages。其他分支推送後也會執行相同檢查，建議確認通過再合併。
+
+已開啟的候藥平板每小時檢查一次新版，並於候藥主畫面閒置 1 分鐘後自動載入。
 
 ---
 

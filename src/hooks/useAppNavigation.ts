@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { EMS_ARTICLES } from '../data/emsArticles';
+import { RETURN_VIEW_SESSION_KEY } from '../utils/storageKeys';
 
 export type ActiveView = 'handbook' | 'counter' | 'game' | 'dispatch';
 
@@ -16,6 +17,37 @@ function resolveViewFromHash(hash: string): ActiveView {
   if (hash === VIEW_HASHES.game) return 'game';
   if (hash === VIEW_HASHES.dispatch) return 'dispatch';
   return 'handbook';
+}
+
+/** 記住遊戲的返回畫面，讓平板在遊戲中重新整理後仍能閒置歸位 */
+function saveReturnView(view: ReturnView): void {
+  try {
+    window.sessionStorage.setItem(RETURN_VIEW_SESSION_KEY, view);
+  } catch {
+    // Ignore storage errors
+  }
+}
+
+function readInitialReturnView(): ReturnView {
+  const view = resolveViewFromHash(window.location.hash);
+  if (view === 'counter' || view === 'handbook') {
+    saveReturnView(view);
+    return view;
+  }
+  try {
+    return window.sessionStorage.getItem(RETURN_VIEW_SESSION_KEY) === 'counter'
+      ? 'counter'
+      : 'handbook';
+  } catch {
+    return 'handbook';
+  }
+}
+
+/** 遊戲反覆出錯時，把由候藥模式進入的平板帶回候藥畫面 */
+export function leaveGameForCounter(): void {
+  if (readInitialReturnView() === 'counter') {
+    window.history.replaceState(null, '', VIEW_HASHES.counter);
+  }
 }
 
 function pushHash(hash: string): void {
@@ -49,9 +81,8 @@ export function useAppNavigation(onBeforeViewChange?: () => void) {
   const [activeView, setActiveView] = useState<ActiveView>(() =>
     resolveViewFromHash(window.location.hash)
   );
-  const returnViewRef = useRef<ReturnView>(
-    window.location.hash === VIEW_HASHES.counter ? 'counter' : 'handbook'
-  );
+  const [initialReturnView] = useState(readInitialReturnView);
+  const returnViewRef = useRef<ReturnView>(initialReturnView);
   const [openEmsArticleId, setOpenEmsArticleId] = useState<string | null>(() =>
     parseEmsHash(window.location.hash)
   );
@@ -81,6 +112,7 @@ export function useAppNavigation(onBeforeViewChange?: () => void) {
       beforeChangeRef.current?.();
       setOpenEmsArticleId(null);
       returnViewRef.current = returnTo;
+      saveReturnView(returnTo);
       setActiveView(view);
       pushHash(VIEW_HASHES[view]);
       window.scrollTo(0, 0);
@@ -103,6 +135,7 @@ export function useAppNavigation(onBeforeViewChange?: () => void) {
   const openHandbookView = useCallback(() => {
     beforeChangeRef.current?.();
     returnViewRef.current = 'handbook';
+    saveReturnView('handbook');
     setActiveView('handbook');
     if (resolveViewFromHash(window.location.hash) !== 'handbook') clearHash();
     window.scrollTo(0, 0);
@@ -125,6 +158,7 @@ export function useAppNavigation(onBeforeViewChange?: () => void) {
       const resolved = resolveViewFromHash(hash);
       if (resolved === 'counter' || resolved === 'handbook') {
         returnViewRef.current = resolved;
+        saveReturnView(resolved);
       }
       // 瀏覽器上一頁／下一頁換畫面時，同樣收起開啟中的彈窗
       if (resolved !== activeViewRef.current) beforeChangeRef.current?.();

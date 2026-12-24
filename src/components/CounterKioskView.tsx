@@ -15,6 +15,7 @@ import type {
   KioskSlideActionTarget,
   ResolvedKioskSlide,
 } from '../types/kioskMedia';
+import { useAutoReloadOnUpdate } from '../hooks/useAutoReloadOnUpdate';
 import type { UseKioskSlideshowDataResult } from '../hooks/useKioskSlideshowData';
 import { EndocrinologyCareSection } from './EndocrinologyCareSection';
 import { WoundCareSection } from './WoundCareSection';
@@ -95,13 +96,17 @@ export function CounterKioskView({
     window.scrollTo(0, 0);
   }, [onCloseQuiz]);
 
+  const isOverlayOpen =
+    isQuizOpen ||
+    isStaffResetOpen ||
+    isMediaManagerOpen ||
+    isConsultDrawerOpen ||
+    Boolean(activePosterViewer);
+
+  useAutoReloadOnUpdate(activeTool === 'home' && !isOverlayOpen);
+
   useIdleReturn(
-    activeTool !== 'home' ||
-      isQuizOpen ||
-      isStaffResetOpen ||
-      isMediaManagerOpen ||
-      isConsultDrawerOpen ||
-      Boolean(activePosterViewer),
+    activeTool !== 'home' || isOverlayOpen,
     KIOSK_IDLE_RESET_MS,
     resetToHome
   );
@@ -221,13 +226,7 @@ export function CounterKioskView({
           firstAidSlides={firstAidSlides}
           activeFirstAidSlideId={activeFirstAidSlideId}
           slideshowSettings={slideshowSettings}
-          isSlideshowPaused={
-            isStaffResetOpen ||
-            isMediaManagerOpen ||
-            isConsultDrawerOpen ||
-            isQuizOpen ||
-            Boolean(activePosterViewer)
-          }
+          isSlideshowPaused={isOverlayOpen}
           onSlideAction={handleSlideAction}
           onSlideshowCycleComplete={advanceFirstAidRotation}
           onToggleShuffle={() =>
