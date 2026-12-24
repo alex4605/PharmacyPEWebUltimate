@@ -21,6 +21,10 @@ import {
   renderDebriefView,
   renderFinalView,
 } from './engine/grading.ts';
+import {
+  DISPATCH_NAME_STORAGE_KEY,
+  DISPATCH_SHIFT_STORAGE_KEY,
+} from '../../utils/storageKeys.ts';
 import type { CallEndReason, CallSession, MessageRole } from './types/dispatch.ts';
 import {
   appendChatMessage,
@@ -168,7 +172,7 @@ function renderFinalWithLeaderboard(): void {
 
 function restartShift(): void {
   clearPendingLifecycle();
-  storageSet('res119', '');
+  storageSet(DISPATCH_SHIFT_STORAGE_KEY, '');
   appState.callIndex = -1;
   appState.session = null;
   appState.results = {};
@@ -188,7 +192,7 @@ function advanceToNextCall(): void {
 
   if (appState.callIndex >= CASES.length) {
     getEl('prog').textContent = '完成';
-    storageSet('res119', '');
+    storageSet(DISPATCH_SHIFT_STORAGE_KEY, '');
     if (!appState.lastRecordedEntryId) {
       const summary = calculateShiftSummary(appState.results);
       const uniqueEggIds = new Set<string>();
@@ -247,7 +251,7 @@ function finishCall(session: CallSession, endReason: CallEndReason): void {
 
   const result = endReason === 'nodispatch' ? gradeNoDispatch(session) : gradeCall(session);
   appState.results[session.caseData.id] = result;
-  storageSet('res119', JSON.stringify({ name: appState.dispatcherName, results: appState.results }));
+  storageSet(DISPATCH_SHIFT_STORAGE_KEY, JSON.stringify({ name: appState.dispatcherName, results: appState.results }));
   renderDebriefView({
     caseData: session.caseData,
     result,
@@ -267,13 +271,13 @@ function startShift(): void {
   appState.lastRecordedEntryId = null;
   appState.lastRecordedRank = null;
   if (typedName) {
-    storageSet('nm119', typedName);
+    storageSet(DISPATCH_NAME_STORAGE_KEY, typedName);
   }
   appState.results = {};
   appState.callIndex = -1;
 
   try {
-    const saved: unknown = JSON.parse(storageGet('res119') || 'null');
+    const saved: unknown = JSON.parse(storageGet(DISPATCH_SHIFT_STORAGE_KEY) || 'null');
     if (isValidSavedShift(saved) && saved.name === name) {
       const completedCount = Object.keys(saved.results).length;
       if (
@@ -298,7 +302,7 @@ function startShift(): void {
 /* ============ 事件綁定與初始化 ============ */
 
 const nameInputEl = getInput('nm');
-nameInputEl.value = storageGet('nm119') || '';
+nameInputEl.value = storageGet(DISPATCH_NAME_STORAGE_KEY) || '';
 nameInputEl.addEventListener('input', () => nameInputEl.classList.remove('err'));
 nameInputEl.addEventListener('keydown', (event) => {
   if (event.key === 'Enter' && !event.isComposing) {

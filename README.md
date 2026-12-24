@@ -7,7 +7,7 @@
 ## 收錄模組
 
 ### 藥局櫃檯候藥與互動衛教模擬
-- **藥局櫃檯候藥模式**（`#counter`）：專為藥局櫃檯平板（如 iPad 7）設計的無干擾自助畫面，主打雙互動模擬與用藥小測驗／居家照護速查，內建閒置 2 分鐘自動歸位、長輩友善大字模式與離線 PWA 安裝支援。
+- **藥局櫃檯候藥模式**（`#counter`）：專為藥局櫃檯平板（如 iPad 7）設計的無干擾自助畫面，主打雙互動模擬與用藥小測驗／居家照護速查，內建閒置 2 分鐘自動歸位（由候藥模式進入的遊戲為 3 分鐘）、長輩友善大字模式與離線 PWA 安裝支援。
 - **《到你手上之前｜社區藥局生存戰》**（`#play-game`）：3 分鐘候藥互動遊戲，採按需載入設計。透過實際操作處方進貨、盤點防呆、調劑核對與用藥衛教流程，理解「為什麼領藥需要等待」，並內建本機排行榜與一鍵分享結算摘要。
 - **《119 派遣模擬器》**（`#play-dispatch`）：以獨立沙盒頁整合的救護與緊急報案衛教模擬器。支援預設暱稱免輸入直接開始、一鍵「快捷提問」與自由打字雙軌對話，親身接聽「電梯受困」、「機車車禍」與「內科 OHCA」三通報案電話，並提供本機排行榜與結算成績單一鍵複製分享。
 
@@ -74,13 +74,14 @@
 
 ## 本機開發與測試
 
-建議使用 Node.js 20 以上版本：
+需使用 Node.js 22.18 以上版本（測試與預覽伺服器直接執行 TypeScript）：
 
 ```bash
-npm install
+npm ci           # 依 package-lock.json 安裝固定版本
 npm run dev      # 啟動開發伺服器（http://localhost:3000）
 npm test         # 執行 119 派遣模擬器邏輯單元測試
 npm run lint     # TypeScript 型別檢查（tsc --noEmit）
+npm run test:e2e # 以瀏覽器實測畫面（需先 npm run build；首次需 npx playwright install chromium）
 npm run build    # 建置靜態產物至 dist/（含 index.html 與 dispatch.html）
 npm start        # 以內建靜態伺服器預覽 dist/ 建置結果
 ```
@@ -94,7 +95,9 @@ npm start        # 以內建靜態伺服器預覽 dist/ 建置結果
 1. 將專案推送至 GitHub 儲存庫的 `main` 分支。
 2. 前往儲存庫的 **Settings → Pages**。
 3. 在 **Build and deployment → Source** 選擇 **GitHub Actions**。
-4. 每次推送後，Actions 會自動執行 `npm test`、`npm run lint` 與 `npm run build`，通過後即發布至 GitHub Pages。
+4. 每次推送後，Actions 會自動執行型別檢查、單元測試、建置與瀏覽器畫面測試，全部通過才會發布至 GitHub Pages。其他分支推送後也會執行相同檢查，建議確認通過再合併。
+
+已開啟的候藥平板每小時檢查一次新版，並於候藥主畫面閒置 1 分鐘後自動載入。
 
 ---
 

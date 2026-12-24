@@ -1,4 +1,5 @@
 import { ArrowLeft } from 'lucide-react';
+import { forwardActivityFrom } from '../games/pharmacy/hooks/useIdleReturn';
 import { publicPath } from '../utils/publicPath';
 
 interface DispatchGameViewProps {
@@ -34,6 +35,10 @@ export default function DispatchGameView({
         src={publicPath('dispatch.html')}
         title="119 派遣模擬器互動體驗"
         referrerPolicy="no-referrer"
+        onLoad={(event) => {
+          const childWindow = event.currentTarget.contentWindow;
+          if (childWindow) forwardActivityFrom(childWindow);
+        }}
         className="w-full flex-1 border-0 bg-[#0c1320]"
       />
     </div>

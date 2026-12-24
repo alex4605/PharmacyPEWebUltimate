@@ -82,6 +82,7 @@ export function loadSlideshowSettings(): KioskSlideshowSettings {
   }
 }
 
+/** 僅寫入設定；畫面狀態由呼叫端更新，不觸發自訂媒體重新讀取（避免播放中的短片中斷） */
 export function saveSlideshowSettings(
   next: KioskSlideshowSettings
 ): KioskSlideshowSettings {
@@ -90,7 +91,6 @@ export function saveSlideshowSettings(
   } catch {
     // Ignore storage quota errors in restricted browsing modes
   }
-  notifyMediaUpdated();
   return next;
 }
 

@@ -6,6 +6,8 @@ interface SafeImageProps {
   alt: string;
   className?: string;
   fallbackTitle?: string;
+  /** 首屏主視覺設為 true 立即載入；其餘圖片捲動接近時才載入 */
+  priority?: boolean;
 }
 
 export function SafeImage({
@@ -13,6 +15,7 @@ export function SafeImage({
   alt,
   className = '',
   fallbackTitle,
+  priority = false,
 }: SafeImageProps) {
   const [failedSrc, setFailedSrc] = useState<string | null>(null);
   const hasError = failedSrc === src;
@@ -36,6 +39,8 @@ export function SafeImage({
     <img
       src={src}
       alt={alt}
+      loading={priority ? 'eager' : 'lazy'}
+      decoding="async"
       referrerPolicy="no-referrer"
       onError={() => setFailedSrc(src)}
       className={className}

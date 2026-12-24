@@ -1,13 +1,23 @@
 import { Suspense, lazy, useState } from 'react';
-import { CounterKioskView } from './components/CounterKioskView';
 import { OfflineIndicator } from './components/OfflineIndicator';
-import { QuizModal } from './components/QuizModal';
+import { ViewErrorBoundary } from './components/ViewErrorBoundary';
 import { useFontScale } from './hooks/useFontScale';
+import { useIdleReturn } from './games/pharmacy/hooks/useIdleReturn';
+import { clearDispatchShift } from './games/dispatch/utils/leaderboard';
 import { useAppNavigation } from './hooks/useAppNavigation';
 import { useKioskSlideshowData } from './hooks/useKioskSlideshowData';
 
+/** 由候藥模式進入遊戲後，閒置多久自動回到候藥主畫面 */
+const GAME_IDLE_RETURN_MS = 3 * 60 * 1000;
+
 const PharmacyGameApp = lazy(() => import('./games/pharmacy/PharmacyGameApp'));
 const DispatchGameView = lazy(() => import('./components/DispatchGameView'));
+const CounterKioskView = lazy(() =>
+  import('./components/CounterKioskView').then((m) => ({ default: m.CounterKioskView }))
+);
+const QuizModal = lazy(() =>
+  import('./components/QuizModal').then((m) => ({ default: m.QuizModal }))
+);
 const HandbookView = lazy(() => import('./components/HandbookView'));
 
 function ViewLoadingFallback({
@@ -43,12 +53,13 @@ function ViewLoadingFallback({
   );
 }
 
-export default function App() {
+function AppViews() {
   const [isQuizOpen, setIsQuizOpen] = useState(false);
   const { isLargeText, toggleFontScale } = useFontScale();
   const slideshowData = useKioskSlideshowData();
   const {
     activeView,
+    isGameFromCounter,
     openEmsArticleId,
     selectEmsArticle,
     openCounterView,
@@ -58,6 +69,11 @@ export default function App() {
     exitGameSubView,
   } = useAppNavigation(() => {
     setIsQuizOpen(false);
+  });
+
+  useIdleReturn(isGameFromCounter, GAME_IDLE_RETURN_MS, () => {
+    if (activeView === 'dispatch') clearDispatchShift();
+    exitGameSubView();
   });
 
   if (activeView === 'game') {
@@ -101,17 +117,32 @@ export default function App() {
     return (
       <>
         <OfflineIndicator />
-        <CounterKioskView
-          isLargeText={isLargeText}
-          isQuizOpen={isQuizOpen}
-          slideshowData={slideshowData}
-          onToggleFontScale={toggleFontScale}
-          onLaunchPharmacyGame={() => openGameView('counter')}
-          onLaunchDispatchGame={() => openDispatchView('counter')}
-          onOpenQuiz={() => setIsQuizOpen(true)}
-          onExitToHandbook={openHandbookView}
-        />
-        <QuizModal isOpen={isQuizOpen} onClose={() => setIsQuizOpen(false)} />
+        <Suspense
+          fallback={
+            <ViewLoadingFallback
+              kicker="載入候藥模式中"
+              title="正在準備櫃檯候藥站⋯⋯"
+            />
+          }
+        >
+          <CounterKioskView
+            isLargeText={isLargeText}
+            isQuizOpen={isQuizOpen}
+            slideshowData={slideshowData}
+            onToggleFontScale={toggleFontScale}
+            onLaunchPharmacyGame={() => openGameView('counter')}
+            onLaunchDispatchGame={() => openDispatchView('counter')}
+            onOpenQuiz={() => setIsQuizOpen(true)}
+            onCloseQuiz={() => setIsQuizOpen(false)}
+            onExitToHandbook={openHandbookView}
+          />
+        </Suspense>
+        {/* 共用平板：關閉即卸載，下一位民眾一律從第 1 題開始 */}
+        {isQuizOpen && (
+          <Suspense fallback={null}>
+            <QuizModal isOpen onClose={() => setIsQuizOpen(false)} />
+          </Suspense>
+        )}
       </>
     );
   }
@@ -138,5 +169,13 @@ export default function App() {
         onOpenDispatchView={() => openDispatchView('handbook')}
       />
     </Suspense>
+  );
+}
+
+export default function App() {
+  return (
+    <ViewErrorBoundary>
+      <AppViews />
+    </ViewErrorBoundary>
   );
 }

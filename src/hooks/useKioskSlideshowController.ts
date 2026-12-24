@@ -17,6 +17,8 @@ const AUTO_FULLPAGE_IDLE_MS = 45 * 1000;
 const FULLPAGE_CONTROLS_HIDE_MS = 4000;
 const FULLPAGE_HINT_HIDE_MS = 2600;
 const QUIZ_ANSWERED_RESUME_SEC = 20;
+const VIDEO_STALL_CHECK_MS = 5000;
+const VIDEO_STALL_CHECKS_BEFORE_SKIP = 3;
 
 interface UseKioskSlideshowControllerParams {
   slides: ResolvedKioskSlide[];
@@ -125,6 +127,8 @@ export function useKioskSlideshowController({
     setCurrentIndex(isWrapping ? 0 : currentIndex + 1);
     setProgressCycleKey((prev) => prev + 1);
     if (isWrapping) {
+      // 每輪重試曾載入失敗的媒體，短暫斷網後可自行恢復
+      setFailedMediaIds({});
       onCycleComplete?.();
     }
   }, [slides.length, currentIndex, onCycleComplete]);
@@ -274,6 +278,21 @@ export function useKioskSlideshowController({
       }
     }
   }, [currentSlide, isPlaying, isPausedByOverlay, isMuted, isFullPage]);
+
+  // 短片卡住（斷網或解碼停滯，不一定會觸發 error）超過 15 秒就跳下一張
+  useEffect(() => {
+    if (currentSlide?.kind !== 'video' || isEffectivelyPaused) return;
+    let lastTime = -1;
+    let stalledChecks = 0;
+    const intervalId = window.setInterval(() => {
+      const videoEl = videoRef.current;
+      if (!videoEl || document.hidden) return;
+      stalledChecks = videoEl.currentTime === lastTime ? stalledChecks + 1 : 0;
+      lastTime = videoEl.currentTime;
+      if (stalledChecks >= VIDEO_STALL_CHECKS_BEFORE_SKIP) goNext();
+    }, VIDEO_STALL_CHECK_MS);
+    return () => window.clearInterval(intervalId);
+  }, [currentSlide, isEffectivelyPaused, goNext, progressCycleKey]);
 
   const handleTouchStart = useCallback((e: React.TouchEvent<HTMLDivElement>) => {
     const touch = e.touches[0];

@@ -26,3 +26,7 @@ yarn-debug.log*
 pnpm-debug.log*
 coverage/
 .aistudio/
+
+# Playwright
+test-results/
+playwright-report/

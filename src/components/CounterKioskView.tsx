@@ -15,6 +15,7 @@ import type {
   KioskSlideActionTarget,
   ResolvedKioskSlide,
 } from '../types/kioskMedia';
+import { useAutoReloadOnUpdate } from '../hooks/useAutoReloadOnUpdate';
 import type { UseKioskSlideshowDataResult } from '../hooks/useKioskSlideshowData';
 import { EndocrinologyCareSection } from './EndocrinologyCareSection';
 import { WoundCareSection } from './WoundCareSection';
@@ -40,6 +41,7 @@ interface CounterKioskViewProps {
   onLaunchPharmacyGame: () => void;
   onLaunchDispatchGame: () => void;
   onOpenQuiz: () => void;
+  onCloseQuiz: () => void;
   onExitToHandbook: () => void;
 }
 
@@ -51,6 +53,7 @@ export function CounterKioskView({
   onLaunchPharmacyGame,
   onLaunchDispatchGame,
   onOpenQuiz,
+  onCloseQuiz,
   onExitToHandbook,
 }: CounterKioskViewProps) {
   const [activeTool, setActiveTool] = useState<KioskTool>('home');
@@ -89,15 +92,21 @@ export function CounterKioskView({
     setIsMediaManagerOpen(false);
     setIsConsultDrawerOpen(false);
     setActivePosterViewer(null);
+    onCloseQuiz();
     window.scrollTo(0, 0);
-  }, []);
+  }, [onCloseQuiz]);
+
+  const isOverlayOpen =
+    isQuizOpen ||
+    isStaffResetOpen ||
+    isMediaManagerOpen ||
+    isConsultDrawerOpen ||
+    Boolean(activePosterViewer);
+
+  useAutoReloadOnUpdate(activeTool === 'home' && !isOverlayOpen);
 
   useIdleReturn(
-    activeTool !== 'home' ||
-      isStaffResetOpen ||
-      isMediaManagerOpen ||
-      isConsultDrawerOpen ||
-      Boolean(activePosterViewer),
+    activeTool !== 'home' || isOverlayOpen,
     KIOSK_IDLE_RESET_MS,
     resetToHome
   );
@@ -217,13 +226,7 @@ export function CounterKioskView({
           firstAidSlides={firstAidSlides}
           activeFirstAidSlideId={activeFirstAidSlideId}
           slideshowSettings={slideshowSettings}
-          isSlideshowPaused={
-            isStaffResetOpen ||
-            isMediaManagerOpen ||
-            isConsultDrawerOpen ||
-            isQuizOpen ||
-            Boolean(activePosterViewer)
-          }
+          isSlideshowPaused={isOverlayOpen}
           onSlideAction={handleSlideAction}
           onSlideshowCycleComplete={advanceFirstAidRotation}
           onToggleShuffle={() =>
