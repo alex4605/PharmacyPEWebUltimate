@@ -1,7 +1,11 @@
 import { Component, type ReactNode } from 'react';
 import { leaveGameForCounter } from '../hooks/useAppNavigation';
-import { reloadApp } from '../utils/appUpdate';
-import { clearCrashCount, planRecovery, recordCrash } from '../utils/crashRecovery';
+import {
+  clearCrashCount,
+  planRecovery,
+  recordCrash,
+  reloadAfterCrash,
+} from '../utils/crashRecovery';
 
 /** 正常運作超過此時間即視為已恢復，重新計算失敗次數 */
 const STABLE_AFTER_MS = 60 * 1000;
@@ -41,7 +45,7 @@ export class ViewErrorBoundary extends Component<
     const { delayMs, shouldLeaveGame } = planRecovery(recordCrash());
     this.retryTimer = window.setTimeout(() => {
       if (shouldLeaveGame) leaveGameForCounter();
-      reloadApp();
+      void reloadAfterCrash();
     }, delayMs);
   }
 
@@ -66,7 +70,7 @@ export class ViewErrorBoundary extends Component<
         </p>
         <button
           type="button"
-          onClick={reloadApp}
+          onClick={() => void reloadAfterCrash()}
           className="min-h-[48px] px-5 py-3 text-base font-semibold bg-[#14533C] text-white rounded-lg hover:bg-[#0F3F2D] transition-colors cursor-pointer"
         >
           重新載入

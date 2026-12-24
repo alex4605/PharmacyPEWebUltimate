@@ -37,3 +37,22 @@ export function clearCrashCount(): void {
     // Ignore storage errors
   }
 }
+
+const REFETCH_TIMEOUT_MS = 5000;
+
+/**
+ * 重新抓取已預載的程式檔後再重新整理。
+ * Safari 會記住下載失敗的模組，單純重新整理不會再次下載，必須先以 fetch 取代失敗紀錄。
+ */
+export async function reloadAfterCrash(): Promise<void> {
+  const links = document.querySelectorAll<HTMLLinkElement>('link[rel="modulepreload"]');
+  const refetch = Promise.allSettled(
+    Array.from(links, async (link) => {
+      const response = await fetch(link.href, { cache: 'reload' });
+      await response.arrayBuffer();
+    })
+  );
+  const timeout = new Promise((resolve) => window.setTimeout(resolve, REFETCH_TIMEOUT_MS));
+  await Promise.race([refetch, timeout]);
+  window.location.reload();
+}
